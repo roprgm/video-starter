@@ -25,7 +25,9 @@ export function hasS3Settings(env: S3Env) {
 
 function folder(name = '') {
   if (name && !/^[A-Za-z0-9_-]+$/.test(name)) {
-    throw new Error('S3_PREFIX must be one folder name using letters, digits, dashes or underscores.')
+    throw new Error(
+      'S3_PREFIX must be one folder name using letters, digits, dashes or underscores.',
+    )
   }
   return name && `${name}/`
 }
@@ -88,6 +90,16 @@ export function s3Storage(env: S3Env): Storage & { matches(other: S3Env): boolea
         throw error
       }
     },
+    async putImage(key, Body) {
+      await client.send(
+        new PutObjectCommand({
+          Bucket,
+          Key: scoped(key),
+          Body,
+          ContentType: 'image/jpeg',
+        }),
+      )
+    },
     async putJson(key, Body, etag) {
       try {
         await client.send(
@@ -134,16 +146,21 @@ export function s3Storage(env: S3Env): Storage & { matches(other: S3Env): boolea
         }
       }
     },
-    sign(key, method, type) {
+    sign(key, method, type, size) {
       const Key = scoped(key)
       const expiresIn = 300
       if (method === 'GET') {
         return getSignedUrl(client, new GetObjectCommand({ Bucket, Key }), { expiresIn })
       }
-      const command = new PutObjectCommand({ Bucket, Key, ContentType: type })
+      const command = new PutObjectCommand({
+        Bucket,
+        Key,
+        ContentType: type,
+        ContentLength: size,
+      })
       return getSignedUrl(client, command, {
         expiresIn,
-        signableHeaders: new Set(['content-type']),
+        signableHeaders: new Set(['content-type', 'content-length']),
       })
     },
   }

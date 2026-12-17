@@ -1,11 +1,20 @@
+import type { Publication } from '#video/shared/api.ts'
 import type { Video } from '#video/shared/video.ts'
 
-export type Job = { base: string; file: File }
+export type Job = {
+  base: string
+  file: File
+  heights: number[]
+  resume: boolean
+  publication?: Publication
+  confirmed: Record<string, string>
+}
 
 export type Update =
+  | { type: 'confirmed'; name: string; hash: string }
   | { type: 'poster'; blob: Blob }
   | { type: 'playable'; video: Video }
   | { type: 'encoding'; percent: number; height: number; uploaded: number }
-  | { type: 'finishing' }
+  | { type: 'finishing'; percent: number; publication?: Publication }
   | { type: 'done'; video: Video }
   | { type: 'failed'; error: string }

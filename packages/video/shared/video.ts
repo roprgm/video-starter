@@ -7,6 +7,8 @@ export type Details = {
   visibility: Visibility
 }
 
+export type VideoEdit = Details & { thumbnail?: string | null }
+
 export type Video = Details & {
   id: string
   created: number
@@ -15,4 +17,5 @@ export type Video = Details & {
   heights: number[]
   pending?: number
   preview?: string
+  thumbnail?: { name: string; size: number }
 }

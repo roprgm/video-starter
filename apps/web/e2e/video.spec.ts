@@ -63,6 +63,7 @@ test('the library includes uploads published during navigation', async ({ page }
   await page.context().route('**/complete', route => complete.resolve(route), { times: 1 })
   await page.goto('/uploads')
   await page.locator('input[type=file]').setInputFiles(await videoFile(page, `${title}.mp4`))
+  await page.getByRole('button', { name: 'Upload 1 video', exact: true }).click()
   const publication = await complete.promise
 
   const pending = Promise.withResolvers<Route>()
@@ -110,6 +111,7 @@ test('upload, seek, change quality and manage sharing', async ({ page }) => {
   const file = page.waitForEvent('filechooser')
   await page.getByRole('button', { name: 'Select videos' }).click()
   await (await file).setFiles(clip)
+  await page.getByRole('button', { name: 'Upload 1 video', exact: true }).click()
   const detailRequests: string[] = []
   page.on('request', request => {
     const path = new URL(request.url()).pathname
@@ -210,6 +212,7 @@ test('cancel an unacknowledged public upload despite a conflict and a lost delet
   await page.getByRole('combobox', { name: 'Visibility' }).click()
   await page.getByRole('option', { name: 'Public' }).click()
   await page.locator('input[type=file]').setInputFiles(await videoFile(page))
+  await page.getByRole('button', { name: 'Upload 1 video', exact: true }).click()
   const id = await published.promise
   const path = `/api/videos/${id}/master.m3u8`
   expect((await request.get(path)).ok()).toBe(true)
@@ -257,13 +260,9 @@ test('the next upload stays in place as the first video becomes playable', async
     await route.continue()
   })
 
-  await page
-    .locator('input[type=file]')
-    .setInputFiles([
-      clip,
-      { name: 'invalid.mp4', mimeType: 'video/mp4', buffer: Buffer.from('invalid') },
-    ])
-  const next = page.getByText('invalid.mp4', { exact: true })
+  await page.locator('input[type=file]').setInputFiles([clip, { ...clip, name: 'next.mp4' }])
+  await page.getByRole('button', { name: 'Upload 2 videos' }).click()
+  const next = page.getByText('next.mp4', { exact: true })
   const stopMeasuring = await next.evaluateHandle(element => {
     const offsets = new Set<number>()
     let frame: number
@@ -281,7 +280,6 @@ test('the next upload stays in place as the first video becomes playable', async
   })
 
   start.resolve()
-  await expect(page.getByText('Ready', { exact: true })).toBeVisible({ timeout: 35000 })
-  await expect(page.getByRole('button', { name: 'Retry', exact: true })).toBeVisible()
+  await expect(page.getByText('Ready', { exact: true })).toHaveCount(2, { timeout: 35000 })
   expect(await stopMeasuring.evaluate(stop => stop())).toHaveLength(1)
 })

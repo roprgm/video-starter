@@ -1,6 +1,7 @@
 import { ArrowUpRight, CheckCircle2, FileVideo, LoaderCircle, RotateCw, X } from 'lucide-react'
+import { useRef, type ChangeEvent } from 'react'
 import { Link } from 'react-router'
-import { inProgress, remove, retryEntry, type Entry } from '@app/video/upload'
+import { inProgress, pause, remove, retryEntry, type Entry } from '@app/video/upload'
 import { Button } from '@/components/ui/button'
 import { fileSize } from '@/lib/format'
 import { watchPath } from '@/paths'
@@ -12,6 +13,8 @@ function Status({ entry }: { entry: Entry }) {
   switch (update.type) {
     case 'waiting':
       return <span>Waiting</span>
+    case 'paused':
+      return <span>Paused · {entry.percent}%</span>
     case 'starting':
       return <span>Reading video…</span>
     case 'encoding':
@@ -19,13 +22,13 @@ function Status({ entry }: { entry: Entry }) {
         <div className={styles.encoding}>
           <span>{`Encoding ${update.height}p`}</span>
           <span>{`${fileSize(update.uploaded)} sent`}</span>
-          <span>{`${update.percent}%`}</span>
+          <span>{`${entry.percent}%`}</span>
         </div>
       )
     case 'playable':
       return <span>Preparing the next quality…</span>
     case 'finishing':
-      return <span>Finishing upload…</span>
+      return <span>Publishing {entry.percent}%…</span>
     case 'stopping': {
       const label = update.action.type === 'cancel' ? 'Cancelling upload…' : 'Stopping upload…'
       return <span role="status">{label}</span>
@@ -55,7 +58,18 @@ function Status({ entry }: { entry: Entry }) {
 }
 
 function QueueActions({ entry }: { entry: Entry }) {
-  const { key, update, playable } = entry
+  const { key, update, playable, file } = entry
+  const picker = useRef<HTMLInputElement>(null)
+  const resumable = update.type === 'paused' || update.type === 'failed'
+  const label = update.type === 'paused' ? 'Resume' : 'Retry'
+
+  function select(event: ChangeEvent<HTMLInputElement>) {
+    const original = event.currentTarget.files?.[0]
+    event.currentTarget.value = ''
+    if (original) {
+      void retryEntry(key, original)
+    }
+  }
 
   if (update.type === 'stop-failed') {
     const label = update.action.type === 'cancel' ? 'Retry cancellation' : 'Retry cleanup'
@@ -67,25 +81,36 @@ function QueueActions({ entry }: { entry: Entry }) {
     )
   }
 
-  if (update.type === 'failed' && !playable) {
-    return (
-      <Button variant="plain" onClick={() => retryEntry(key)}>
-        <RotateCw size={15} />
-        Retry
-      </Button>
-    )
-  }
-
-  if (!playable || update.type === 'stopping') {
+  if (update.type === 'stopping') {
     return null
   }
 
   return (
     <>
-      <Link to={watchPath(playable.id, true)}>
-        View video <ArrowUpRight size={14} />
-      </Link>
-      {inProgress(entry) && (
+      {resumable && file && (
+        <Button variant="plain" onClick={() => retryEntry(key)}>
+          {label}
+        </Button>
+      )}
+      {resumable && !file && (
+        <>
+          <input hidden ref={picker} type="file" onChange={select} />
+          <Button variant="plain" onClick={() => picker.current?.click()}>
+            Select original
+          </Button>
+        </>
+      )}
+      {['encoding', 'playable', 'finishing'].includes(update.type) && (
+        <Button variant="plain" onClick={() => pause(key)}>
+          Pause
+        </Button>
+      )}
+      {playable && (
+        <Link to={watchPath(playable.id, true)}>
+          View video <ArrowUpRight size={14} />
+        </Link>
+      )}
+      {playable && update.type !== 'done' && (
         <Button variant="plain" onClick={() => remove(key, 'keep')}>
           Keep lower quality
         </Button>
@@ -95,11 +120,11 @@ function QueueActions({ entry }: { entry: Entry }) {
 }
 
 export function QueueItem({ entry }: { entry: Entry }) {
-  const { key, file, preview, update } = entry
+  const { key, name, size, preview, update } = entry
   const working = inProgress(entry)
   const stopping = update.type === 'stopping' || update.type === 'stop-failed'
   const failed = update.type === 'failed' || update.type === 'stop-failed'
-  const action = working ? 'Cancel' : 'Dismiss'
+  const action = update.type === 'done' ? 'Dismiss' : 'Cancel'
 
   return (
     <li className={styles.item}>
@@ -109,23 +134,21 @@ export function QueueItem({ entry }: { entry: Entry }) {
         {!preview && !working && <FileVideo size={22} />}
       </div>
 
-      <strong className={styles.name} title={file.name}>
-        {file.name}
+      <strong className={styles.name} title={name}>
+        {name}
       </strong>
-      <span className={styles.size}>{fileSize(file.size)}</span>
+      <span className={styles.size}>{fileSize(size)}</span>
 
       <div className={styles.status} data-error={failed || undefined}>
         <Status entry={entry} />
       </div>
 
-      {update.type === 'encoding' && (
-        <progress
-          className={styles.progress}
-          aria-label={`Encoding ${file.name} at ${update.height}p`}
-          max={100}
-          value={update.percent}
-        />
-      )}
+      <progress
+        className={styles.progress}
+        aria-label={`Upload ${name}`}
+        max={100}
+        value={entry.percent}
+      />
 
       <div className={styles.actions}>
         <QueueActions entry={entry} />
@@ -135,7 +158,7 @@ export function QueueItem({ entry }: { entry: Entry }) {
         <Button
           variant="icon"
           className={styles.dismiss}
-          aria-label={`${action} ${file.name}`}
+          aria-label={`${action} ${name}`}
           title={action}
           onClick={() => remove(key)}
         >

@@ -30,7 +30,9 @@ test('a stale title edit cannot make a video public again or revert its descript
   await first.getByLabel('Description').fill('For our team only')
   await first.getByRole('combobox', { name: 'Visibility' }).click()
   await page.getByRole('option', { name: 'Private', exact: true }).click()
-  await page.route('**/api/admin/videos', route => route.fulfill({ status: 503 }), { times: 1 })
+  await page.route('**/api/admin/videos', route => route.fulfill({ status: 503 }), {
+    times: 1,
+  })
   await first.getByRole('button', { name: 'Save changes' }).click()
   await expect(first).toHaveCount(0)
   await expect(page.getByRole('alert')).toContainText('503')
@@ -68,7 +70,9 @@ test('a late retry cannot roll back a newer library visit', async ({ page }) => 
   const id = await uploadPublicVideo(page, 'Morning.mp4')
   const latest = `Evening ${id}`
   const editor = await openEditor(page, 'Morning')
-  await page.route('**/api/admin/videos', route => route.fulfill({ status: 503 }), { times: 1 })
+  await page.route('**/api/admin/videos', route => route.fulfill({ status: 503 }), {
+    times: 1,
+  })
   await editor.getByLabel('Title').fill('Afternoon')
   await editor.getByRole('button', { name: 'Save changes' }).click()
   await expect(page.getByRole('alert')).toContainText('503')
@@ -95,7 +99,9 @@ test('a late retry cannot roll back a newer library visit', async ({ page }) => 
   await expect(page.getByRole('alert')).toHaveCount(0)
 })
 
-test('keyboard shortcuts stay inside video dialogs and preserve the draft', async ({ page }) => {
+test('keyboard shortcuts stay inside video dialogs and preserve the draft', async ({
+  page,
+}) => {
   const title = crypto.randomUUID()
   await uploadPublicVideo(page, `${title}.mp4`)
   const editor = await openEditor(page, title)
@@ -125,4 +131,36 @@ test('keyboard shortcuts stay inside video dialogs and preserve the draft', asyn
   await expect(actions).toBeFocused()
   await page.keyboard.press('/')
   await expect(page.getByLabel('Search videos')).toBeFocused()
+})
+
+test('replace a thumbnail and restore the automatic poster', async ({ page, request }) => {
+  const title = 'Custom cover'
+  const id = await uploadPublicVideo(page, title + '.mp4')
+  const editor = await openEditor(page, title)
+  const png = await page.evaluate(() => {
+    const canvas = document.createElement('canvas')
+    canvas.width = 1600
+    canvas.height = 900
+    canvas.getContext('2d')!.fillRect(0, 0, 1600, 900)
+    return canvas.toDataURL().split(',')[1]
+  })
+  const chooser = page.waitForEvent('filechooser')
+  await editor.getByRole('button', { name: 'Choose thumbnail' }).click()
+  await (
+    await chooser
+  ).setFiles({ name: 'custom.png', mimeType: 'image/png', buffer: Buffer.from(png, 'base64') })
+  await expect(editor.getByRole('img')).toHaveAttribute('src', /^blob:/)
+  await editor.getByRole('button', { name: 'Save changes' }).click()
+  await expect(editor).toHaveCount(0)
+  const image = page.getByRole('link', { name: 'Play ' + title }).locator('img')
+  await expect(image).toHaveAttribute('src', /cover-.*\.jpg$/)
+  const src = (await image.getAttribute('src'))!.replace('/admin/', '/')
+  expect((await request.get(src)).headers()['content-type']).toBe('image/jpeg')
+  await page.goto('/watch/' + id)
+  await expect(page.locator('.media-poster img')).toHaveAttribute('src', src)
+  const reset = await openEditor(page, title)
+  await reset.getByRole('button', { name: 'Use automatic' }).click()
+  await reset.getByRole('button', { name: 'Save changes' }).click()
+  await expect(image).toHaveAttribute('src', /poster.jpg$/)
+  expect((await request.get(src)).status()).toBe(404)
 })

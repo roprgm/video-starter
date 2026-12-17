@@ -15,3 +15,9 @@ export type Publication = {
 
 export type UploadTarget = { url: string; type: string }
 export type Removal = { deleted: true } | { stopped: true; video: Video }
+
+export type UploadState = {
+  video: Video
+  master: string
+  objects: Record<string, number>
+}

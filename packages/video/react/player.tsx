@@ -1,6 +1,6 @@
 import { lazy, Suspense, useState, useEffect } from 'react'
 import type { Video } from '#video/shared/video.ts'
-import { previewBackground, videoPath } from '#video/client/videos.ts'
+import { previewBackground, videoPath, posterPath } from '#video/client/videos.ts'
 import { useVideo } from './use-video'
 import './player.css'
 
@@ -8,9 +8,8 @@ const Playback = import.meta.env.SSR ? null : lazy(() => import('./playback'))
 
 export function VideoPlayer({ video, admin = false }: { video: Video; admin?: boolean }) {
   const base = videoPath(video.id, admin)
-  const poster = (
-    <img className="video-cover" src={`${base}/poster.jpg`} alt="" fetchPriority="high" />
-  )
+  const src = posterPath(video, admin)
+  const poster = <img className="video-cover" src={src} alt="" fetchPriority="high" />
   const [mounted, setMounted] = useState(false)
   useEffect(() => setMounted(true), [])
 
@@ -18,7 +17,7 @@ export function VideoPlayer({ video, admin = false }: { video: Video; admin?: bo
   if (mounted && Playback) {
     content = (
       <Suspense fallback={poster}>
-        <Playback key={base} base={base} qualities={video.heights.length} />
+        <Playback key={base} base={base} poster={src} qualities={video.heights.length} />
       </Suspense>
     )
   }

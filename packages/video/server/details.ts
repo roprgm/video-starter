@@ -1,6 +1,6 @@
 import { problem } from './problem.ts'
-import { visibilities, type Details } from '#video/shared/video.ts'
-import type { Catalog, Current } from './catalog.ts'
+import { visibilities, type Details, type VideoEdit } from '#video/shared/video.ts'
+import type { Catalog, Current, Library } from './catalog.ts'
 
 function editConflict() {
   return problem(
@@ -44,10 +44,30 @@ export async function createVideo(catalog: Catalog, fields: Details) {
   return { id }
 }
 
+function decodeThumbnail(value: string) {
+  const prefix = 'data:image/jpeg;base64,'
+  if (typeof value !== 'string' || value.length > 700000 || !value.startsWith(prefix)) {
+    throw problem(400, 'Expected a JPEG thumbnail under 512 KB.')
+  }
+  try {
+    const data = atob(value.slice(prefix.length))
+    if (
+      data.startsWith('\xff\xd8\xff') &&
+      data.endsWith('\xff\xd9') &&
+      data.length <= 512 * 1024
+    ) {
+      return Uint8Array.from(data, char => char.charCodeAt(0))
+    }
+  } catch {
+    // Invalid base64.
+  }
+  throw problem(400, 'Invalid JPEG thumbnail.')
+}
+
 export async function editVideo(
-  catalog: Catalog,
+  { storage, catalog, quota }: Library,
   current: Current,
-  fields: Details,
+  body: VideoEdit,
   expected?: string,
 ) {
   if (!expected) {
@@ -57,9 +77,37 @@ export async function editVideo(
     throw editConflict()
   }
 
-  const updated = { ...current.video, ...fields }
-  if (!(await catalog.write(updated, current.etag))) {
-    throw editConflict()
+  const updated = { ...current.video, ...videoDetails(body) }
+  const { id, thumbnail: previous } = updated
+  const changed = body.thumbnail !== undefined
+  let staged: string | undefined
+  try {
+    if (changed) {
+      updated.bytes -= previous?.size ?? 0
+      updated.thumbnail = undefined
+      if (body.thumbnail != null) {
+        const data = decodeThumbnail(body.thumbnail)
+        staged = `cover-${crypto.randomUUID()}.jpg`
+        const extra = Math.max(0, data.byteLength - (previous?.size ?? 0))
+        await quota.reserve(id, staged, extra)
+        await storage.putImage(`${id}/${staged}`, data)
+        updated.thumbnail = { name: staged, size: data.byteLength }
+        updated.bytes += data.byteLength
+      }
+    }
+    if (!(await catalog.write(updated, current.etag))) {
+      if (staged) {
+        await storage.remove([`${id}/${staged}`])
+      }
+      throw editConflict()
+    }
+    if (changed && previous) {
+      await storage.remove([`${id}/${previous.name}`])
+    }
+    return updated
+  } finally {
+    if (staged) {
+      await quota.release(id, name => name === staged)
+    }
   }
-  return updated
 }

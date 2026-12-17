@@ -4,18 +4,22 @@ import { createVideos } from '@app/video/server'
 import { runtimeContext } from '#server/runtime.server.ts'
 import { s3Storage, type S3Env } from '#server/storage/s3.ts'
 
-type Env = S3Env & { ENABLE_ADMIN?: string }
+type Env = S3Env & { ENABLE_ADMIN?: string; STORAGE_LIMIT_BYTES?: string }
 const handle = createRequestHandler(build, 'production')
 
 function connect(env: Env) {
   const storage = s3Storage(env)
-  return { storage, videos: createVideos(storage) }
+  return {
+    storage,
+    limit: env.STORAGE_LIMIT_BYTES,
+    videos: createVideos(storage, env.STORAGE_LIMIT_BYTES),
+  }
 }
 
 let warm: ReturnType<typeof connect> | undefined
 
 function videos(env: Env) {
-  if (!warm?.storage.matches(env)) {
+  if (!warm?.storage.matches(env) || warm.limit !== env.STORAGE_LIMIT_BYTES) {
     warm = connect(env)
   }
   return warm.videos

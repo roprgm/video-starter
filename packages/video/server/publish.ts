@@ -1,4 +1,5 @@
 import { isPreview } from '#video/shared/preview.ts'
+import { objectLayer } from './media.ts'
 import { problem } from './problem.ts'
 import { profiles } from '#video/shared/profiles.ts'
 import type { Publication } from '#video/shared/api.ts'
@@ -12,7 +13,8 @@ function valid(body: Publication) {
     body.layer <= profiles.length &&
     Number.isSafeInteger(body.height) &&
     body.height > 0 &&
-    body.height <= profiles[body.layer - 1].height &&
+    // A single high-quality rendition is still the first HLS layer.
+    body.height <= profiles[body.more ? body.layer - 1 : profiles.length - 1].height &&
     Number.isFinite(body.duration) &&
     body.duration > 0 &&
     Number.isSafeInteger(body.segments) &&
@@ -59,12 +61,18 @@ export function publication(body: Publication) {
 }
 
 export async function publish(
-  { storage, catalog }: Library,
+  { storage, catalog, quota }: Library,
   video: RecordData,
   etag: string,
   body: Publication,
 ) {
+  const release = () =>
+    quota.release(
+      video.id,
+      name => !name.startsWith('cover-') && objectLayer(name) === body.layer,
+    )
   if (video.heights.length >= body.layer) {
+    await release()
     return video
   }
   if (video.pending !== body.layer) {
@@ -73,9 +81,9 @@ export async function publish(
   const prefix = `${video.id}/`
   const objects = await storage.list(prefix)
   const names = new Set<string>()
-  let bytes = 0
+  let bytes = video.thumbnail?.size ?? 0
   for (const { key, size } of objects) {
-    if (size > 0) {
+    if (size > 0 && !key.slice(prefix.length).startsWith('cover-')) {
       names.add(key.slice(prefix.length))
       bytes += size
     }
@@ -94,5 +102,6 @@ export async function publish(
   if (!(await catalog.write(updated, etag))) {
     throw problem(409, 'Metadata changed. Retrying.')
   }
+  await release()
   return updated
 }

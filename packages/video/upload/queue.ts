@@ -1,21 +1,18 @@
 import { createVideo, deleteVideo, stopProcessing, videoPath } from '#video/client/videos.ts'
 import { message, retry } from '#video/client/http.ts'
+import { sourceSample, persist, restore, type Checkpoint } from './checkpoint'
 import type { Video, Visibility } from '#video/shared/video.ts'
 import type { Job, Update } from './messages'
 
-type Stop = { type: 'cancel' | 'keep' } | Extract<Update, { type: 'failed' }>
+type Stop = { type: 'cancel' | 'keep' }
 
-export type Entry = {
-  key: string
-  id?: string
-  title: string
-  file: File
-  visibility: Visibility
+export type Entry = Checkpoint & {
+  file?: File
   preview?: string
   playable?: Video
   update:
     | Update
-    | { type: 'waiting' | 'starting' }
+    | { type: 'waiting' | 'starting' | 'paused' }
     | { type: 'stopping' | 'stop-failed'; action: Stop }
 }
 
@@ -26,7 +23,7 @@ let active: ActiveJob | undefined
 let revision = 0
 
 export function inProgress({ update }: Entry) {
-  return update.type !== 'done' && update.type !== 'failed'
+  return !['done', 'failed', 'paused'].includes(update.type)
 }
 
 export function subscribe(listener: () => void) {
@@ -66,6 +63,10 @@ function protectUpload(event: BeforeUnloadEvent) {
 
 function publish(entries: Entry[]) {
   queue = entries
+  const pending = entries.filter(
+    entry => !['done', 'stopping', 'stop-failed'].includes(entry.update.type),
+  )
+  persist(pending.map(({ file, preview, playable, update, ...checkpoint }) => checkpoint))
   if (queue.some(inProgress)) {
     window.addEventListener('beforeunload', protectUpload)
   } else {
@@ -104,12 +105,10 @@ async function stop(key: string, id: string, action: Stop) {
     const result = await retry(() => removeVideo(id))
     const video = 'video' in result ? result.video : undefined
     revision++
-    if (action.type === 'failed') {
-      updateEntry(key, { playable: video, update: action })
-    } else if ('deleted' in result && result.deleted) {
+    if ('deleted' in result && result.deleted) {
       dismiss(key)
     } else if (action.type === 'keep' && video) {
-      updateEntry(key, { playable: video, update: { type: 'done', video } })
+      updateEntry(key, { playable: video, percent: 100, update: { type: 'done', video } })
     } else {
       throw new Error('Unconfirmed cancellation.')
     }
@@ -129,24 +128,53 @@ async function startNext() {
     return
   }
   const { key, title, visibility, file } = entry
+  if (!file) {
+    return
+  }
   const job: ActiveJob = { key }
   active = job
-  let id: string | undefined
+  const resume = Boolean(entry.id)
+  let id = entry.id
+  let percent = entry.percent
+  let confirmed = { ...entry.confirmed }
   updateEntry(key, { update: { type: 'starting' } })
 
   function handle(update: Update) {
     if (active !== job) {
       return
     }
+    if (update.type === 'confirmed') {
+      confirmed[update.name] = update.hash
+      updateEntry(key, { confirmed: { ...confirmed } })
+      return
+    }
     if (update.type === 'poster') {
+      clearPreview(key)
       updateEntry(key, { preview: URL.createObjectURL(update.blob) })
       return
     }
-    if (update.type === 'failed' && id) {
-      void stop(key, id, update)
+    if ('percent' in update) {
+      percent = Math.max(percent, update.percent)
+      if (update.type === 'finishing' && update.publication) {
+        updateEntry(key, { percent, update, publication: update.publication })
+      } else {
+        updateEntry(key, { percent, update })
+      }
     } else if (update.type === 'playable' || update.type === 'done') {
       revision++
-      updateEntry(key, { playable: update.video, update })
+      if (update.type === 'done') {
+        percent = 100
+      }
+      if (update.type === 'done' || !resume) {
+        confirmed = {}
+      }
+      updateEntry(key, {
+        playable: update.video,
+        percent,
+        update,
+        confirmed: { ...confirmed },
+        publication: undefined,
+      })
     } else {
       updateEntry(key, { update })
     }
@@ -160,8 +188,10 @@ async function startNext() {
     if (!window.isSecureContext || !('VideoEncoder' in window)) {
       throw new Error('Video encoding needs desktop Chrome on HTTPS or localhost.')
     }
-    const created = await createVideo({ title, description: '', visibility })
-    id = created.id
+    if (!id) {
+      const created = await createVideo({ title, description: '', visibility })
+      id = created.id
+    }
     if (active !== job) {
       void stop(key, id, { type: 'cancel' })
       return
@@ -174,7 +204,14 @@ async function startNext() {
     worker.onmessage = ({ data }: MessageEvent<Update>) => handle(data)
     worker.onerror = event =>
       handle({ type: 'failed', error: event.message || 'Video worker could not start.' })
-    worker.postMessage({ base: videoPath(id, true), file } satisfies Job)
+    worker.postMessage({
+      base: videoPath(id, true),
+      file,
+      heights: entry.heights,
+      resume,
+      confirmed: entry.confirmed,
+      publication: entry.publication,
+    } satisfies Job)
   } catch (reason) {
     if (active !== job) {
       // Creation failed before any worker could upload or publish media.
@@ -185,9 +222,40 @@ async function startNext() {
   }
 }
 
-export function enqueue(files: FileList | readonly File[], visibility: Visibility = 'private') {
-  const entries = Array.from(files, (file): Entry => ({
+let restored = false
+
+export function restoreQueue() {
+  if (!restored) {
+    restored = true
+    publish(restore().map(entry => ({ ...entry, update: { type: 'paused' } })))
+  }
+}
+
+export async function analyzeVideo(file: File, signal: AbortSignal) {
+  if (!file.size) {
+    throw new Error('This file is empty.')
+  }
+  if (!window.isSecureContext || !('VideoEncoder' in window)) {
+    throw new Error('Video encoding needs desktop Chrome on HTTPS or localhost.')
+  }
+  const { analyze } = await import('./processing/analyze')
+  const info = await analyze(file, signal)
+  return { ...info, sourceSample: await sourceSample(file) }
+}
+
+export type Analysis = Awaited<ReturnType<typeof analyzeVideo>>
+type Selection = Pick<Entry, 'heights' | 'sourceSample'> & { file: File }
+
+export function enqueue(files: Selection[], visibility: Visibility) {
+  restoreQueue()
+  const entries = files.map(({ file, heights, sourceSample }): Entry => ({
+    heights,
+    sourceSample,
     file,
+    name: file.name,
+    size: file.size,
+    percent: 0,
+    confirmed: {},
     visibility,
     key: crypto.randomUUID(),
     title:
@@ -211,6 +279,10 @@ export function remove(key: string, mode: 'keep' | 'cancel' = 'cancel') {
     return
   }
   if (key !== active?.key) {
+    if (entry.id && entry.update.type !== 'done') {
+      void stop(key, entry.id, { type: mode })
+      return
+    }
     dismiss(key)
     return
   }
@@ -235,8 +307,41 @@ export function forgetVideo(id: string) {
   }
 }
 
-export function retryEntry(key: string) {
-  clearPreview(key)
-  updateEntry(key, { id: undefined, preview: undefined, update: { type: 'waiting' } })
-  void startNext()
+export function pause(key: string) {
+  if (key === active?.key && active.worker) {
+    release()
+    updateEntry(key, { update: { type: 'paused' } })
+    void startNext()
+  }
+}
+
+export async function retryEntry(key: string, selected?: File) {
+  const entry = queue.find(item => item.key === key)
+  if (!entry || !['paused', 'failed'].includes(entry.update.type)) {
+    return
+  }
+  const file = selected ?? entry.file
+  if (!file) {
+    return
+  }
+  if (selected) {
+    try {
+      if (
+        file.size !== entry.size ||
+        file.name !== entry.name ||
+        (await sourceSample(file)) !== entry.sourceSample
+      ) {
+        throw new Error('Choose the original video file.')
+      }
+    } catch (reason) {
+      if (queue.includes(entry)) {
+        updateEntry(key, { update: { type: 'failed', error: message(reason) } })
+      }
+      return
+    }
+  }
+  if (queue.includes(entry)) {
+    updateEntry(key, { file, update: { type: 'waiting' } })
+    void startNext()
+  }
 }

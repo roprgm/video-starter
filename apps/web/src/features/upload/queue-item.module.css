@@ -71,10 +71,9 @@
   .status[data-error] {
     color: var(--error);
     overflow-wrap: anywhere;
-    grid-row-end: bar-end;
     align-self: stretch;
     overflow: auto;
-    line-height: 1rem;
+    line-height: 1.25rem;
   }
 
   .encoding {
@@ -103,7 +102,8 @@
     grid-area: actions;
     display: flex;
     align-items: center;
-    gap: 1rem;
+    gap: 0.75rem;
+    overflow-x: auto;
     color: var(--accent);
   }
 
@@ -146,6 +146,13 @@
   @media (max-width: 420px) {
     .item {
       font-size: 12px;
+    }
+    .actions a svg {
+      display: none;
+    }
+    .actions {
+      justify-content: space-between;
+      gap: 0.5rem;
     }
     .encoding {
       grid-template-columns: minmax(0, 1fr) 7.5em 3.2em;

@@ -1,4 +1,4 @@
-import type { Details, Video } from '#video/shared/video.ts'
+import type { Details, Video, VideoEdit } from '#video/shared/video.ts'
 import { adminVideos, publicVideos, type Removal } from '#video/shared/api.ts'
 import { api, request } from './http'
 
@@ -12,6 +12,10 @@ function collection(admin: boolean) {
 
 export function videoPath(id: string, admin = false) {
   return `${collection(admin)}/${encodeURIComponent(id)}`
+}
+
+export function posterPath(video: Video, admin = false) {
+  return `${videoPath(video.id, admin)}/${video.thumbnail?.name ?? 'poster.jpg'}`
 }
 
 export function listVideos(admin: boolean, signal: AbortSignal) {
@@ -31,7 +35,7 @@ export async function loadEditor(id: string): Promise<EditableVideo> {
   return { video, etag }
 }
 
-export function updateVideo(id: string, details: Details, etag: string) {
+export function updateVideo(id: string, details: VideoEdit, etag: string) {
   return api<Video>(videoPath(id, true), {
     method: 'PATCH',
     body: details,

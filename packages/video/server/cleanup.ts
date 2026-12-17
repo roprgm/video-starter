@@ -23,7 +23,7 @@ async function removeObjects(storage: Storage, video: RecordData) {
 }
 
 export async function discard(
-  { storage, catalog }: Library,
+  { storage, catalog, quota }: Library,
   { video, etag }: Current,
   stopOnly: boolean,
 ) {
@@ -37,6 +37,7 @@ export async function discard(
   }
   if (video.cleanupAfter) {
     await removeObjects(storage, video)
+    await quota.release(video.id, () => true)
   }
   if (video.deleted) {
     return { deleted: true } as const
@@ -50,7 +51,7 @@ function needsCleanup(video: RecordData, expired: number) {
 }
 
 async function sweep(library: Library, id: string, expired: number) {
-  const { storage, catalog } = library
+  const { storage, catalog, quota } = library
   const current = await catalog.read(id)
   if (!current || !needsCleanup(current.video, expired)) {
     return
@@ -62,6 +63,7 @@ async function sweep(library: Library, id: string, expired: number) {
   }
   const started = Date.now()
   await removeObjects(storage, video)
+  await quota.release(id, () => true)
   if (video.cleanupAfter && video.cleanupAfter > started) {
     return
   }
