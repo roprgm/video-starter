@@ -1,0 +1,47 @@
+@layer controls {
+  .plain, .primary, .secondary, .danger, .icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    transition: background-color .15s, color .15s, border-color .15s;
+  }
+  :is(.plain, .primary, .secondary, .danger, .icon):disabled { cursor: wait }
+  :is(.primary, .secondary, .danger, .icon):disabled:not([aria-haspopup]) { opacity: .6 }
+
+  .primary, .secondary, .danger {
+    min-height: 40px;
+    padding-inline: 16px;
+    border-radius: 9px;
+    white-space: nowrap;
+    font-size: 14px;
+    font-weight: 520;
+    letter-spacing: -.012em;
+  }
+  .primary {
+    min-height: 43px;
+    padding-inline: 18px;
+    color: #21173a;
+    background-color: var(--accent);
+    background-image: linear-gradient(180deg, #ffffff15, transparent);
+    font-weight: 620;
+    box-shadow: inset 0 1px 0 #ffffff35, 0 2px 6px #0002;
+  }
+  .primary svg { stroke-width: 2.2 }
+  .primary:hover { background-color: #c5b4ff }
+  .primary:active { background-color: #a48afd }
+  .secondary { background: var(--panel); border: 1px solid var(--border); color: #e2e2e7 }
+  .secondary:hover, .secondary[aria-expanded=true] { border-color: #45464d; background: #212227 }
+  .danger { background: #be4448 }
+  .danger:hover { background: #d34b50 }
+  .icon { width: 32px; height: 32px; border-radius: 7px; color: var(--muted) }
+  .icon:hover, .icon[aria-expanded=true] { background: var(--hover); color: white }
+
+  @media (max-width: 600px) {
+    .primary { min-height: 40px; font-size: 13px; padding-inline: 14px; gap: 7px }
+  }
+
+  @media (max-width: 375px) {
+    .primary { padding-inline: 11px }
+  }
+}

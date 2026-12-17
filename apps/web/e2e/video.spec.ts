@@ -4,15 +4,46 @@ import { uploadPublicVideo, videoFile } from './upload'
 test('the workspace menu stays anchored below the avatar', async ({ page }) => {
   await page.goto('/')
   const trigger = page.getByRole('button', { name: 'Workspace menu' })
-  await trigger.click()
-  await expect(page.getByRole('link', { name: 'Video library' })).toBeVisible()
+  await expect(trigger).toBeEnabled()
+  await trigger.press('Enter')
+  const menu = page.getByRole('menu', { name: 'Workspace menu' })
+  await expect(menu.getByRole('menuitem', { name: 'Video library' })).toBeFocused()
 
   const button = (await trigger.boundingBox())!
-  const menu = (await page.locator(':popover-open').boundingBox())!
-  const gap = menu.y - (button.y + button.height)
+  const bounds = (await menu.boundingBox())!
+  const gap = bounds.y - (button.y + button.height)
   expect(gap).toBeGreaterThanOrEqual(0)
   expect(gap).toBeLessThan(button.height)
-  expect(menu.x + menu.width).toBeCloseTo(button.x + button.width, 0)
+  expect(bounds.x + bounds.width).toBeCloseTo(button.x + button.width, 0)
+
+  await page.keyboard.press('ArrowDown')
+  await expect(menu.getByRole('menuitem', { name: 'Uploads' })).toBeFocused()
+  await page.keyboard.press('Escape')
+  await expect(trigger).toBeFocused()
+  await trigger.click()
+  await expect(menu).toBeVisible()
+  await page.getByRole('heading', { name: /Video library/ }).click()
+  await expect(menu).toBeHidden()
+})
+
+test('studio tabs open without waiting for the network', async ({ page }) => {
+  await page.goto('/')
+  await expect(page.getByRole('button', { name: 'Workspace menu' })).toBeEnabled()
+  const search = page.getByLabel('Search videos')
+  await search.fill('Winter')
+  const requests: string[] = []
+  await page.route('**/*', route => {
+    requests.push(new URL(route.request().url()).pathname)
+    return route.abort()
+  })
+  await page.getByRole('link', { name: 'Upload video', exact: true }).click()
+  await expect(page.getByRole('button', { name: 'Select videos' })).toBeEnabled()
+  expect(requests).toEqual([])
+
+  await page.getByRole('link', { name: 'Library', exact: true }).click()
+  await expect(search).toHaveValue('Winter')
+  await expect(page.getByRole('alert')).toBeVisible()
+  expect(requests).toEqual(['/api/admin/videos'])
 })
 
 test('the library includes uploads published during navigation', async ({ page }) => {
@@ -23,15 +54,16 @@ test('the library includes uploads published during navigation', async ({ page }
   await page.locator('input[type=file]').setInputFiles(await videoFile(page, `${title}.mp4`))
   const publication = await complete.promise
 
-  await page.route(/\.data(\?|$)/, async route => {
-    const response = await route.fetch()
-    await publication.continue()
-    await expect(page.getByText('Ready', { exact: true })).toBeVisible({ timeout: 35000 })
-    await route.fulfill({ response })
-  })
+  const pending = Promise.withResolvers<Route>()
+  await page.route('**/api/admin/videos', route => pending.resolve(route), { times: 1 })
   await page.getByRole('link', { name: 'Library', exact: true }).click()
-  await page.waitForURL('/')
-  await expect(page.getByRole('link', { name: `Play ${title}` })).toBeVisible()
+  const request = await pending.promise
+  const stale = await request.fetch()
+  await publication.continue()
+  const card = page.getByRole('link', { name: `Play ${title}` })
+  await expect(card).toBeVisible({ timeout: 35000 })
+  await request.fulfill({ response: stale })
+  await expect(card).toBeVisible()
 })
 
 test('returning before a video loads keeps the library controls', async ({ page }) => {
@@ -41,7 +73,7 @@ test('returning before a video loads keeps the library controls', async ({ page 
   const search = page.getByLabel('Search videos')
   await search.fill(title)
   await page.getByLabel('Filter by visibility, All videos').click()
-  await page.getByRole('button', { name: 'Public', exact: true }).click()
+  await page.getByRole('menuitemradio', { name: 'Public', exact: true }).click()
 
   const pending = Promise.withResolvers<Route>()
   await page.route(/\.data(\?|$)/, route => pending.resolve(route), { times: 1 })
@@ -138,11 +170,8 @@ test('upload, seek, change quality and manage sharing', async ({ page }) => {
   await page.getByText('Edit details').click()
   await page.getByLabel('Title').fill('Sample reel')
   await page.getByLabel('Change visibility').click()
-  await expect(page.getByRole('button', { name: 'Private', exact: true })).toHaveAttribute(
-    'aria-pressed',
-    'true',
-  )
-  await page.getByRole('button', { name: 'Unlisted' }).click()
+  await expect(page.getByRole('menuitemradio', { name: 'Private', exact: true })).toBeChecked()
+  await page.getByRole('menuitemradio', { name: 'Unlisted' }).click()
   await expect(page.getByRole('button', { name: 'Change visibility, Unlisted' })).toBeFocused()
   await page.getByRole('button', { name: 'Save changes' }).click()
   await expect(page.getByRole('heading', { name: 'Sample reel' })).toBeVisible()
@@ -168,7 +197,7 @@ test('cancel an unacknowledged public upload despite a conflict and a lost delet
   })
   await page.goto('/uploads')
   await page.getByLabel('Change visibility').click()
-  await page.getByRole('button', { name: 'Public' }).click()
+  await page.getByRole('menuitemradio', { name: 'Public' }).click()
   await page.locator('input[type=file]').setInputFiles(await videoFile(page))
   const id = await published.promise
   const path = `/api/videos/${id}/master.m3u8`
@@ -187,7 +216,7 @@ test('cancel an unacknowledged public upload despite a conflict and a lost delet
   })
   await page.getByRole('button', { name: 'Cancel fixture.mp4' }).click()
   release.resolve()
-  await expect(page.locator('.queue-item')).toHaveCount(0, { timeout: 10000 })
+  await expect(page.getByRole('listitem')).toHaveCount(0, { timeout: 10000 })
   expect(attempts).toBe(3)
   expect((await request.get(path)).status()).toBe(404)
   expect(await (await request.get('/api/videos')).json()).not.toContainEqual(

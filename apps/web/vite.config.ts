@@ -25,6 +25,7 @@ export default defineConfig(({ mode }) => {
     // Discover worker and lazy player dependencies before a reload can interrupt an upload.
     optimizeDeps: {
       include: [
+        '@szhsin/react-menu',
         'lucide-react',
         'mediabunny',
         '@app/video > @mediabunny/aac-encoder',
@@ -50,7 +51,12 @@ export default defineConfig(({ mode }) => {
         build: {
           rolldownOptions: {
             output: {
-              codeSplitting: { groups: [{ name: 'hls', test: /node_modules\/hls\.js\// }] },
+              codeSplitting: {
+                groups: [
+                  { name: 'site', test: /\/apps\/web\/src\/.*\.css$/ },
+                  { name: 'hls', test: /node_modules\/hls\.js\// },
+                ],
+              },
             },
           },
         },

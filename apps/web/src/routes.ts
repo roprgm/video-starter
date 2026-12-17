@@ -1,11 +1,11 @@
-import { index, layout, route, type RouteConfig } from '@react-router/dev/routes'
+import { layout, route, type RouteConfig } from '@react-router/dev/routes'
 import { adminVideos, publicVideos } from '@app/video/api'
 import { paths } from './paths'
 
 export default [
   layout('app/studio.tsx', [
-    index('pages/library.tsx'),
-    route(paths.uploads, 'pages/uploads.tsx'),
+    // Both studio tabs share one route module and its styles.
+    route(`${paths.uploads}?`, 'pages/workspace.tsx'),
     route(paths.video, 'pages/video.tsx'),
   ]),
   layout('app/public.tsx', [

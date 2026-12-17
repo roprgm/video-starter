@@ -13,6 +13,7 @@
         "@aws-sdk/s3-request-presigner": "^3.1192.0",
         "@aws-sdk/xml-builder": "^3.972.45",
         "@fontsource-variable/inter": "^5.3.2",
+        "@szhsin/react-menu": "^4.5.3",
         "isbot": "^5.2.6",
         "lucide-react": "^1.93.0",
         "react": "^19.3.1",
@@ -337,6 +338,8 @@
 
     "@svta/cml-utils": ["@svta/cml-utils@1.9.0", "", {}, "sha512-8X7rEyDr1OMm7m69M8LAkoqzvztu3Ys2P/WMIwx9DtRASoYA2qjrr8Oix1ZlL3l8Mqim2pmZGem9+ugydfVjHg=="],
 
+    "@szhsin/react-menu": ["@szhsin/react-menu@4.5.3", "", { "dependencies": { "react-transition-state": "^2.4.2" }, "peerDependencies": { "react": ">=16.14.0", "react-dom": ">=16.14.0" } }, "sha512-/LMhw3sDPiiiX8BP8H4Cb22VuquP9LMuDV6jJa19+x9FyQKrcTd0nrhvgRolYkqSLw/UwG3y/34iRXFF+f73LQ=="],
+
     "@types/dom-mediacapture-transform": ["@types/dom-mediacapture-transform@0.1.12", "", { "dependencies": { "@types/dom-webcodecs": "*" } }, "sha512-d7/QsLRwF864A5mgIM/YrfiglHoYn7zgCcAoJgW404r+2DwnNr7EBbLnCWpmOMgH8y0te73L1AV6H1bmauaWFw=="],
 
     "@types/dom-webcodecs": ["@types/dom-webcodecs@0.1.13", "", {}, "sha512-O5hkiFIcjjszPIYyUSyvScyvrBoV3NOEEZx/pMlsu44TKzWNkLVBBxnxJz42in5n3QIolYOcBYFCPZZ0h8SkwQ=="],
@@ -604,6 +607,8 @@
     "react-refresh": ["react-refresh@0.18.0", "", {}, "sha512-QgT5//D3jfjJb6Gsjxv0Slpj23ip+HtOpnNgnb2S5zU3CB26G/IDPGoy4RJB42wzFE46DRsstbW6tKHoKbhAxw=="],
 
     "react-router": ["react-router@8.5.5", "", { "dependencies": { "@remix-run/route-pattern": "^0.22.1", "cookie-es": "^3.1.1" }, "peerDependencies": { "@types/react": ">=19.2.0", "@types/react-dom": ">=19.2.0", "react": ">=19.2.7", "react-dom": ">=19.2.7" }, "optionalPeers": ["@types/react", "@types/react-dom", "react-dom"] }, "sha512-32uuYM/Yc647w2J5x/nbT+WNZbdoqGdUegH0Pg51nXEGdrt5VppHQzQ1V4cACcFMpdf00ohQw16eCGZwpJvATg=="],
+
+    "react-transition-state": ["react-transition-state@2.4.2", "", { "peerDependencies": { "react": ">=16.8.0", "react-dom": ">=16.8.0" } }, "sha512-q6IKbL++JcTLmZUIHtVXuY/9ujluUvnZ9b0bKeXOhC9g66qInBv++fytT9s2XeoTAtVzmfBx8tGDoebVs8sO2A=="],
 
     "readdirp": ["readdirp@5.1.1", "", {}, "sha512-Kko+Y5XQ6fM+Ce3dq3m9YGxnacYZYl9cA1wZjaF3Vbry2L3i1qVg8+CAgNPsXRArPMUMCaOR7oa9Nqntc43JKA=="],
 

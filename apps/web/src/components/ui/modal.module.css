@@ -1,0 +1,11 @@
+body:has(.dialog[open]) { overflow: hidden }
+.dialog { padding: 0; margin: auto; width: min(92vw, 478px); border: 1px solid #37383f; border-radius: 17px; background: var(--panel) }
+.dialog::backdrop { background: #000a; backdrop-filter: blur(4px) }
+.modal { display: grid; gap: 24px; padding: 24px 26px; overflow-wrap: anywhere }
+.heading { display: flex; align-items: center; justify-content: space-between; gap: 16px }
+.modal footer { display: flex; flex-wrap: wrap; justify-content: end; gap: 10px }
+.modal footer button:last-child { min-width: 10em }
+
+@media (max-width: 600px) {
+  .modal { padding: 20px }
+}

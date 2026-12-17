@@ -4,7 +4,7 @@ import { uploadPublicVideo } from './upload'
 async function openEditor(page: Page, title = 'Shared clip') {
   await page.goto('/')
   await page.getByRole('button', { name: `Actions for ${title}` }).click()
-  await page.getByRole('button', { name: 'Edit details' }).click()
+  await page.getByRole('menuitem', { name: 'Edit details' }).click()
   const editor = page.getByRole('dialog', { name: 'Edit video' })
   await expect(editor.getByLabel('Title')).toHaveValue(title)
   return editor
@@ -29,7 +29,7 @@ test('a stale title edit cannot make a video public again or revert its descript
 
   await first.getByLabel('Description').fill('For our team only')
   await first.getByLabel('Change visibility, Public').click()
-  await first.getByRole('button', { name: 'Private', exact: true }).click()
+  await first.getByRole('menuitemradio', { name: 'Private', exact: true }).click()
   await page.route('**/api/admin/videos', route => route.fulfill({ status: 503 }), { times: 1 })
   await first.getByRole('button', { name: 'Save changes' }).click()
   await expect(first).toHaveCount(0)
@@ -64,7 +64,7 @@ test('a stale title edit cannot make a video public again or revert its descript
   await expect(page.getByRole('alert')).toHaveCount(0)
 })
 
-test('a late navigation cannot roll back a successful retry', async ({ page }) => {
+test('a late retry cannot roll back a newer library visit', async ({ page }) => {
   const id = await uploadPublicVideo(page, 'Morning.mp4')
   const latest = `Evening ${id}`
   const editor = await openEditor(page, 'Morning')
@@ -74,22 +74,20 @@ test('a late navigation cannot roll back a successful retry', async ({ page }) =
   await expect(page.getByRole('alert')).toContainText('503')
 
   const pending = Promise.withResolvers<Route>()
-  await page.route(/\.data(\?|$)/, route => pending.resolve(route), { times: 1 })
-  await page.getByRole('link', { name: 'Library', exact: true }).click()
-  const navigation = await pending.promise
-  const response = await navigation.fetch()
+  await page.route('**/api/admin/videos', route => pending.resolve(route), { times: 1 })
+  await page.getByRole('button', { name: 'Try again' }).click()
+  const retry = await pending.promise
+  const response = await retry.fetch()
 
   const other = await openEditor(await page.context().newPage(), 'Afternoon')
   await other.getByLabel('Title').fill(latest)
   await other.getByRole('button', { name: 'Save changes' }).click()
   await expect(other).toHaveCount(0)
-  await page.getByRole('button', { name: 'Try again' }).click()
+  await page.getByRole('link', { name: 'Library', exact: true }).click()
   const updated = page.getByRole('link', { name: `Play ${latest}` })
   await expect(updated).toBeVisible()
 
-  const committed = page.waitForEvent('framenavigated')
-  await navigation.fulfill({ response })
-  await committed
+  await retry.fulfill({ response })
   await expect(updated).toBeVisible()
   await expect(page.getByRole('alert')).toHaveCount(0)
 })

@@ -43,7 +43,10 @@ Other S3-compatible stores need path-style requests, SigV4 and conditional write
 ## Customize
 
 - [`apps/web`](apps/web) contains the React Router site, API, storage adapters and end-to-end tests. Register pages and endpoints in [`src/routes.ts`](apps/web/src/routes.ts).
+- [`components/ui`](apps/web/src/components/ui) owns reusable controls and their styles. Replace the menu implementation there without changing routes, video features or the player.
 - [`packages/video`](packages/video) contains the upload queue, [encoding profiles](packages/video/shared/profiles.ts), player and catalog. Use the player on any page that can reach the video API.
+
+Library and Uploads share one [workspace route](apps/web/src/pages/workspace.tsx). Opening the library directly renders the catalog on the server. Switching to Uploads needs no network request. Returning to the library shows the last list while it refreshes. Publishing, editing and deleting also invalidate the list.
 
 ```tsx
 import { VideoEmbed } from '@app/video/player'
@@ -59,7 +62,7 @@ The [storage contract](packages/video/server/storage.ts) separates the video ser
 
 | Command | What it does |
 | --- | --- |
-| `bun run test` | Generates a clip in Chrome and tests upload, playback, privacy, conflicting edits, cancellation and recovery in temporary storage. |
+| `bun run test` | Checks keyboard menus and offline tab navigation, then uses generated clips to test uploads, playback, privacy, edits and recovery in temporary storage. |
 | `bun run build` | Checks TypeScript and builds the browser and server bundles. |
 | `bun run preview` | Serves the local build. |
 | `bun run build:worker` | Builds the Cloudflare Worker. |

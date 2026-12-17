@@ -1,0 +1,4 @@
+.visibility { display: inline-flex; gap: 6px; align-items: center }
+.public svg { color: #69d6ad }
+.unlisted svg { color: #9eb4ff }
+.private svg { color: #e9b579 }

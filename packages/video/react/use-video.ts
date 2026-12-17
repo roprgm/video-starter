@@ -5,7 +5,8 @@ import { useData } from './use-data'
 
 type Options<T> = {
   admin?: boolean
-  revision?: number
+  /** Change this key to refresh without clearing the previous result. */
+  revision?: number | string
   /** Pass the same reference until a new snapshot arrives. Omit it to fetch on mount. */
   initial?: T
 }
@@ -43,7 +44,7 @@ export function useVideo(
 ) {
   const [updates, reload] = useReducer(value => value + 1, 0)
   const load = useCallback((signal: AbortSignal) => getVideo(id, admin, signal), [id, admin])
-  const { data: video, error, loading } = useData(load, revision + updates, initial)
+  const { data: video, error, loading } = useData(load, `${revision}:${updates}`, initial)
   usePendingQuality(video, loading, reload)
   return { video, error, loading, reload }
 }
@@ -51,6 +52,6 @@ export function useVideo(
 export function useVideos({ admin = false, revision = 0, initial }: Options<Video[]> = {}) {
   const [updates, reload] = useReducer(value => value + 1, 0)
   const load = useCallback((signal: AbortSignal) => listVideos(admin, signal), [admin])
-  const { data: videos, error, loading } = useData(load, revision + updates, initial)
+  const { data: videos, error, loading } = useData(load, `${revision}:${updates}`, initial)
   return { videos, error, loading, reload }
 }

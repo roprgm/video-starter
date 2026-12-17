@@ -12,6 +12,7 @@ import {
 import { getPublicationRevision } from '@app/video/upload'
 import { icon } from '@/app/icon'
 import '@/app/styles.css'
+import { Button, buttonClass } from '@/components/ui/button'
 
 export function loader() {
   return { revision: 0 }
@@ -62,11 +63,11 @@ export function ErrorBoundary() {
     <main className="empty">
       <h1>{heading}</h1>
       {retryable && (
-        <button className="secondary" disabled={state !== 'idle'} onClick={() => revalidate()}>
+        <Button variant="secondary" disabled={state !== 'idle'} onClick={() => revalidate()}>
           Try again
-        </button>
+        </Button>
       )}
-      <Link to="/channel" className="primary">
+      <Link to="/channel" className={buttonClass('primary')}>
         Public channel
       </Link>
     </main>

@@ -1,12 +1,16 @@
 import { Ellipsis, ExternalLink, Link2, Pencil, Trash2 } from 'lucide-react'
 import { useState } from 'react'
-import { Link } from 'react-router'
-import { deleteVideo, message } from '@app/video/client'
-import { watchPath } from '@/paths'
-import { Alert, Modal, Popover } from '@/components/ui'
-import { forgetVideo } from '@app/video/upload'
 import type { Video } from '@app/video'
+import { deleteVideo, message } from '@app/video/client'
+import { forgetVideo } from '@app/video/upload'
+import { MenuLink } from '@/components/menu-link'
+import { Button } from '@/components/ui/button'
+import { Alert, Toast } from '@/components/ui/feedback'
+import { Menu, MenuItem } from '@/components/ui/menu'
+import { Modal } from '@/components/ui/modal'
+import { watchPath } from '@/paths'
 import { EditDialog } from './edit-dialog'
+import styles from './video.module.css'
 
 type Refresh = (deleted?: boolean) => void
 type Selection = { type: 'edit' | 'delete'; video: Video }
@@ -43,12 +47,12 @@ function DeleteDialog({ video, refresh, close }: DeleteDialogProps) {
       <Alert>{failure}</Alert>
 
       <footer>
-        <button className="secondary" disabled={busy} onClick={close}>
+        <Button variant="secondary" disabled={busy} onClick={close}>
           Cancel
-        </button>
-        <button className="danger" disabled={busy} onClick={discard}>
+        </Button>
+        <Button variant="danger" disabled={busy} onClick={discard}>
           {label}
-        </button>
+        </Button>
       </footer>
     </Modal>
   )
@@ -91,38 +95,35 @@ export function Actions({ video, openDialog }: ActionProps) {
 
   return (
     <>
-      <Popover
+      <Menu
         label={`Actions for ${video.title}`}
         trigger={<Ellipsis size={21} />}
-        className="icon-btn more"
+        variant="icon"
+        className={styles.more}
       >
-        <button onClick={() => openDialog({ type: 'edit', video })}>
+        <MenuItem onSelect={() => openDialog({ type: 'edit', video })}>
           <Pencil />
           Edit details
-        </button>
+        </MenuItem>
         {video.visibility !== 'private' && (
           <>
-            <button onClick={copy}>
+            <MenuItem onSelect={copy}>
               <Link2 />
               Copy link
-            </button>
-            <Link to={path}>
+            </MenuItem>
+            <MenuLink to={path}>
               <ExternalLink />
               View as visitor
-            </Link>
+            </MenuLink>
           </>
         )}
-        <button className="delete" onClick={() => openDialog({ type: 'delete', video })}>
+        <MenuItem danger onSelect={() => openDialog({ type: 'delete', video })}>
           <Trash2 />
           Delete video
-        </button>
-      </Popover>
+        </MenuItem>
+      </Menu>
 
-      {feedback && (
-        <span role="status" className="toast">
-          {feedback}
-        </span>
-      )}
+      {feedback && <Toast>{feedback}</Toast>}
     </>
   )
 }

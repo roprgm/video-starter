@@ -1,0 +1,28 @@
+@layer controls {
+  .field, .inline { display: grid; gap: 9px; color: #dfdfe4; font-weight: 500; font-size: 14px }
+  .control, .trigger {
+    border: 1px solid #37383f;
+    border-radius: 8px;
+    padding: 11px 13px;
+    width: 100%;
+    background: #121316;
+    color: #eeeeef;
+    font-size: 14px;
+    font-weight: 430;
+  }
+  textarea.control { resize: vertical; min-height: 68px }
+  .field small, .inline small { color: var(--muted); font-weight: 400; font-size: 13px; line-height: 1.5 }
+  textarea.control::placeholder { color: #8e909a }
+}
+
+.inline { grid-template-columns: auto 180px 1fr; align-items: center; gap: 18px }
+.inline .trigger { background: var(--panel) }
+.trigger { justify-content: space-between }
+
+@media (max-width: 900px) {
+  .inline { grid-template-columns: 1fr; gap: 10px }
+}
+
+@media (max-width: 420px) {
+  .inline small { min-block-size: 2lh }
+}

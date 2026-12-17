@@ -1,0 +1,16 @@
+.alert { color: var(--error); overflow-wrap: anywhere }
+
+.toast {
+  position: fixed;
+  bottom: 30px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: block;
+  max-width: 90vw;
+  overflow-wrap: anywhere;
+  padding: 14px 20px;
+  border-radius: 12px;
+  background: #313139;
+  z-index: 5;
+  font-size: 14px;
+}

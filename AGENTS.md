@@ -6,6 +6,7 @@
 - Reserve responsive space for changing labels, previews, progress and actions. Use ellipses for long labels or a bounded scroll area for essential text. Check that state changes never push adjacent content around.
 - Use Bun workspaces. Keep the React Router app, server adapters and end-to-end tests in `apps/web/`. Run the usual scripts from the repository root.
 - Within `apps/web/`, register pages and resource routes in `src/routes.ts`. Keep route modules thin, feature UI in `src/features/` and platform adapters in `server/`. Keep `packages/video/` independent of the app, router and hosting provider.
+- Keep reusable controls and UI library imports in `apps/web/src/components/ui/`, independent of routing and video logic. Place CSS modules beside the components they style.
 - Use relative imports within a folder. Across folders use `@/` in the site, `#server/` on the server, `#video/` inside the package and `@app/video` exports for consumers. Avoid parent-relative imports.
 - Keep media out of Git. Put local examples in the ignored `examples/` folder and generate synthetic test inputs at runtime.
 - Follow current library conventions. Check upstream documentation, prefer the simplest maintainable design and resolve technical debt where it arises.

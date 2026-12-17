@@ -1,0 +1,53 @@
+.anchor {
+  position: relative;
+  display: flex;
+  min-width: 0;
+}
+
+.layer {
+  inset: 0 0 auto;
+  z-index: 10;
+}
+
+.menu, .wide, .options {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.menu, .wide {
+  padding: 5px;
+  max-width: calc(100vw - 24px);
+  color: var(--text);
+  background: #202126;
+  border: 1px solid #393a43;
+  border-radius: 12px;
+  box-shadow: 0 12px 35px #0006;
+  overscroll-behavior: contain;
+}
+
+.menu {
+  width: max-content;
+  min-width: 177px;
+}
+
+.wide { width: 100% }
+
+.item, .danger {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 12px;
+  border-radius: 7px;
+  font-size: 13.5px;
+  font-weight: 470;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.item { color: #e3e3e9 }
+.danger { color: #ff9696 }
+:is(.item, .danger):is(:hover, :focus) { background: #313239 }
+:is(.item, .danger):focus-visible { outline-offset: -2px }
+.layer svg { width: 16px; height: 16px }
+.check { margin-left: auto; color: var(--accent) }

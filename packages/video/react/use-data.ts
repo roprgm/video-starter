@@ -3,7 +3,7 @@ import { ApiError, message } from '#video/client/http.ts'
 
 type Load<T> = (signal: AbortSignal) => Promise<T>
 type Result<T> = { data?: T; error?: string }
-type State<T> = Result<T> & { load: Load<T>; revision: number; initial?: T }
+type State<T> = Result<T> & { load: Load<T>; revision: string; initial?: T }
 
 function isTransient(reason: unknown) {
   return (
@@ -16,7 +16,7 @@ function isTransient(reason: unknown) {
 
 export function useData<T>(
   load: Load<T>,
-  revision: number,
+  revision: string,
   initial?: T,
 ): Result<T> & { loading: boolean } {
   const [result, setResult] = useState<State<T>>({

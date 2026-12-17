@@ -1,36 +1,39 @@
 import { LockKeyhole } from 'lucide-react'
 import { useRef } from 'react'
 import { useNavigate } from 'react-router'
-import { VisibilityLabel } from '@/components/visibility'
+import type { Video } from '@app/video'
 import { VideoPlayer } from '@app/video/player'
 import { useVideo } from '@app/video/react'
 import { invalidateVideos } from '@app/video/upload'
-import { paths } from '@/paths'
+import { Button } from '@/components/ui/button'
+import { VisibilityLabel } from '@/components/visibility'
 import { dateLabel, durationLabel, fileSize } from '@/lib/format'
-import type { Video } from '@app/video'
+import { paths } from '@/paths'
 import { Actions, useVideoDialog } from './actions'
 import { useVideoOptions } from './use-video-options'
 import { BackLink, WatchSkeleton } from './watch-skeleton'
+import videoStyles from './video.module.css'
+import styles from './watch.module.css'
 
 function VideoMetadata({ video, admin }: { video: Video; admin: boolean }) {
   const qualities = video.heights.map(height => `${height}p`).join(' / ')
 
   return (
-    <div className="meta">
+    <div className={videoStyles.meta}>
       {admin && (
         <>
           <VisibilityLabel value={video.visibility} />
-          <span className="dot" />
+          <span className={videoStyles.dot} />
         </>
       )}
       {dateLabel(video.created)}
-      <span className="dot" />
+      <span className={videoStyles.dot} />
       {durationLabel(video.duration)}
       {admin && (
         <>
-          <span className="dot" />
+          <span className={videoStyles.dot} />
           {fileSize(video.bytes)}
-          <span className="dot" />
+          <span className={videoStyles.dot} />
           {qualities}
         </>
       )}
@@ -62,16 +65,16 @@ export function Watch({ admin, initial }: WatchProps) {
   }
 
   return (
-    <main ref={page} className="watch" tabIndex={-1}>
+    <main ref={page} className={styles.watch} tabIndex={-1}>
       <BackLink admin={admin} />
 
       {error && !video && (
         <div className="empty" role="alert">
           <LockKeyhole />
           <h2>{error}</h2>
-          <button className="secondary" disabled={loading} onClick={invalidateVideos}>
+          <Button variant="secondary" disabled={loading} onClick={invalidateVideos}>
             Try again
-          </button>
+          </Button>
         </div>
       )}
 
@@ -87,20 +90,20 @@ export function Watch({ admin, initial }: WatchProps) {
           <VideoPlayer video={video} admin={admin} />
 
           {error && (
-            <div className="refresh-error" role="alert">
+            <div className={videoStyles.refreshError} role="alert">
               <p>Could not refresh video details. Playback can continue.</p>
-              <button className="secondary" disabled={loading} onClick={invalidateVideos}>
+              <Button variant="secondary" disabled={loading} onClick={invalidateVideos}>
                 Try again
-              </button>
+              </Button>
             </div>
           )}
 
-          <div className="row">
+          <div className={`row ${styles.heading}`}>
             <h1>{video.title}</h1>
             {admin && <Actions video={video} openDialog={openDialog} />}
           </div>
           <VideoMetadata video={video} admin={admin} />
-          {video.description && <p className="description">{video.description}</p>}
+          {video.description && <p className={styles.description}>{video.description}</p>}
         </>
       )}
       {dialog}

@@ -1,9 +1,10 @@
 import { Suspense } from 'react'
 import { Await, useRevalidator } from 'react-router'
+import { runtime } from '#runtime'
+import type { Video } from '@app/video'
+import { Button } from '@/components/ui/button'
 import { Watch } from '@/features/videos/watch'
 import { BackLink, WatchSkeleton } from '@/features/videos/watch-skeleton'
-import type { Video } from '@app/video'
-import { runtime } from '#runtime'
 import type { Route } from './+types/video'
 
 async function loadVideo(args: Route.LoaderArgs) {
@@ -26,9 +27,9 @@ function LoadFailure() {
   return (
     <main className="empty" role="alert">
       <h2>Could not load this video.</h2>
-      <button className="secondary" disabled={state !== 'idle'} onClick={() => revalidate()}>
+      <Button variant="secondary" disabled={state !== 'idle'} onClick={() => revalidate()}>
         Try again
-      </button>
+      </Button>
     </main>
   )
 }

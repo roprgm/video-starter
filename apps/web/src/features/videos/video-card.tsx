@@ -1,11 +1,13 @@
 import { Play } from 'lucide-react'
 import { Link } from 'react-router'
-import { VisibilityLabel } from '@/components/visibility'
-import { dateLabel, durationLabel } from '@/lib/format'
 import type { Video } from '@app/video'
 import { previewBackground, videoPath } from '@app/video/client'
+import { VisibilityLabel } from '@/components/visibility'
+import { dateLabel, durationLabel } from '@/lib/format'
 import { watchPath } from '@/paths'
 import { Actions, type OpenDialog } from './actions'
+import styles from './library.module.css'
+import videoStyles from './video.module.css'
 
 type VideoCardProps = {
   video: Video
@@ -28,10 +30,10 @@ export function VideoCard({ video, admin, openDialog, eager }: VideoCardProps) {
   const loading = eager ? 'eager' : 'lazy'
 
   return (
-    <article ref={preserveFocus} className="card">
+    <article ref={preserveFocus} className={styles.card}>
       <Link
         to={path}
-        className="cover"
+        className={styles.cover}
         style={{ backgroundImage: previewBackground(video.preview) }}
         aria-label={`Play ${video.title}`}
       >
@@ -41,21 +43,21 @@ export function VideoCard({ video, admin, openDialog, eager }: VideoCardProps) {
           loading={loading}
           decoding="async"
         />
-        <span className="play-indicator">
+        <span className={styles.playIndicator}>
           <Play size={19} fill="currentColor" />
         </span>
-        <span className="duration">{durationLabel(video.duration)}</span>
+        <span className={styles.duration}>{durationLabel(video.duration)}</span>
       </Link>
 
-      <div className="info">
-        <Link to={path} className="title" title={video.title}>
+      <div className={styles.info}>
+        <Link to={path} className={styles.title} title={video.title}>
           {video.title}
         </Link>
-        <div className="meta">
+        <div className={videoStyles.meta}>
           {admin && (
             <>
               <VisibilityLabel value={video.visibility} />
-              <span className="dot" />
+              <span className={videoStyles.dot} />
             </>
           )}
           <time dateTime={new Date(video.created).toISOString()}>

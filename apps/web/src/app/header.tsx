@@ -1,33 +1,35 @@
 import { ArrowUpRight, ChevronDown, CloudUpload, Film, Globe2, LibraryBig } from 'lucide-react'
 import { Link, NavLink, useMatch } from 'react-router'
 import { useActiveCount } from '@app/video/react/upload'
-import { Brand } from './brand'
+import { MenuLink } from '@/components/menu-link'
+import { Menu } from '@/components/ui/menu'
 import { paths } from '@/paths'
-import { Popover } from '@/components/ui'
+import { Brand } from './brand'
+import styles from './header.module.css'
 
 function Workspace() {
   const avatar = (
     <>
-      <span className="avatar" />
+      <span className={styles.avatar} />
       <ChevronDown size={15} />
     </>
   )
 
   return (
-    <Popover label="Workspace menu" trigger={avatar} className="workspace">
-      <Link to={paths.library}>
+    <Menu label="Workspace menu" trigger={avatar} className={styles.workspace}>
+      <MenuLink to={paths.library}>
         <Film />
         Video library
-      </Link>
-      <Link to={paths.uploads}>
+      </MenuLink>
+      <MenuLink to={paths.uploads}>
         <CloudUpload />
         Uploads
-      </Link>
-      <Link to={paths.channel}>
+      </MenuLink>
+      <MenuLink to={paths.channel}>
         <Globe2 />
         Public channel
-      </Link>
-    </Popover>
+      </MenuLink>
+    </Menu>
   )
 }
 
@@ -41,13 +43,13 @@ export function Header({ admin, canManage }: HeaderProps) {
   const libraryClass = watching ? 'active' : undefined
 
   return (
-    <header>
-      <div className="header-inner">
+    <header className={styles.header}>
+      <div className={styles.inner}>
         <Brand home={home} />
 
         {admin && (
           <>
-            <nav>
+            <nav className={styles.nav}>
               <NavLink to={paths.library} end className={libraryClass}>
                 <LibraryBig />
                 Library
@@ -55,12 +57,12 @@ export function Header({ admin, canManage }: HeaderProps) {
               <NavLink to={paths.uploads}>
                 <CloudUpload />
                 Uploads
-                {active > 0 && <span className="badge">{badge}</span>}
+                {active > 0 && <span className={styles.badge}>{badge}</span>}
               </NavLink>
             </nav>
 
-            <div className="header-end">
-              <Link to={paths.channel} className="channel-link">
+            <div className={styles.end}>
+              <Link to={paths.channel} className={styles.channelLink}>
                 View channel
                 <ArrowUpRight size={16} />
               </Link>
@@ -70,7 +72,7 @@ export function Header({ admin, canManage }: HeaderProps) {
         )}
 
         {!admin && canManage && (
-          <Link className="channel-link push" to={paths.library}>
+          <Link className={styles.channelLink} to={paths.library}>
             Video library
             <ArrowUpRight size={16} />
           </Link>

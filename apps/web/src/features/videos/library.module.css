@@ -1,0 +1,141 @@
+.controls, .viewOptions, .layout { display: flex; align-items: center }
+.controls { gap: 12px; margin: 30px 0 25px; font-size: 14px }
+.viewOptions { margin-left: auto; gap: 23px }
+.search { width: min(330px, 35%) }
+.layout {
+  background: #18191c;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  height: 40px;
+}
+.filter { width: 142px; padding-inline: 14px; gap: 9px; font-size: 13.5px; color: #dcdce1; font-weight: 480 }
+.filter span, .sort span {
+  flex: 1;
+  text-align: left;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.filter svg:last-child, .sort svg:last-child { color: #a7a9b0; margin-left: 3px }
+.sort { width: 148px; color: var(--soft); font-size: 13.5px; font-weight: 470; height: 38px; letter-spacing: -.008em }
+.sort:hover { color: white }
+.layout { padding: 3px; gap: 1px }
+.layout button { height: 100%; width: 34px; border-radius: 6px; color: #92949e }
+.layout button:hover { color: white }
+.layout button[aria-pressed=true] {
+  background: #34353c;
+  color: white;
+  box-shadow: inset 0 1px 0 #ffffff0f, 0 1px 3px #0003;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  column-gap: 24px;
+  row-gap: 35px;
+}
+
+.card { display: grid; grid-template-columns: 1fr auto; min-width: 0; align-content: start }
+.cover, .placeholder {
+  position: relative;
+  display: block;
+  background: #1c1d21;
+  aspect-ratio: 16/9;
+  border-radius: 12px;
+  overflow: hidden;
+  isolation: isolate;
+}
+.cover { grid-column: 1/-1; margin-bottom: 14px }
+.cover:after { content: ''; position: absolute; inset: 0; border-radius: inherit; border: 1px solid #ffffff0e }
+.cover img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform .3s ease, opacity .25s }
+.playIndicator {
+  display: grid;
+  place-items: center;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -40%);
+  width: 50px;
+  height: 50px;
+  background: #0c0c10a6;
+  backdrop-filter: blur(10px);
+  border: 1px solid #ffffff30;
+  border-radius: 50%;
+  opacity: 0;
+  transition: opacity .2s, transform .2s;
+}
+.playIndicator svg { margin-left: 3px }
+.cover:hover img { opacity: .86; transform: scale(1.035) }
+.cover:is(:hover, :focus-visible) .playIndicator { opacity: 1; transform: translate(-50%, -50%) }
+.duration {
+  position: absolute;
+  bottom: 10px;
+  right: 10px;
+  font-variant-numeric: tabular-nums;
+  background: #09090cce;
+  color: #fff;
+  padding: 4px 7px;
+  font-size: 12px;
+  font-weight: 550;
+  border-radius: 5px;
+  line-height: 14px;
+}
+.info { min-width: 0 }
+.title {
+  display: block;
+  width: fit-content;
+  max-width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 16px;
+  line-height: 22px;
+  font-weight: 560;
+  letter-spacing: -.02em;
+}
+.title:hover { color: var(--accent) }
+.list .card {
+  grid-template-columns: 145px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 22px;
+  border-top: 1px solid #2a2a30;
+  padding: 17px 0;
+}
+.list .cover { grid-column: 1; margin: 0; border-radius: 8px }
+.list .duration { right: 6px; bottom: 6px; padding: 2px 5px; font-size: 11px }
+.list .playIndicator { width: 35px; height: 35px }
+
+@media (max-width: 1050px) {
+  .grid { gap: 30px 18px }
+  .title { font-size: 15px }
+}
+
+@media (max-width: 900px) {
+  .grid { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+  .viewOptions { gap: 14px }
+  .card .title { font-size: 16px }
+}
+
+@media (max-width: 760px) {
+  .sort span, .sort svg:last-child, .filter span, .filter svg:last-child { display: none }
+  .filter, .sort { width: 40px; padding: 0 }
+  .sort { height: 40px; background: var(--panel); border: 1px solid var(--border); border-radius: 9px }
+  .search { flex: 1; width: 0; min-width: 60px }
+  .controls, .viewOptions { gap: 8px }
+}
+
+@media (max-width: 600px) {
+  .grid { grid-template-columns: minmax(0, 1fr); gap: 29px }
+  .heading { gap: 6px }
+  .controls { margin: 22px 0 }
+  .layout button { width: 31px }
+  .cover { margin-bottom: 12px }
+  .list .card { grid-template-columns: 102px minmax(0, 1fr) auto; gap: 10px; --meta-size: 11px; --meta-gap: 4px }
+  .list .card .title { font-size: 14px }
+  .list .duration { font-size: 10px; padding: 1px 3px; bottom: 4px; right: 4px }
+}
+
+@media (max-width: 375px) {
+  .heading :global(.count) { display: none }
+  .layout button { width: 28px }
+}
