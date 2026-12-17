@@ -1,3 +1,5 @@
+@import "@ui-sdk/core/layer.css";
+
 @layer reset, controls;
 
 :root {

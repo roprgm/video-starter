@@ -23,11 +23,11 @@ export function loader(args: Route.LoaderArgs) {
 }
 
 function LoadFailure() {
-  const { state, revalidate } = useRevalidator()
+  const { revalidate } = useRevalidator()
   return (
     <main className="empty" role="alert">
       <h2>Could not load this video.</h2>
-      <Button variant="secondary" disabled={state !== 'idle'} onClick={() => revalidate()}>
+      <Button variant="secondary" onClick={revalidate} pendingAnnouncement="Retrying">
         Try again
       </Button>
     </main>

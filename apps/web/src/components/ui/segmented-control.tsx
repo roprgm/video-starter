@@ -1,7 +1,4 @@
-import {
-  SegmentedControl as Group,
-  SegmentedControlItem as Item,
-} from '@ui-sdk/react/segmented-control'
+import * as UI from '@ui-sdk/react/segmented-control'
 import type { ReactNode } from 'react'
 
 type SegmentedControlProps<T extends string> = {
@@ -20,17 +17,21 @@ export function SegmentedControl<T extends string>({
   onChange,
 }: SegmentedControlProps<T>) {
   return (
-    <Group
+    <UI.SegmentedControl
       className={className}
       aria-label={label}
       value={value}
       onValueChange={next => next !== null && onChange(next)}
     >
       {options.map(option => (
-        <Item key={option.value} value={option.value} aria-label={option.label}>
+        <UI.SegmentedControlItem
+          key={option.value}
+          value={option.value}
+          aria-label={option.label}
+        >
           {option.icon}
-        </Item>
+        </UI.SegmentedControlItem>
       ))}
-    </Group>
+    </UI.SegmentedControl>
   )
 }

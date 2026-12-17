@@ -1,12 +1,4 @@
-import {
-  Menu as Dropdown,
-  MenuContent,
-  MenuItem as Item,
-  MenuItemIndicator,
-  MenuRadioGroup,
-  MenuRadioItem,
-  MenuTrigger,
-} from '@ui-sdk/react/menu'
+import * as UI from '@ui-sdk/react/menu'
 import { Check } from 'lucide-react'
 import type { ReactElement, ReactNode } from 'react'
 import { buttonClass, type ButtonVariant } from './button'
@@ -38,16 +30,16 @@ export function Menu({
   const menuClass = matchWidth ? styles.wide : styles.menu
 
   return (
-    <Dropdown modal={false}>
-      <MenuTrigger
+    <UI.Menu modal={false}>
+      <UI.MenuTrigger
         disabled={!ready}
         className={buttonClass(variant, className)}
         aria-label={label}
         aria-describedby={describedBy}
       >
         {trigger}
-      </MenuTrigger>
-      <MenuContent
+      </UI.MenuTrigger>
+      <UI.MenuContent
         className={menuClass}
         aria-label={label}
         align={align}
@@ -55,8 +47,8 @@ export function Menu({
         collisionPadding={8}
       >
         {children}
-      </MenuContent>
-    </Dropdown>
+      </UI.MenuContent>
+    </UI.Menu>
   )
 }
 
@@ -69,14 +61,14 @@ type MenuItemProps = {
 export function MenuItem({ children, onSelect, danger }: MenuItemProps) {
   const className = danger ? styles.danger : styles.item
   return (
-    <Item className={className} onSelect={onSelect}>
+    <UI.MenuItem className={className} onSelect={onSelect}>
       {children}
-    </Item>
+    </UI.MenuItem>
   )
 }
 
 export function MenuAnchor({ children }: { children: ReactElement }) {
-  return <Item className={styles.item} render={children} closeOnSelect />
+  return <UI.MenuItem className={styles.item} render={children} closeOnSelect />
 }
 
 type ChoiceMenuProps<T extends string> = Omit<MenuProps, 'children'> & {
@@ -95,16 +87,16 @@ export function ChoiceMenu<T extends string>({
 }: ChoiceMenuProps<T>) {
   return (
     <Menu {...menu}>
-      <MenuRadioGroup aria-label={menu.label} value={value} onValueChange={onChange}>
+      <UI.MenuRadioGroup aria-label={menu.label} value={value} onValueChange={onChange}>
         {options.map(option => (
-          <MenuRadioItem key={option} className={styles.item} value={option} closeOnSelect>
+          <UI.MenuRadioItem key={option} className={styles.item} value={option} closeOnSelect>
             {renderOption?.(option) ?? option}
-            <MenuItemIndicator className={styles.check}>
+            <UI.MenuItemIndicator className={styles.check}>
               <Check />
-            </MenuItemIndicator>
-          </MenuRadioItem>
+            </UI.MenuItemIndicator>
+          </UI.MenuRadioItem>
         ))}
-      </MenuRadioGroup>
+      </UI.MenuRadioGroup>
     </Menu>
   )
 }

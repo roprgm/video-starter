@@ -53,7 +53,7 @@ export function Layout({ children }: { children: ReactNode }) {
 
 export function ErrorBoundary() {
   const error = useRouteError()
-  const { revalidate, state } = useRevalidator()
+  const { revalidate } = useRevalidator()
   const retryable = !isRouteErrorResponse(error) || error.status >= 500
   const missing = isRouteErrorResponse(error) && error.status === 404
   let heading = missing ? 'Page not found' : 'Could not load this page'
@@ -64,7 +64,7 @@ export function ErrorBoundary() {
     <main className="empty">
       <h1>{heading}</h1>
       {retryable && (
-        <Button variant="secondary" disabled={state !== 'idle'} onClick={() => revalidate()}>
+        <Button variant="secondary" onClick={revalidate} pendingAnnouncement="Retrying">
           Try again
         </Button>
       )}
