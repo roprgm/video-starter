@@ -1,0 +1,28 @@
+import { index, layout, route, type RouteConfig } from '@react-router/dev/routes'
+import { adminVideos, publicVideos } from '@app/video/api'
+import { paths } from './paths'
+
+export default [
+  layout('app/studio.tsx', [
+    index('pages/library.tsx'),
+    route(paths.uploads, 'pages/uploads.tsx'),
+    route(paths.video, 'pages/video.tsx'),
+  ]),
+  layout('app/public.tsx', [
+    route(paths.channel, 'pages/channel.tsx'),
+    route(paths.watch, 'pages/watch.tsx'),
+  ]),
+  layout('api/headers.ts', [
+    route(publicVideos, 'api/videos/list.ts'),
+    route(`${publicVideos}/:id`, 'api/videos/details.ts'),
+    route(`${publicVideos}/:id/:name`, 'api/videos/media.ts'),
+    layout('api/admin.ts', [
+      route(adminVideos, 'api/videos/manage.ts'),
+      route(`${adminVideos}/:id`, 'api/videos/edit.ts'),
+      route(`${adminVideos}/:id/pending`, 'api/videos/pending.ts'),
+      route(`${adminVideos}/:id/sign`, 'api/videos/sign.ts'),
+      route(`${adminVideos}/:id/complete`, 'api/videos/complete.ts'),
+      route(`${adminVideos}/:id/:name`, 'api/videos/object.ts'),
+    ]),
+  ]),
+] satisfies RouteConfig

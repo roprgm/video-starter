@@ -1,0 +1,37 @@
+.video-player {
+  --media-accent-color: var(--accent, #b6a1ff);
+  --media-accent-text-color: #21173a;
+  --media-border-radius: 14px;
+  position: relative;
+  aspect-ratio: 16 / 9;
+  background: #131317;
+  border-radius: var(--media-border-radius);
+}
+
+.video-playback-error {
+  height: 100%;
+  display: grid;
+  place-content: center;
+  gap: 12px;
+  color: #eee;
+}
+
+.video-playback-error button {
+  background: #191a1e;
+  color: inherit;
+  font: inherit;
+  padding: 10px 16px;
+  border-radius: 9px;
+  border: 1px solid #303136;
+  cursor: pointer;
+}
+
+.video-cover {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  border-radius: inherit;
+}

@@ -1,0 +1,17 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "video-starter",
+  "preview_urls": false,
+  "main": "build/cloudflare/server/index.js",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat"],
+  // Workers have no DOMParser. Use the SDK’s server-side XML parser.
+  "alias": {
+    "@aws-sdk/xml-builder": "@aws-sdk/xml-builder/dist-cjs/index.js"
+  },
+  "assets": {
+    "directory": "./build/cloudflare/client",
+    "run_worker_first": ["/api/*"]
+  },
+  "triggers": { "crons": ["12 * * * *"] }
+}

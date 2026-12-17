@@ -1,0 +1,17 @@
+{
+  "name": "video-starter",
+  "description": "A self-hosted video platform starter with browser-based encoding, adaptive HLS streaming and S3-compatible storage.",
+  "private": true,
+  "license": "MIT",
+  "workspaces": ["apps/*", "packages/*"],
+  "scripts": {
+    "dev": "bun run --cwd apps/web dev",
+    "dev:local": "bun run --cwd apps/web dev:local",
+    "check": "bun run --cwd apps/web check",
+    "build": "bun run --cwd apps/web build",
+    "preview": "bun run --cwd apps/web preview",
+    "test": "bun run --cwd apps/web test",
+    "build:worker": "bun run --cwd apps/web build:worker",
+    "wrangler": "bun run --cwd apps/web wrangler"
+  }
+}

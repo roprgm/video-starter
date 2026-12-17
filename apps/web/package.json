@@ -1,0 +1,41 @@
+{
+  "name": "@app/web",
+  "private": true,
+  "type": "module",
+  "imports": {
+    "#server/*": "./server/*",
+    "#runtime": "./server/entrypoints/local.ts"
+  },
+  "scripts": {
+    "dev": "vite",
+    "dev:local": "vite --mode offline",
+    "check": "react-router typegen && tsc",
+    "build": "bun run check && react-router build",
+    "preview": "vite preview --port 5173 --strictPort",
+    "test": "playwright test",
+    "build:worker": "BUILD_TARGET=cloudflare react-router build"
+  },
+  "dependencies": {
+    "@app/video": "workspace:*",
+    "@aws-sdk/client-s3": "^3.1192.0",
+    "@aws-sdk/s3-request-presigner": "^3.1192.0",
+    "@aws-sdk/xml-builder": "^3.972.45",
+    "@fontsource-variable/inter": "^5.3.2",
+    "isbot": "^5.2.6",
+    "lucide-react": "^1.93.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-router": "^8.5.5"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.0",
+    "@react-router/dev": "^8.5.5",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "mediabunny": "^1.66.8",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.4",
+    "wrangler": "^4.175.0"
+  }
+}

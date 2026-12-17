@@ -1,0 +1,56 @@
+import { Suspense } from 'react'
+import { Await, useRevalidator } from 'react-router'
+import { Watch } from '@/features/videos/watch'
+import { BackLink, WatchSkeleton } from '@/features/videos/watch-skeleton'
+import type { Video } from '@app/video'
+import { runtime } from '#runtime'
+import type { Route } from './+types/video'
+
+async function loadVideo(args: Route.LoaderArgs) {
+  try {
+    return await runtime(args).videos.get(args.params.id, true)
+  } catch (reason) {
+    if (reason instanceof Response && reason.status === 404) {
+      return null
+    }
+    throw reason
+  }
+}
+
+export function loader(args: Route.LoaderArgs) {
+  return { video: loadVideo(args) }
+}
+
+function LoadFailure() {
+  const { state, revalidate } = useRevalidator()
+  return (
+    <main className="empty" role="alert">
+      <h2>Could not load this video.</h2>
+      <button className="secondary" disabled={state !== 'idle'} onClick={() => revalidate()}>
+        Try again
+      </button>
+    </main>
+  )
+}
+
+function renderVideo(video: Video | null) {
+  if (!video) {
+    return (
+      <main className="empty">
+        <h1>Video not found</h1>
+        <BackLink admin />
+      </main>
+    )
+  }
+  return <Watch admin initial={video} />
+}
+
+export default function VideoPage({ params, loaderData }: Route.ComponentProps) {
+  return (
+    <Suspense key={params.id} fallback={<WatchSkeleton admin />}>
+      <Await resolve={loaderData.video} errorElement={<LoadFailure />}>
+        {renderVideo}
+      </Await>
+    </Suspense>
+  )
+}

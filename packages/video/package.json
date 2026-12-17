@@ -1,0 +1,31 @@
+{
+  "name": "@app/video",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./shared/video.ts",
+    "./api": "./shared/api.ts",
+    "./client": "./client/videos.ts",
+    "./upload": "./upload/queue.ts",
+    "./react": "./react/use-video.ts",
+    "./react/upload": "./react/use-uploads.ts",
+    "./player": "./react/player.tsx",
+    "./server": "./server/index.ts"
+  },
+  "imports": {
+    "#video/*": "./*"
+  },
+  "dependencies": {
+    "@mediabunny/aac-encoder": "^1.66.8",
+    "@videojs/hlsjs-video": "^10.9.0",
+    "@videojs/react": "^10.9.0",
+    "mediabunny": "^1.66.8"
+  },
+  "peerDependencies": {
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.4"
+  }
+}

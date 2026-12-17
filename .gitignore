@@ -1,0 +1,14 @@
+node_modules/
+build/
+dist/
+.react-router/
+.wrangler/
+.video-starter/
+examples/
+test-results/
+playwright-report/
+
+.env*
+!.env.example
+.dev.vars*
+.DS_Store

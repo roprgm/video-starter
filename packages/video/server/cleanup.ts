@@ -1,0 +1,91 @@
+import { problem } from './problem.ts'
+import type { Current, Library, RecordData } from './catalog.ts'
+import { mediaType, objectLayer } from './media.ts'
+import type { Storage } from './storage.ts'
+
+const abandonAfter = 24 * 3600_000
+// Signed PUTs last five minutes. Allow time for transfers already in flight.
+const uploadGrace = 10 * 60_000
+
+async function removeObjects(storage: Storage, video: RecordData) {
+  const prefix = `${video.id}/`
+  const keep = video.deleted ? 0 : video.heights.length
+  const objects = await storage.list(prefix)
+  const keys = objects
+    .map(object => object.key)
+    .filter(key => {
+      const name = key.slice(prefix.length)
+      return key.startsWith(prefix) && mediaType(name) && objectLayer(name) > keep
+    })
+  if (keys.length) {
+    await storage.remove(keys)
+  }
+}
+
+export async function discard(
+  { storage, catalog }: Library,
+  { video, etag }: Current,
+  stopOnly: boolean,
+) {
+  if (!video.deleted && (!stopOnly || video.pending)) {
+    const deleted = !stopOnly || !video.heights.length
+    const cleanupAfter = Date.now() + uploadGrace
+    video = { ...video, deleted, pending: undefined, cleanupAfter }
+    if (!(await catalog.write(video, etag))) {
+      throw problem(409, 'Video changed. Please try again.')
+    }
+  }
+  if (video.cleanupAfter) {
+    await removeObjects(storage, video)
+  }
+  if (video.deleted) {
+    return { deleted: true } as const
+  }
+  return { stopped: true, video } as const
+}
+
+function needsCleanup(video: RecordData, expired: number) {
+  const abandoned = video.pending !== undefined && video.created <= expired
+  return video.cleanupAfter !== undefined || video.deleted || abandoned
+}
+
+async function sweep(library: Library, id: string, expired: number) {
+  const { storage, catalog } = library
+  const current = await catalog.read(id)
+  if (!current || !needsCleanup(current.video, expired)) {
+    return
+  }
+  const { video, etag } = current
+  if (video.pending) {
+    await discard(library, current, true)
+    return
+  }
+  const started = Date.now()
+  await removeObjects(storage, video)
+  if (video.cleanupAfter && video.cleanupAfter > started) {
+    return
+  }
+  if (video.deleted) {
+    // Deleted IDs are never reused and their records cannot be edited or republished.
+    await catalog.forget(id)
+  } else {
+    await catalog.write({ ...video, cleanupAfter: undefined }, etag)
+  }
+}
+
+function reportFailure(id: string) {
+  console.error('Video cleanup failed. Will retry on the next sweep.', id)
+}
+
+export async function cleanup(library: Library) {
+  const expired = Date.now() - abandonAfter
+  for (const summary of await library.catalog.list(reportFailure)) {
+    if (needsCleanup(summary, expired)) {
+      try {
+        await sweep(library, summary.id, expired)
+      } catch {
+        reportFailure(summary.id)
+      }
+    }
+  }
+}
