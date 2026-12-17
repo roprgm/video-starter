@@ -31,7 +31,10 @@ export async function encodeHls({ input, sizes, save, process, progress, previou
     format: new HlsOutputFormat({
       segmentFormat: new CmafOutputFormat(),
       targetDuration: segmentDuration,
-      getPlaylistPath: ({ n }) => `playlist-${offset + n}.m3u8`,
+      getPlaylistPath: ({ n }) => {
+        segments[n - 1] = 0
+        return `playlist-${offset + n}.m3u8`
+      },
       getInitPath: ({ n }) => `init-${offset + n}.m4s`,
       getSegmentPath: ({ playlist, n }) => `segment-${offset + playlist.n}-${n}.m4s`,
       onSegment: (_, { playlist, n }) => {
@@ -92,7 +95,7 @@ export async function encodeHls({ input, sizes, save, process, progress, previou
     }
   }
   await conversion.execute()
-  if (!segments.length || !master) {
+  if (!master || !segments.length || segments.includes(0)) {
     throw new Error('The encoder produced an empty stream.')
   }
   await save(root, new Blob([master]))

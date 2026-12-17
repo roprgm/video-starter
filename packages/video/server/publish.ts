@@ -80,23 +80,35 @@ export async function publish(
   const remaining = body.heights.length - offset
   const playlists = body.segments.length
   // Multiple variants can share one separate audio playlist.
+  const maxPlaylists = remaining > 1 ? remaining + 1 : remaining
   if (
     remaining < 1 ||
     video.heights.some((height, i) => height !== body.heights[i]) ||
     playlists < remaining ||
-    playlists > remaining + Number(remaining > 1)
+    playlists > maxPlaylists
   ) {
     throw problem(400, 'Invalid playlist count or resolutions.')
   }
   const prefix = `${video.id}/`
   const objects = await storage.list(prefix)
   const names = new Set<string>()
+  const obsolete: string[] = []
   let bytes = video.thumbnail?.size ?? 0
   for (const { key, size } of objects) {
-    if (size > 0 && !key.slice(prefix.length).startsWith('cover-')) {
-      names.add(key.slice(prefix.length))
-      bytes += size
+    const name = key.slice(prefix.length)
+    if (!size || name.startsWith('cover-')) {
+      continue
     }
+    // A resumed, unpublished first pass may have left a muxed 480p master and longer tail.
+    if (!offset && remaining > 1) {
+      const segment = /^segment-1-(\d+)\.m4s$/.exec(name)
+      if (name === 'master-1.m3u8' || (segment && Number(segment[1]) > body.segments[0])) {
+        obsolete.push(key)
+        continue
+      }
+    }
+    names.add(name)
+    bytes += size
   }
   if (!hasFiles(names, body, offset)) {
     throw problem(409, 'Upload is incomplete.')
@@ -114,5 +126,8 @@ export async function publish(
     throw problem(409, 'Metadata changed. Retrying.')
   }
   await release()
+  if (obsolete.length) {
+    await storage.remove(obsolete)
+  }
   return updated
 }

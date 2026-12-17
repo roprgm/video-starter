@@ -103,3 +103,23 @@ test('retry a failed segment without publishing partial qualities or losing prog
   expect(samples.at(-1)).toBe(100)
   expect(samples).toEqual([...samples].sort((a, b) => a - b))
 })
+
+test('rebuild a rejected publication checkpoint on retry', async ({ page }) => {
+  let attempts = 0
+  await page.context().route('**/complete', route => {
+    attempts++
+    if (attempts <= 2) {
+      return route.fulfill({ status: 400, json: { error: 'Invalid stream metadata.' } })
+    }
+    return route.continue()
+  })
+  await page.goto('/uploads')
+  await page.locator('input[type=file]').setInputFiles(await videoFile(page))
+  await page.getByRole('button', { name: 'Upload 1 video', exact: true }).click()
+  await expect(page.getByRole('alert')).toContainText('Invalid stream metadata', {
+    timeout: 35000,
+  })
+  await page.getByRole('button', { name: 'Retry' }).click()
+  await expect(page.getByText('Ready', { exact: true })).toBeVisible({ timeout: 35000 })
+  expect(attempts).toBe(3)
+})

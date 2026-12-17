@@ -1,5 +1,5 @@
 import { type Input, canEncodeAudio } from 'mediabunny'
-import { api, message, retry } from '#video/client/http.ts'
+import { api, ApiError, message, retry } from '#video/client/http.ts'
 import type { Video } from '#video/shared/video.ts'
 import type { Publication, UploadState } from '#video/shared/api.ts'
 import { encodeHls } from './hls'
@@ -23,8 +23,15 @@ async function encode({ base, resume, confirmed, publication, heights }: Job, in
     return
   }
   if (state && publication?.heights) {
-    send({ type: 'done', video: await complete(base, publication) })
-    return
+    try {
+      send({ type: 'done', video: await complete(base, publication) })
+      return
+    } catch (error) {
+      // Rebuild rejected metadata or missing objects from the reselected source.
+      if (!(error instanceof ApiError) || ![400, 409].includes(error.status)) {
+        throw error
+      }
+    }
   }
 
   const source = await inspect(input)

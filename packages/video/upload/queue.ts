@@ -155,11 +155,8 @@ async function startNext() {
     }
     if ('percent' in update) {
       percent = Math.max(percent, update.percent)
-      if (update.type === 'finishing' && update.publication) {
-        updateEntry(key, { percent, update, publication: update.publication })
-      } else {
-        updateEntry(key, { percent, update })
-      }
+      const publication = update.type === 'finishing' ? update.publication : undefined
+      updateEntry(key, { percent, update, publication })
     } else if (update.type === 'playable' || update.type === 'done') {
       revision++
       if (update.type === 'done') {
