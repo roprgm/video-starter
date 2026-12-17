@@ -33,7 +33,7 @@ test('a stale title edit cannot make a video public again or revert its descript
   await page.route('**/api/admin/videos', route => route.fulfill({ status: 503 }), { times: 1 })
   await first.getByRole('button', { name: 'Save changes' }).click()
   await expect(first).toHaveCount(0)
-  await expect(page.getByRole('alert')).toContainText('503')
+  await expect(page.getByRole('main').getByRole('alert')).toContainText('503')
 
   await second.getByLabel('Title').fill(newTitle)
   await second.getByRole('button', { name: 'Save changes' }).click()
@@ -61,7 +61,7 @@ test('a stale title edit cannot make a video public again or revert its descript
 
   await page.getByRole('link', { name: 'Library', exact: true }).click()
   await expect(page.getByRole('link', { name: `Play ${newTitle}` })).toBeVisible()
-  await expect(page.getByRole('alert')).toHaveCount(0)
+  await expect(page.getByRole('main').getByRole('alert')).toHaveCount(0)
 })
 
 test('a late retry cannot roll back a newer library visit', async ({ page }) => {
@@ -71,7 +71,7 @@ test('a late retry cannot roll back a newer library visit', async ({ page }) => 
   await page.route('**/api/admin/videos', route => route.fulfill({ status: 503 }), { times: 1 })
   await editor.getByLabel('Title').fill('Afternoon')
   await editor.getByRole('button', { name: 'Save changes' }).click()
-  await expect(page.getByRole('alert')).toContainText('503')
+  await expect(page.getByRole('main').getByRole('alert')).toContainText('503')
 
   const pending = Promise.withResolvers<Route>()
   await page.route('**/api/admin/videos', route => pending.resolve(route), { times: 1 })
@@ -89,5 +89,5 @@ test('a late retry cannot roll back a newer library visit', async ({ page }) => 
 
   await retry.fulfill({ response })
   await expect(updated).toBeVisible()
-  await expect(page.getByRole('alert')).toHaveCount(0)
+  await expect(page.getByRole('main').getByRole('alert')).toHaveCount(0)
 })

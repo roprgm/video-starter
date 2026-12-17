@@ -1,11 +1,12 @@
 .alert { color: var(--error); overflow-wrap: anywhere }
 
-.toast {
+.toast:has([data-slot="toast"]) {
   position: fixed;
   bottom: 30px;
   left: 50%;
   transform: translateX(-50%);
   display: block;
+  width: max-content;
   max-width: 90vw;
   overflow-wrap: anywhere;
   padding: 14px 20px;

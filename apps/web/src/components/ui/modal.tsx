@@ -8,18 +8,17 @@ import {
 import { X } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { buttonClass } from './button'
-import { Alert } from './feedback'
 import styles from './modal.module.css'
 
 type ModalProps = {
   title: string
-  busy?: boolean
+  busy: boolean
   loading?: boolean
   close: () => void
   children: ReactNode
 }
 
-export function Modal({ title, busy = false, loading = false, close, children }: ModalProps) {
+export function Modal({ title, busy, loading = false, close, children }: ModalProps) {
   function handleOpenChange(open: boolean) {
     if (!open) {
       close()
@@ -47,32 +46,5 @@ export function Modal({ title, busy = false, loading = false, close, children }:
         {children}
       </DialogContent>
     </Dialog>
-  )
-}
-
-type ConfirmActionProps = {
-  action: () => Promise<void>
-  label: string
-  pendingLabel: string
-}
-
-export function ConfirmAction({ action, label, pendingLabel }: ConfirmActionProps) {
-  return (
-    <DialogClose
-      action={action}
-      className={buttonClass('danger')}
-      render={(props, { pending, error }) => {
-        const text = pending ? pendingLabel : label
-        return (
-          <>
-            {error instanceof Error && <Alert>{error.message}</Alert>}
-            <footer>
-              <DialogClose className={buttonClass('secondary')}>Cancel</DialogClose>
-              <button {...props}>{text}</button>
-            </footer>
-          </>
-        )
-      }}
-    />
   )
 }

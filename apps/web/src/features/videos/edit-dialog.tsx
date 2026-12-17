@@ -1,11 +1,4 @@
-import {
-  useEffect,
-  useReducer,
-  useRef,
-  useState,
-  type ChangeEvent,
-  type SubmitEvent,
-} from 'react'
+import { useEffect, useReducer, useState, type SubmitEvent } from 'react'
 import type { Details, Video } from '@app/video'
 import {
   ApiError,
@@ -28,48 +21,36 @@ type EditorProps = {
 }
 
 function Editor({ video, busy, onSave }: EditorProps) {
-  const input = useRef<HTMLInputElement>(null)
-  const [title, setTitle] = useState(video.title)
-  const [invalid, setInvalid] = useState(false)
-  const [description, setDescription] = useState(video.description)
   const [visibility, setVisibility] = useState(video.visibility)
-  const titleError = invalid ? 'Enter a title with at least one non-space character.' : undefined
-
-  function changeTitle(event: ChangeEvent<HTMLInputElement>) {
-    setTitle(event.currentTarget.value)
-    setInvalid(false)
-  }
 
   function submit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault()
-
-    if (!title.trim()) {
-      setInvalid(true)
-      input.current?.focus()
-      return
-    }
-
-    onSave({ title, description, visibility })
+    const fields = new FormData(event.currentTarget)
+    onSave({
+      title: String(fields.get('title')),
+      description: String(fields.get('description')),
+      visibility,
+    })
   }
 
   return (
-    <form id="edit" className={styles.form} noValidate inert={busy} onSubmit={submit}>
+    <form id="edit" className={styles.form} inert={busy} onSubmit={submit}>
       <TextField
-        ref={input}
+        name="title"
         label="Title"
         required
+        pattern=".*\S.*"
         maxLength={150}
-        value={title}
-        error={titleError}
-        onChange={changeTitle}
+        defaultValue={video.title}
+        validationMessage="Enter a title with at least one non-space character."
       />
       <TextArea
+        name="description"
         label="Description"
         rows={4}
         maxLength={5000}
-        value={description}
+        defaultValue={video.description}
         placeholder="Add a description"
-        onChange={event => setDescription(event.target.value)}
       />
       <VisibilityField value={visibility} onChange={setVisibility} />
     </form>

@@ -1,6 +1,7 @@
 import { Input, InputClear, InputGroup } from '@ui-sdk/react/input'
+import { useShortcut } from '@ui-sdk/react/shortcuts'
 import { Search, X } from 'lucide-react'
-import { useEffect, useRef } from 'react'
+import { useRef } from 'react'
 import { buttonClass } from './button'
 import styles from './search-field.module.css'
 
@@ -13,23 +14,7 @@ type SearchFieldProps = {
 export function SearchField({ label, value, onChange }: SearchFieldProps) {
   const input = useRef<HTMLInputElement>(null)
 
-  useEffect(() => {
-    function focusSearch(event: KeyboardEvent) {
-      const modified = event.ctrlKey || event.metaKey || event.altKey
-      if (event.key !== '/' || modified || event.defaultPrevented) {
-        return
-      }
-      const editing = document.activeElement?.closest('input, textarea, [contenteditable]')
-      if (editing || document.querySelector(':modal, [role=dialog]')) {
-        return
-      }
-      event.preventDefault()
-      input.current?.focus()
-    }
-
-    window.addEventListener('keydown', focusSearch)
-    return () => window.removeEventListener('keydown', focusSearch)
-  }, [])
+  useShortcut('/', () => input.current?.focus(), { description: label })
 
   return (
     <InputGroup className={styles.search}>

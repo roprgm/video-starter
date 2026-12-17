@@ -7,16 +7,16 @@ import feedback from './feedback.module.css'
 import { ChoiceMenu } from './menu'
 import styles from './field.module.css'
 
-type TextFieldProps = ComponentProps<typeof Input> & { label: string; error?: string }
+type TextFieldProps = ComponentProps<typeof Input> & { label: string; validationMessage?: string }
 
-export function TextField({ label, error, ...input }: TextFieldProps) {
+export function TextField({ label, validationMessage, ...input }: TextFieldProps) {
   return (
-    <Field className={styles.field} invalid={!!error}>
+    <Field className={styles.field}>
       <FieldLabel>{label}</FieldLabel>
       <Input className={styles.control} {...input} />
-      {error && (
-        <FieldError match role="alert" className={feedback.alert}>
-          {error}
+      {validationMessage && (
+        <FieldError role="alert" className={feedback.alert}>
+          {validationMessage}
         </FieldError>
       )}
     </Field>

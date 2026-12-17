@@ -68,20 +68,6 @@ The [storage contract](packages/video/server/storage.ts) separates the video ser
 | `bun run build:worker` | Builds the Cloudflare Worker. |
 | `bun run wrangler deploy --dry-run` | Checks Worker packaging locally. |
 
-### Try the UI SDK agent
-
-Run `bun run test -g "keeps the library controls"`. The [test](apps/web/e2e/video.spec.ts) sets search, visibility and sort in one agent call. Playwright interrupts navigation and checks all three controls on screen.
-
-To explore manually, run `bun run dev --mode test`, open the library and enter this in the browser console.
-
-```js
-const { agent } = await import('/e2e/agent.ts')
-agent.snapshot()
-await agent.act({ steps: [{ ref: 'Sort videos', action: 'press', args: ['Oldest first'] }] })
-```
-
-The [bridge](apps/web/e2e/agent.ts) loads on demand in test mode with temporary storage. It only permits search, filtering and sorting.
-
 ## Before hosting
 
 **There are no user accounts.** Keep the dev server on localhost. The [Worker](apps/web/wrangler.jsonc) disables administration by default. Protect the entire deployment, including its `workers.dev` hostname, before setting `ENABLE_ADMIN=true`. Verify that signed-out requests cannot reach the studio or its API.

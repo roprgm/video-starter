@@ -1,3 +1,4 @@
+import { ToastRegion, toast } from '@ui-sdk/react/toast'
 import styles from './feedback.module.css'
 
 export function Alert({ children }: { children: string }) {
@@ -12,10 +13,10 @@ export function Alert({ children }: { children: string }) {
   )
 }
 
-export function Toast({ children }: { children: string }) {
-  return (
-    <span role="status" className={styles.toast}>
-      {children}
-    </span>
-  )
+export function notify(message: string) {
+  toast(message, { id: 'notice', duration: 2200 })
+}
+
+export function Notifications() {
+  return <ToastRegion className={styles.toast} maxVisible={1} />
 }

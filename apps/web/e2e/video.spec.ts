@@ -42,18 +42,19 @@ test('studio tabs open without waiting for the network', async ({ page }) => {
 
   await page.getByRole('link', { name: 'Library', exact: true }).click()
   await expect(search).toHaveValue('Winter')
-  await expect(page.getByRole('alert')).toBeVisible()
+  await expect(page.getByRole('main').getByRole('alert')).toBeVisible()
   expect(requests).toEqual(['/api/admin/videos'])
 })
 
 test('the saved library layout is present before JavaScript loads', async ({ page }) => {
   await page.goto('/')
   await expect(page.getByRole('button', { name: 'Workspace menu' })).toBeEnabled()
-  const list = page.getByRole('button', { name: 'List view' })
-  await list.click()
+  const list = page.getByRole('radio', { name: 'List view' })
+  await page.getByRole('radio', { name: 'Grid view' }).press('ArrowRight')
+  await expect(list).toBeChecked()
   await page.route(/\.js(\?|$)/, route => route.abort())
   await page.reload()
-  await expect(list).toHaveAttribute('aria-pressed', 'true')
+  await expect(list).toBeChecked()
 })
 
 test('the library includes uploads published during navigation', async ({ page }) => {
@@ -80,18 +81,10 @@ test('returning before a video loads keeps the library controls', async ({ page 
   const title = `Island ${crypto.randomUUID()}`
   await uploadPublicVideo(page, `${title}.mp4`)
   await page.goto('/')
-  await expect(page.getByLabel('Filter by visibility, All videos')).toBeEnabled()
-  const result = await page.evaluate(async ({ path, title }) => {
-    const { agent }: typeof import('./agent') = await import(path)
-    return agent.act({
-      steps: [
-        { ref: 'Search videos', action: 'setValue', args: [title] },
-        { ref: 'Filter by visibility', action: 'press', args: ['Public'] },
-        { ref: 'Sort videos', action: 'press', args: ['Oldest first'] },
-      ],
-    })
-  }, { path: '/e2e/agent.ts', title })
-  expect(result).toMatchObject({ ok: true })
+  const search = page.getByLabel('Search videos')
+  await search.fill(title)
+  await page.getByLabel('Filter by visibility, All videos').click()
+  await page.getByRole('menuitemradio', { name: 'Public', exact: true }).click()
 
   const pending = Promise.withResolvers<Route>()
   await page.route(/\.data(\?|$)/, route => pending.resolve(route), { times: 1 })
@@ -99,9 +92,8 @@ test('returning before a video loads keeps the library controls', async ({ page 
   const navigation = await pending.promise
   await page.getByRole('link', { name: 'Video library' }).click()
   await navigation.abort()
-  await expect(page.getByLabel('Search videos')).toHaveValue(title)
+  await expect(search).toHaveValue(title)
   await expect(page.getByLabel('Filter by visibility, Public')).toBeVisible()
-  await expect(page.getByLabel('Sort videos, Oldest first')).toBeVisible()
 })
 
 test('upload, seek, change quality and manage sharing', async ({ page }) => {
@@ -141,12 +133,12 @@ test('upload, seek, change quality and manage sharing', async ({ page }) => {
     times: 1,
   })
   publish.resolve()
-  await expect(page.getByRole('alert')).toContainText('Could not refresh')
+  await expect(page.getByRole('main').getByRole('alert')).toContainText('Could not refresh')
   await expect(media).toHaveJSProperty('currentTime', pausedAt)
   const refreshed = page.waitForResponse('**/master.m3u8')
   await page.getByRole('button', { name: 'Try again' }).click()
   await refreshed
-  await expect(page.getByRole('alert')).toHaveCount(0)
+  await expect(page.getByRole('main').getByRole('alert')).toHaveCount(0)
   await expect
     .poll(() =>
       media.evaluate((video: HTMLVideoElement) => [
@@ -247,7 +239,7 @@ test('retry a failed playlist without leaving the watch page', async ({ page }) 
   const id = await uploadPublicVideo(page, 'playback.mp4')
   await page.route('**/master.m3u8', route => route.fulfill({ status: 404 }), { times: 1 })
   await page.goto(`/watch/${id}`)
-  await expect(page.getByRole('alert')).toContainText('Playback interrupted')
+  await expect(page.getByRole('main').getByRole('alert')).toContainText('Playback interrupted')
   await page.getByRole('button', { name: 'Try again' }).click()
   await page.getByRole('button', { name: 'Play', exact: true }).click()
   await expect

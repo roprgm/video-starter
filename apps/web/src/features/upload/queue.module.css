@@ -9,8 +9,8 @@
   padding: 48px 16px;
   margin-bottom: 24px;
 }
-.drop > :not(button) { pointer-events: none }
 .drop[data-dragging] { border-color: var(--accent); background: #211d2c }
+.drop[data-drag-reject] { border-color: var(--error) }
 .cloud {
   display: grid;
   place-items: center;

@@ -1,68 +1,35 @@
 import { CloudUpload } from 'lucide-react'
-import { useRef, useState, type ChangeEvent, type DragEvent } from 'react'
+import { useState } from 'react'
 import type { Visibility } from '@app/video'
 import { useQueue } from '@app/video/react/upload'
 import { enqueue } from '@app/video/upload'
-import { Button } from '@/components/ui/button'
+import { notify } from '@/components/ui/feedback'
+import { FilePicker } from '@/components/ui/file-picker'
 import { useHydrated } from '@/components/ui/use-hydrated'
 import { VisibilityField } from '@/components/visibility'
 import { QueueItem } from './queue-item'
 import styles from './queue.module.css'
 
 function UploadPanel() {
-  const input = useRef<HTMLInputElement>(null)
   const ready = useHydrated()
-  const [over, setOver] = useState(false)
   const [visibility, setVisibility] = useState<Visibility>('private')
-
-  function selectFiles(event: ChangeEvent<HTMLInputElement>) {
-    const field = event.currentTarget
-    if (field.files) {
-      enqueue(field.files, visibility)
-      field.value = ''
-    }
-  }
-
-  function dragOver(event: DragEvent) {
-    event.preventDefault()
-    setOver(true)
-  }
-
-  function drop(event: DragEvent) {
-    event.preventDefault()
-    setOver(false)
-    enqueue(event.dataTransfer.files, visibility)
-  }
 
   return (
     <fieldset className={styles.panel} aria-label="Upload videos" disabled={!ready}>
-      {ready && (
-        <input
-          hidden
-          ref={input}
-          type="file"
-          accept=".mp4,.m4v,.mkv,.mov,.webm,video/mp4,video/webm,video/quicktime"
-          multiple
-          onChange={selectFiles}
-        />
-      )}
-
-      <div
+      <FilePicker
         className={styles.drop}
-        data-dragging={over || undefined}
-        onDragOver={dragOver}
-        onDragLeave={() => setOver(false)}
-        onDrop={drop}
+        label="Select videos"
+        disabled={!ready}
+        accept=".mp4,.m4v,.mkv,.mov,.webm,video/mp4,video/webm,video/quicktime"
+        onFiles={files => enqueue(files, visibility)}
+        onReject={() => notify('Choose an MP4, MOV, WebM or MKV video.')}
       >
         <div className={styles.cloud}>
           <CloudUpload size={30} />
         </div>
         <h2>Drop videos here</h2>
         <p>MP4, MOV, WebM or MKV</p>
-        <Button onClick={() => input.current?.click()}>
-          Select videos
-        </Button>
-      </div>
+      </FilePicker>
 
       <VisibilityField inline value={visibility} onChange={setVisibility} />
     </fieldset>
