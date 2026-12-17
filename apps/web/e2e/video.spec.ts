@@ -1,6 +1,20 @@
 import { expect, test, type Route } from '@playwright/test'
 import { uploadPublicVideo, videoFile } from './upload'
 
+test('the workspace menu stays anchored below the avatar', async ({ page }) => {
+  await page.goto('/')
+  const trigger = page.getByRole('button', { name: 'Workspace menu' })
+  await trigger.click()
+  await expect(page.getByRole('link', { name: 'Video library' })).toBeVisible()
+
+  const button = (await trigger.boundingBox())!
+  const menu = (await page.locator(':popover-open').boundingBox())!
+  const gap = menu.y - (button.y + button.height)
+  expect(gap).toBeGreaterThanOrEqual(0)
+  expect(gap).toBeLessThan(button.height)
+  expect(menu.x + menu.width).toBeCloseTo(button.x + button.width, 0)
+})
+
 test('the library includes uploads published during navigation', async ({ page }) => {
   const title = crypto.randomUUID()
   const complete = Promise.withResolvers<Route>()

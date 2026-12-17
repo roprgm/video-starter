@@ -292,6 +292,7 @@ kbd {
 .popover { display: flex }
 .menu {
   position: fixed;
+  position-anchor: auto;
   inset: auto;
   top: anchor(bottom);
   position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
