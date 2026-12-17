@@ -50,7 +50,7 @@ type ChoiceFieldProps<T extends string> = {
   label: string
   name: string
   hint: string
-  inline?: boolean
+  compact?: boolean
   options: readonly T[]
   value: T
   onChange: (value: T) => void
@@ -61,13 +61,13 @@ export function ChoiceField<T extends string>({
   label,
   name,
   hint,
-  inline,
+  compact,
   options,
   value,
   onChange,
   renderOption,
 }: ChoiceFieldProps<T>) {
-  const field = inline ? styles.inline : styles.field
+  const field = compact ? styles.compact : styles.field
 
   // Base UI waits a frame after mouse down to open. Escape in that frame belongs to the select.
   const opening = useRef<'pending' | 'cancelled' | null>(null)

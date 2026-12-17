@@ -3,6 +3,7 @@
 - Write all repository content and application text in English.
 - Give each function and module one responsibility. Keep encoding, storage, catalog access and presentation independently replaceable.
 - Favor idiomatic React and readable TypeScript. Use braces, parenthesize multiline JSX, wrap long prop lists and move multi-step event handlers out of markup.
+- Prevent avoidable layout shifts. Show expanded empty states only when the entire workflow is empty. Verify that persistent controls stay in place as items move between steps on mobile and desktop.
 - Reserve responsive space for changing labels, previews, progress and actions. Use ellipses for long labels or a bounded scroll area for essential text. Check that state changes never push adjacent content around.
 - Use Bun workspaces. Keep the React Router app, server adapters and end-to-end tests in `apps/web/`. Run the usual scripts from the repository root.
 - Within `apps/web/`, register pages and resource routes in `src/routes.ts`. Keep route modules thin, feature UI in `src/features/` and platform adapters in `server/`. Keep `packages/video/` independent of the app, router and hosting provider.

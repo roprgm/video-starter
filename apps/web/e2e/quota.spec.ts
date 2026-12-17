@@ -13,12 +13,12 @@ test('reserve storage across concurrent uploads and free it on cancellation', as
         body: JSON.stringify({ title: 'Clip', description: '', visibility: 'private' }),
       }),
     )
-  const sign = (id: string, size: number) =>
+  const sign = (id: string, size: number, name = 'poster.jpg') =>
     api.sign(
       id,
       new Request(url + '/' + id + '/sign', {
         method: 'POST',
-        body: JSON.stringify({ name: 'poster.jpg', size }),
+        body: JSON.stringify({ name, size }),
       }),
     )
   const videos = await Promise.all([create(), create()])
@@ -27,8 +27,9 @@ test('reserve storage across concurrent uploads and free it on cancellation', as
   const first = videos[results.findIndex(result => result.status === 'fulfilled')]
   const other = videos.find(video => video !== first)!
   await sign(first.id, 60)
-  await expect(sign(other.id, 41)).rejects.toMatchObject({ status: 413 })
-  expect(await api.usage()).toEqual({ used: 60, capacity: 100 })
+  await sign(first.id, 30, 'segment-3-1.m4s')
+  await expect(sign(other.id, 11)).rejects.toMatchObject({ status: 413 })
+  expect(await api.usage()).toEqual({ used: 90, capacity: 100 })
   await api.remove(first.id)
   await sign(other.id, 100)
   expect(await api.usage()).toEqual({ used: 100, capacity: 100 })

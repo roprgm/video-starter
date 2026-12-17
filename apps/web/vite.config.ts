@@ -1,9 +1,9 @@
 import { fileURLToPath } from 'node:url'
 import { reactRouter } from '@react-router/dev/vite'
 import { defineConfig } from 'vite'
+import { workerBuild } from './build-target'
 
 export default defineConfig(({ mode }) => {
-  const worker = process.env.BUILD_TARGET === 'cloudflare'
   const test = mode === 'test'
   return {
     plugins: [reactRouter()],
@@ -47,14 +47,14 @@ export default defineConfig(({ mode }) => {
       alias: {
         '@': fileURLToPath(new URL('./src', import.meta.url)),
         'hls.js': 'hls.js/light',
-        ...(worker && {
+        ...(workerBuild && {
           '#runtime': fileURLToPath(new URL('./server/runtime.server.ts', import.meta.url)),
         }),
       },
     },
     environments: {
       ssr: {
-        build: worker ? { rolldownOptions: { input: 'server/entrypoints/cloudflare.ts' } } : {},
+        build: workerBuild ? { rolldownOptions: { input: 'server/entrypoints/cloudflare.ts' } } : {},
       },
       client: {
         build: {

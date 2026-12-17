@@ -28,8 +28,11 @@ export function transfers(
 ) {
   const runner = new ConcurrentRunner(3)
   let uploaded = 0
+  let pending = 0
+  let onTransfer: (() => void) | undefined
 
   function save(name: string, content: ArrayBuffer | Blob | OffscreenCanvas) {
+    pending++
     return runner.run(async () => {
       let body: ArrayBuffer | Blob
       if (content instanceof OffscreenCanvas) {
@@ -47,7 +50,17 @@ export function transfers(
         send({ type: 'confirmed', name, hash })
       }
       uploaded += bytes.byteLength
+      pending--
+      onTransfer?.()
     })
   }
-  return { save, flush: () => runner.flush(), bytes: () => uploaded }
+  function flush(progress: (fraction: number) => void) {
+    const remaining = pending
+    if (remaining) {
+      onTransfer = () => progress(1 - pending / remaining)
+    }
+    return runner.flush()
+  }
+
+  return { save, flush, bytes: () => uploaded }
 }

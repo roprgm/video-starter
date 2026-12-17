@@ -12,44 +12,43 @@ import {
 } from 'mediabunny'
 import { audioBitrate, segmentDuration, type Rendition } from '#video/shared/profiles.ts'
 
-type Layer = {
+type Options = {
   input: Input
-  layer: number
-  size: Rendition
+  sizes: Rendition[]
   save: (name: string, body: ArrayBuffer | Blob) => Promise<void>
   progress: (percent: number) => void
   process?: ConversionVideoOptions['process']
-  master: string
+  previousMaster?: string
 }
 
-export async function encodeLayer({
-  input,
-  layer,
-  size,
-  save,
-  process,
-  progress,
-  master,
-}: Layer) {
-  let segments = 0
-  const root = `master-${layer}.m3u8`
+export async function encodeHls({ input, sizes, save, process, progress, previousMaster }: Options) {
+  // Only uploads started before parallel encoding can have a published first quality.
+  const offset = previousMaster ? 1 : 0
+  const segments: number[] = []
+  const root = `master-${offset + sizes.length}.m3u8`
+  let master = ''
   const output = new Output({
     format: new HlsOutputFormat({
       segmentFormat: new CmafOutputFormat(),
       targetDuration: segmentDuration,
-      getPlaylistPath: () => `playlist-${layer}.m3u8`,
-      getInitPath: () => `init-${layer}.m4s`,
-      getSegmentPath: ({ n }) => `segment-${layer}-${n}.m4s`,
-      onSegment: (_, { n }) => {
-        segments = n
+      getPlaylistPath: ({ n }) => {
+        segments[n - 1] = 0
+        return `playlist-${offset + n}.m3u8`
+      },
+      getInitPath: ({ n }) => `init-${offset + n}.m4s`,
+      getSegmentPath: ({ playlist, n }) => `segment-${offset + playlist.n}-${n}.m4s`,
+      onSegment: (_, { playlist, n }) => {
+        segments[playlist.n - 1] = n
       },
       onMaster: content => {
-        // Each pass emits one muxed variant. Keep the earlier variants in the new master.
         const variant = content.indexOf('#EXT-X-STREAM-INF:')
         if (variant < 0) {
           throw new Error('Missing HLS variant.')
         }
-        master = master ? master.trimEnd() + '\n' + content.slice(variant) : content
+        master = content
+        if (previousMaster) {
+          master = previousMaster.trimEnd() + '\n' + content.slice(variant)
+        }
       },
     }),
     target: new PathedTarget(root, ({ path, isRoot }) => {
@@ -64,7 +63,7 @@ export async function encodeLayer({
     output,
     tracks: 'primary',
     tags: {},
-    video: {
+    video: sizes.map((size, index): ConversionVideoOptions => ({
       codec: 'avc',
       forceTranscode: true,
       quality: new Quality({ bitrate: size.bitrate }),
@@ -73,8 +72,8 @@ export async function encodeLayer({
       fit: 'fill',
       keyFrameInterval: segmentDuration,
       allowTransformationMetadata: false,
-      process,
-    },
+      process: index === 0 ? process : undefined,
+    })),
     audio: {
       codec: 'aac',
       forceTranscode: true,
@@ -96,9 +95,9 @@ export async function encodeLayer({
     }
   }
   await conversion.execute()
-  if (!segments || !master) {
+  if (!master || !segments.length || segments.includes(0)) {
     throw new Error('The encoder produced an empty stream.')
   }
   await save(root, new Blob([master]))
-  return { segments, master }
+  return segments
 }

@@ -1,38 +1,40 @@
-import { expect, test } from '@playwright/test'
+import { expect, test, type Route } from '@playwright/test'
 import { videoFile } from './upload'
 
-test('resume the same upload after a reload without sending published layers again', async ({
+test('resume publication after a reload without sending confirmed files again', async ({
   page,
 }) => {
-  const block = Promise.withResolvers<void>()
-  const pending = Promise.withResolvers<void>()
+  const pending = Promise.withResolvers<Route>()
   const sent: string[] = []
   await page.context().route('**/sign', async route => {
     const { name } = route.request().postDataJSON()
     sent.push(name)
     await route.continue()
   })
-  await page.context().route('**/complete', async route => {
-    if (route.request().postDataJSON().layer === 2) {
-      pending.resolve()
-      await block.promise
-    }
-    await route.continue()
-  })
+  await page.context().route('**/complete', route => pending.resolve(route), { times: 1 })
   await page.goto('/uploads')
   const clip = await videoFile(page)
   await page.locator('input[type=file]').setInputFiles(clip)
   await page.getByRole('button', { name: 'Upload 1 video', exact: true }).click()
-  await pending.promise
+  const publication = await pending.promise
+  const path = new URL(publication.request().url()).pathname
+  const metadata = publication.request().postDataJSON()
+  expect(metadata.segments).toHaveLength(3)
+  metadata.segments[2]++
+  const incomplete = await publication.fetch({ postData: metadata })
+  expect(incomplete.status()).toBe(409)
+  const href = path.slice('/api/admin'.length, -'/complete'.length)
+  expect((await page.request.get('/api/admin' + href)).status()).toBe(404)
   const bar = page.getByRole('progressbar')
   await expect(bar).toHaveAttribute('value', '99')
   const before = Number(await bar.getAttribute('value'))
   expect(before).toBeGreaterThan(0)
   expect(before).toBeLessThan(100)
   const link = page.getByRole('link', { name: 'View video' })
-  const href = await link.getAttribute('href')
+  await expect(link).toHaveCount(0)
+  const beforeReload = [...sent]
   await page.getByRole('button', { name: 'Pause' }).click()
-  block.resolve()
+  await publication.abort()
   await page.reload()
   const select = page.getByRole('button', { name: 'Select original' })
   await expect(select).toBeVisible()
@@ -44,21 +46,20 @@ test('resume the same upload after a reload without sending published layers aga
   await expect(page.getByRole('alert')).toContainText('original')
   await original.setInputFiles(clip)
   await expect(page.getByText('Ready', { exact: true })).toBeVisible({ timeout: 35000 })
-  await expect(link).toHaveAttribute('href', href!)
+  await expect(link).toHaveAttribute('href', href)
   await expect(bar).toHaveAttribute('value', '100')
-  expect(sent.filter(name => name === 'master-1.m3u8')).toHaveLength(1)
-  expect(sent.filter(name => name === 'init-2.m4s')).toHaveLength(1)
+  expect(sent).toEqual(beforeReload)
   await page.reload()
   await expect(select).toHaveCount(0)
 })
 
-test('retry an interrupted quality without losing progress or the first rendition', async ({
+test('retry a failed segment without publishing partial qualities or losing progress', async ({
   page,
 }) => {
-  const layers: number[] = []
+  const publications: number[][] = []
   let interrupt = true
   await page.context().route('**/complete', async route => {
-    layers.push(route.request().postDataJSON().layer)
+    publications.push(route.request().postDataJSON().heights)
     await route.continue()
   })
   await page.context().route('**/sign', async route => {
@@ -92,12 +93,33 @@ test('retry an interrupted quality without losing progress or the first renditio
     timeout: 35000,
   })
   const link = page.getByRole('link', { name: 'View video' })
-  const first = await link.getAttribute('href')
+  await expect(link).toHaveCount(0)
+  expect(publications).toHaveLength(0)
   await page.getByRole('button', { name: 'Retry' }).click()
   await expect(page.getByText('Ready', { exact: true })).toBeVisible({ timeout: 35000 })
-  await expect(link).toHaveAttribute('href', first!)
-  expect(layers).toEqual([1, 2])
+  await expect(link).toBeVisible()
+  expect(publications).toEqual([[480, 720]])
   const samples = await values.jsonValue()
   expect(samples.at(-1)).toBe(100)
   expect(samples).toEqual([...samples].sort((a, b) => a - b))
+})
+
+test('rebuild a rejected publication checkpoint on retry', async ({ page }) => {
+  let attempts = 0
+  await page.context().route('**/complete', route => {
+    attempts++
+    if (attempts <= 2) {
+      return route.fulfill({ status: 400, json: { error: 'Invalid stream metadata.' } })
+    }
+    return route.continue()
+  })
+  await page.goto('/uploads')
+  await page.locator('input[type=file]').setInputFiles(await videoFile(page))
+  await page.getByRole('button', { name: 'Upload 1 video', exact: true }).click()
+  await expect(page.getByRole('alert')).toContainText('Invalid stream metadata', {
+    timeout: 35000,
+  })
+  await page.getByRole('button', { name: 'Retry' }).click()
+  await expect(page.getByText('Ready', { exact: true })).toBeVisible({ timeout: 35000 })
+  expect(attempts).toBe(3)
 })

@@ -1,0 +1,49 @@
+@layer features {
+  .body {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(260px, 1fr);
+    gap: 22px;
+    min-height: 0;
+    overflow: auto;
+    padding: 5px;
+    margin: -5px;
+  }
+  .details {
+    display: grid;
+    align-content: start;
+    gap: 16px;
+    min-width: 0;
+  }
+  .details :is(input, textarea, button) {
+    padding: 9px 11px;
+    font-size: 14px;
+  }
+  .details textarea {
+    resize: vertical;
+    line-height: 1.45;
+  }
+  .poster {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    font-size: 14px;
+  }
+  .poster img {
+    width: 116px;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    border-radius: var(--radius-item);
+    background: var(--surface-input);
+  }
+  .poster p {
+    margin-top: 3px;
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+  }
+  @media (max-width: 760px) {
+    .body {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 18px;
+    }
+  }
+}

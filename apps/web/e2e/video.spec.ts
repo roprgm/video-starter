@@ -98,13 +98,6 @@ test('returning before a video loads keeps the library controls', async ({ page 
 })
 
 test('upload, seek, change quality and manage sharing', async ({ page }) => {
-  const publish = Promise.withResolvers<void>()
-  await page.context().route('**/complete', async route => {
-    if (route.request().postDataJSON().layer === 2) {
-      await publish.promise
-    }
-    await route.continue()
-  })
   await page.goto('/')
   await page.getByRole('link', { name: 'Upload video' }).click()
   const clip = await videoFile(page)
@@ -119,38 +112,19 @@ test('upload, seek, change quality and manage sharing', async ({ page }) => {
       detailRequests.push(path)
     }
   })
+  const master = page.waitForResponse('**/master.m3u8', { timeout: 45000 })
   await page.getByRole('link', { name: 'View video' }).click({ timeout: 35000 })
-
   const media = page.locator('video')
   await page.getByRole('button', { name: 'Play', exact: true }).click()
+  const manifest = await (await master).text()
+  expect(manifest.match(/#EXT-X-STREAM-INF:/g)).toHaveLength(2)
+  expect(manifest.match(/#EXT-X-MEDIA:TYPE=AUDIO/g)).toHaveLength(1)
   await expect
     .poll(() => media.evaluate((video: HTMLVideoElement) => video.currentTime))
     .toBeGreaterThan(0)
   expect(detailRequests).toHaveLength(0)
   await page.keyboard.press('k')
   await expect(media).toHaveJSProperty('paused', true)
-  const pausedAt = await media.evaluate((video: HTMLVideoElement) => video.currentTime)
-  const details = new URL(page.url()).pathname
-  await page.route(`**/api/admin${details}`, route => route.fulfill({ status: 503 }), {
-    times: 1,
-  })
-  publish.resolve()
-  await expect(page.getByRole('alert')).toContainText('Could not refresh')
-  await expect(media).toHaveJSProperty('currentTime', pausedAt)
-  const refreshed = page.waitForResponse('**/master.m3u8')
-  await page.getByRole('button', { name: 'Try again' }).click()
-  await refreshed
-  await expect(page.getByRole('alert')).toHaveCount(0)
-  await expect
-    .poll(() =>
-      media.evaluate((video: HTMLVideoElement) => [
-        video.paused,
-        video.readyState >= 2 && !video.seeking,
-        video.currentTime,
-      ]),
-    )
-    .toEqual([true, true, expect.closeTo(pausedAt, 3)])
-  await expect(page.locator('.media-poster')).toHaveCSS('opacity', '0')
   await page.getByRole('button', { name: 'Settings' }).click()
   await page.getByRole('menuitem', { name: /Quality/ }).click()
   await expect(page.getByRole('menuitemradio', { name: /Auto/ })).toBeChecked()
@@ -159,12 +133,24 @@ test('upload, seek, change quality and manage sharing', async ({ page }) => {
   const timeline = page.locator('.media-time-slider')
   const bounds = (await timeline.boundingBox())!
   const point = { x: bounds.width * 0.6, y: bounds.height / 2 }
-  await timeline.hover({ position: point })
+  await timeline.hover({ position: { x: bounds.width * 0.53, y: point.y } })
   const preview = page.locator('img[src*="sheet-0.jpg"]')
   await expect(preview).toBeVisible()
   await expect
     .poll(() => preview.evaluate((image: HTMLImageElement) => image.naturalWidth))
     .toBeGreaterThan(0)
+  const cues = await page.locator('track[label="thumbnails"]').evaluate((track: HTMLTrackElement) =>
+    Array.from(track.track.cues ?? [], cue => [cue.startTime, cue.endTime]),
+  )
+  expect(cues).toEqual(Array.from({ length: 12 }, (_, i) => [i, i + 1]))
+  const dimensions = await preview.evaluate((image: HTMLImageElement) => [
+    image.naturalWidth,
+    image.naturalHeight,
+  ])
+  expect(dimensions).toEqual([4 * 180, 3 * 101])
+  const crop = await preview.evaluate(image => getComputedStyle(image).transform)
+  await timeline.hover({ position: point })
+  await expect(preview).not.toHaveCSS('transform', crop)
   await timeline.click({ position: point })
   await expect
     .poll(() =>
@@ -209,9 +195,9 @@ test('cancel an unacknowledged public upload despite a conflict and a lost delet
     await route.fulfill({ response })
   })
   await page.goto('/uploads')
+  await page.locator('input[type=file]').setInputFiles(await videoFile(page))
   await page.getByRole('combobox', { name: 'Visibility' }).click()
   await page.getByRole('option', { name: 'Public' }).click()
-  await page.locator('input[type=file]').setInputFiles(await videoFile(page))
   await page.getByRole('button', { name: 'Upload 1 video', exact: true }).click()
   const id = await published.promise
   const path = `/api/videos/${id}/master.m3u8`
@@ -253,6 +239,10 @@ test('retry a failed playlist without leaving the watch page', async ({ page }) 
 test('the next upload stays in place as the first video becomes playable', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 1100 })
   await page.goto('/uploads')
+  const select = page.getByRole('button', { name: 'Select videos' })
+  const selectTop = () =>
+    select.evaluate(button => button.getBoundingClientRect().top + window.scrollY)
+  const emptyTop = await selectTop()
   const clip = await videoFile(page, 'a-long-file-name-'.repeat(7) + '.mp4')
   const start = Promise.withResolvers<void>()
   await page.route('**/api/admin/videos', async route => {
@@ -261,7 +251,25 @@ test('the next upload stays in place as the first video becomes playable', async
   })
 
   await page.locator('input[type=file]').setInputFiles([clip, { ...clip, name: 'next.mp4' }])
-  await page.getByRole('button', { name: 'Upload 2 videos' }).click()
+  const upload = page.getByRole('button', { name: 'Upload 2 videos' })
+  await expect(upload).toBeEnabled()
+  const reviewTop = await selectTop()
+  expect(reviewTop).toBeLessThan(emptyTop)
+  const rows = page.getByRole('region', { name: 'Upload queue' }).getByRole('listitem')
+  const bounds = () => rows.evaluateAll(items => items.map(item => {
+    const rect = item.getBoundingClientRect()
+    return [rect.top + window.scrollY, rect.height, item.scrollWidth - item.clientWidth]
+  }))
+  const visibility = rows.last().getByRole('combobox', { name: 'Visibility' })
+  await visibility.click()
+  await page.getByRole('option', { name: 'Unlisted' }).click()
+  await expect(rows.first().getByRole('combobox')).toHaveText('Private')
+  const positions = await bounds()
+  expect(positions.every(([, , overflow]) => overflow === 0)).toBe(true)
+  await upload.click()
+  await expect(rows.getByRole('combobox')).toHaveCount(0)
+  expect(await bounds()).toEqual(positions)
+  expect(await selectTop()).toBe(reviewTop)
   const next = page.getByText('next.mp4', { exact: true })
   const stopMeasuring = await next.evaluateHandle(element => {
     const offsets = new Set<number>()
@@ -282,4 +290,17 @@ test('the next upload stays in place as the first video becomes playable', async
   start.resolve()
   await expect(page.getByText('Ready', { exact: true })).toHaveCount(2, { timeout: 35000 })
   expect(await stopMeasuring.evaluate(stop => stop())).toHaveLength(1)
+  expect(await selectTop()).toBe(reviewTop)
+
+  expect(await bounds()).toEqual(positions)
+  for (const [index, expected] of ['private', 'unlisted'].entries()) {
+    const path = await rows.nth(index).getByRole('link').getAttribute('href')
+    const response = await page.request.get('/api/admin' + path)
+    expect((await response.json()).visibility).toBe(expected)
+  }
+  const dismiss = page.getByRole('button', { name: /^Dismiss / })
+  await dismiss.first().click()
+  expect(await selectTop()).toBe(reviewTop)
+  await dismiss.click()
+  expect(await selectTop()).toBe(emptyTop)
 })

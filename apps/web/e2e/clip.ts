@@ -21,8 +21,7 @@ function createTone() {
   return tone
 }
 
-export async function createClip() {
-  const fps = 12
+export async function createClip(fps = 12, start = 0) {
   const canvas = new OffscreenCanvas(1280, 720)
   const context = canvas.getContext('2d')!
   const video = new CanvasSource(canvas, {
@@ -35,18 +34,22 @@ export async function createClip() {
   })
   const output = new Output({ format: new Mp4OutputFormat(), target: new BufferTarget() })
   output.addVideoTrack(video)
-  output.addAudioTrack(audio)
+  if (!start) {
+    output.addAudioTrack(audio)
+  }
   await output.start()
 
   for (let frame = 0; frame < seconds * fps; frame++) {
-    context.fillStyle = '#303659'
+    context.fillStyle = fps === 25 && frame / fps < 0.24 ? '#ebebff' : '#303659'
     context.fillRect(0, 0, canvas.width, canvas.height)
     context.fillStyle = '#bbabff'
-    context.fillRect(8 * frame, 280, 128, 160)
-    await video.add(frame / fps, 1 / fps)
+    context.fillRect(Math.round((frame / fps) * 96), 280, 128, 160)
+    await video.add(start + frame / fps, 1 / fps)
   }
 
-  await audio.add(createTone())
+  if (!start) {
+    await audio.add(createTone())
+  }
   await output.finalize()
   return new Uint8Array(output.target.buffer!)
 }

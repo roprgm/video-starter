@@ -4,6 +4,7 @@ import type { Video } from '#video/shared/video.ts'
 export type Job = {
   base: string
   file: File
+  posterTime?: number
   heights: number[]
   resume: boolean
   publication?: Publication
@@ -14,7 +15,7 @@ export type Update =
   | { type: 'confirmed'; name: string; hash: string }
   | { type: 'poster'; blob: Blob }
   | { type: 'playable'; video: Video }
-  | { type: 'encoding'; percent: number; height: number; uploaded: number }
+  | { type: 'encoding'; percent: number; heights: number[]; uploaded: number }
   | { type: 'finishing'; percent: number; publication?: Publication }
   | { type: 'done'; video: Video }
   | { type: 'failed'; error: string }

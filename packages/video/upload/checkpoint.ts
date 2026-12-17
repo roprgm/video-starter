@@ -5,10 +5,12 @@ export type Checkpoint = {
   key: string
   id?: string
   title: string
+  description?: string
   visibility: Visibility
   name: string
   size: number
   percent: number
+  posterTime?: number
   heights: number[]
   sourceSample: string
   publication?: Publication
