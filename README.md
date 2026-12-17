@@ -21,7 +21,9 @@ By default, videos and metadata stay in `apps/web/.video-starter/`. Use `bun run
 - **Unlisted** videos are available to anyone with the link.
 - **Private** videos are only available in the studio.
 
-The worker draws the poster and one timeline preview per second from the lowest selected resolution. It uploads HLS segments as they finish, with up to three transfers in flight. If all slots are busy, encoding waits for a slot. The last 5% of the progress bar covers outstanding transfers and publication. **View video** appears when the server confirms the entire upload.
+The worker draws the poster and one timeline preview per second from the lowest selected resolution. Each JPEG sheet holds up to 25 previews. The worker sizes the last grid before drawing and records each crop in `timeline.vtt`. Previously uploaded videos keep their original preview intervals.
+
+The worker uploads HLS segments as they finish, with up to three transfers in flight. If all slots are busy, encoding waits for a slot. The last 5% of the progress bar covers outstanding transfers and publication. **View video** appears when the server confirms the entire upload.
 
 To verify locally, run `bun run dev:local` and upload a 720p MP4 with sound and both qualities selected. In Chrome DevTools, look for segment PUTs during encoding and one final `complete` request. Play the video, switch between 480p and 720p and seek. Expect audio in both qualities. A silent source should play without an audio track.
 

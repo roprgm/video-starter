@@ -139,6 +139,15 @@ test('upload, seek, change quality and manage sharing', async ({ page }) => {
   await expect
     .poll(() => preview.evaluate((image: HTMLImageElement) => image.naturalWidth))
     .toBeGreaterThan(0)
+  const cues = await page.locator('track[label="thumbnails"]').evaluate((track: HTMLTrackElement) =>
+    Array.from(track.track.cues ?? [], cue => [cue.startTime, cue.endTime]),
+  )
+  expect(cues).toEqual(Array.from({ length: 12 }, (_, i) => [i, i + 1]))
+  const dimensions = await preview.evaluate((image: HTMLImageElement) => [
+    image.naturalWidth,
+    image.naturalHeight,
+  ])
+  expect(dimensions).toEqual([4 * 180, 3 * 101])
   const crop = await preview.evaluate(image => getComputedStyle(image).transform)
   await timeline.hover({ position: point })
   await expect(preview).not.toHaveCSS('transform', crop)

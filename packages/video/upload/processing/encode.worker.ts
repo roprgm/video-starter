@@ -55,7 +55,12 @@ async function encode({ base, resume, confirmed, publication, heights }: Job, in
   }
   const resolutions = sizes.map(size => Math.min(size.width, size.height))
   const encoding = resolutions.slice(completed)
-  const previews = thumbnails(sizes[0].width, sizes[0].height, uploads.save)
+  // Audio padding can extend the container past the last video frame.
+  const videoEnd = await source.video.getDurationFromMetadata()
+  const previewDuration = videoEnd != null && videoEnd > source.start
+    ? Math.min(duration, videoEnd - source.start)
+    : duration
+  const previews = thumbnails(sizes[0].width, sizes[0].height, previewDuration, uploads.save)
   const segments = await encodeHls({
     input,
     sizes: sizes.slice(completed),
@@ -73,7 +78,7 @@ async function encode({ base, resume, confirmed, publication, heights }: Job, in
   let sheets = Object.keys(objects).filter(name => name.startsWith('sheet-')).length
   let preview: string | undefined
   if (!completed) {
-    const timeline = await previews.finish(duration)
+    const timeline = await previews.finish()
     sheets = timeline.sheets
     preview = timeline.preview
     await uploads.save('timeline.vtt', new Blob([timeline.vtt]))
