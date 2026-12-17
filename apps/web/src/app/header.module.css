@@ -1,10 +1,10 @@
 @layer features {
   .header {
-    border-bottom: 1px solid #28292e;
+    border-bottom: 1px solid var(--border-subtle);
   }
   .inner {
     width: var(--width);
-    height: 76px;
+    height: var(--header-height);
     margin: 0 auto;
     display: flex;
     align-items: center;
@@ -37,7 +37,7 @@
     gap: 30px;
   }
   .nav a {
-    color: var(--muted);
+    color: var(--text-muted);
     font-weight: 520;
     position: relative;
     padding: 0 3px;
@@ -50,7 +50,7 @@
   .nav a:hover,
   .channelLink:hover,
   .workspace:hover {
-    color: white;
+    color: var(--text-strong);
   }
   .nav :is([aria-current='page'], .active) {
     color: var(--accent);
@@ -75,7 +75,7 @@
     font-variant-numeric: tabular-nums;
     color: #191528;
     background: var(--accent);
-    border-radius: var(--radius-panel);
+    border-radius: var(--radius-lg);
   }
   .end {
     margin-left: auto;
@@ -90,14 +90,14 @@
   }
   .channelLink {
     margin-left: auto;
-    color: var(--soft);
+    color: var(--text-soft);
     font-size: 13.5px;
     font-weight: 490;
     gap: 6px;
   }
   .channelLink svg,
   .workspace {
-    color: var(--muted);
+    color: var(--text-muted);
   }
   .workspace {
     gap: 10px;

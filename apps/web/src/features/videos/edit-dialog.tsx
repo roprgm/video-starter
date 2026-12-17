@@ -14,6 +14,13 @@ import { Modal, ModalAction, ModalActions } from '@/components/ui/modal'
 import { VisibilityField } from '@/components/visibility-field'
 import styles from './video.module.css'
 
+function validateTitle(value: unknown) {
+  if (typeof value !== 'string' || !value.trim()) {
+    return 'Enter a title with at least one non-space character.'
+  }
+  return null
+}
+
 type EditorProps = {
   video: Video
   busy: boolean
@@ -29,10 +36,9 @@ function Editor({ video, busy, onSave }: EditorProps) {
         name="title"
         label="Title"
         required
-        pattern=".*\S.*"
         maxLength={150}
         defaultValue={video.title}
-        validationMessage="Enter a title with at least one non-space character."
+        validate={validateTitle}
       />
       <TextArea
         name="description"

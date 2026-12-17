@@ -10,9 +10,9 @@
     margin-bottom: 14px;
     position: relative;
     display: block;
-    background: var(--placeholder);
+    background: var(--surface-card);
     aspect-ratio: 16/9;
-    border-radius: var(--radius-panel);
+    border-radius: var(--radius-lg);
     overflow: hidden;
     isolation: isolate;
   }
@@ -21,7 +21,7 @@
     position: absolute;
     inset: 0;
     border-radius: inherit;
-    border: 1px solid #ffffff0e;
+    border: 1px solid var(--border-hairline);
   }
   .cover img {
     display: block;
@@ -29,8 +29,8 @@
     height: 100%;
     object-fit: cover;
     transition:
-      transform 0.3s ease,
-      opacity 0.25s;
+      transform var(--duration-slow) ease,
+      opacity var(--duration-fade);
   }
   .playIndicator {
     display: grid;
@@ -41,14 +41,14 @@
     transform: translate(-50%, -40%);
     width: 50px;
     height: 50px;
-    background: #0c0c10a6;
+    background: var(--surface-overlay);
     backdrop-filter: blur(10px);
     border: 1px solid #ffffff30;
     border-radius: 50%;
     opacity: 0;
     transition:
-      opacity 0.2s,
-      transform 0.2s;
+      opacity var(--duration-base),
+      transform var(--duration-base);
   }
   .playIndicator svg {
     margin-left: 3px;
@@ -66,12 +66,12 @@
     bottom: 10px;
     right: 10px;
     font-variant-numeric: tabular-nums;
-    background: #09090cce;
-    color: #fff;
+    background: var(--surface-badge);
+    color: var(--text-strong);
     padding: 4px 7px;
     font-size: 12px;
     font-weight: 550;
-    border-radius: 5px;
+    border-radius: var(--radius-xs);
     line-height: 14px;
   }
   .info {
@@ -102,7 +102,7 @@
   .card[data-layout='list'] .cover {
     grid-column: 1;
     margin: 0;
-    border-radius: 8px;
+    border-radius: var(--radius-compact);
   }
   .card[data-layout='list'] .duration {
     right: 6px;

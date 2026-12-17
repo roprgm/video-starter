@@ -12,7 +12,7 @@
     align-items: center;
     padding-block: 1rem;
     border-top: 1px solid var(--border);
-    color: var(--muted);
+    color: var(--text-muted);
     font-size: 13px;
     font-variant-numeric: tabular-nums;
   }
@@ -25,8 +25,8 @@
     height: 100%;
     min-height: 0;
     overflow: hidden;
-    border-radius: 8px;
-    background: var(--panel);
+    border-radius: var(--radius-compact);
+    background: var(--surface-panel);
   }
 
   .preview img {
@@ -38,7 +38,7 @@
 
   .name {
     grid-area: name;
-    color: var(--soft);
+    color: var(--text-soft);
     font-size: 14px;
     font-weight: 560;
   }
@@ -62,7 +62,7 @@
     line-height: 1.25rem;
   }
   .success {
-    color: #72d9b2;
+    color: var(--success);
     display: flex;
     align-items: center;
     gap: 5px;

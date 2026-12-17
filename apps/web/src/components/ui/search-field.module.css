@@ -5,10 +5,10 @@
     position: relative;
     width: 100%;
     padding-inline: 13px 10px;
-    color: var(--muted);
-    background: var(--control);
+    color: var(--text-muted);
+    background: var(--surface-subtle);
     border: 1px solid var(--border);
-    border-radius: var(--radius-control);
+    border-radius: var(--radius-md);
     height: var(--control-height);
   }
 
@@ -24,13 +24,13 @@
     font-size: 13.5px;
   }
   .input::placeholder {
-    color: var(--input-placeholder);
+    color: var(--text-placeholder);
   }
   .search:focus-within {
-    border-color: #aa93f9;
+    border-color: var(--accent-focus);
   }
   .key {
-    border-radius: 5px;
+    border-radius: var(--radius-xs);
     width: 20px;
     text-align: center;
     background: #212226;

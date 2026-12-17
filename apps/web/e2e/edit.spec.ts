@@ -75,8 +75,11 @@ test('a late retry cannot roll back a newer library visit', async ({ page }) => 
 
   const pending = Promise.withResolvers<Route>()
   await page.route('**/api/admin/videos', route => pending.resolve(route), { times: 1 })
-  await page.getByRole('button', { name: 'Try again' }).click()
+  const retryButton = page.getByRole('button', { name: 'Try again' })
+  await retryButton.click()
   const retry = await pending.promise
+  await expect(retryButton).toBeFocused()
+  await expect(retryButton).toHaveAttribute('aria-busy', 'true')
   const response = await retry.fetch()
 
   const other = await openEditor(await page.context().newPage(), 'Afternoon')

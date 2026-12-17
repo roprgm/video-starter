@@ -34,7 +34,6 @@ export default defineConfig(({ mode }) => {
         '@base-ui/react/button',
         '@base-ui/react/dialog',
         '@base-ui/react/field',
-        '@base-ui/react/input',
         '@base-ui/react/menu',
         'lucide-react',
         'mediabunny',

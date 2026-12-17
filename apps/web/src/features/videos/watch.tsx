@@ -58,7 +58,7 @@ export function Watch({ actions, initial, ref }: WatchProps) {
         <div className="empty" role="alert">
           <LockKeyhole />
           <h2>{error}</h2>
-          <Button variant="secondary" disabled={loading} onClick={invalidateVideos}>
+          <Button variant="secondary" pending={loading} onClick={invalidateVideos}>
             Try again
           </Button>
         </div>
@@ -80,7 +80,7 @@ export function Watch({ actions, initial, ref }: WatchProps) {
           {error && (
             <div className={videoStyles.refreshError} role="alert">
               <p>Could not refresh video details. Playback can continue.</p>
-              <Button variant="secondary" disabled={loading} onClick={invalidateVideos}>
+              <Button variant="secondary" pending={loading} onClick={invalidateVideos}>
                 Try again
               </Button>
             </div>

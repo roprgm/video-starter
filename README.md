@@ -60,7 +60,7 @@ The [storage contract](packages/video/server/storage.ts) separates the video ser
 
 ## Verify
 
-Run `bun run dev:local` and upload a short MP4 in Chrome. In the library, edit the title and open Visibility. Escape should close the selector and keep the draft. Press Escape again to dismiss the editor. Open Delete video and press `/`. Focus should stay on Cancel. Dismiss the confirmation and press `/` to focus search.
+Run `bun run dev:local` and upload a short MP4 in Chrome. In the library, edit the title and open Visibility. Escape should close the selector and keep the draft. Press Escape again to dismiss the editor. Open Delete video and press `/`. Focus should stay on Cancel. Dismiss the confirmation and press `/` to focus search. On a public video, choose Copy link from its actions menu and check that the Link copied notification appears briefly.
 
 Check the grid, list, uploads and public channel at desktop and mobile widths. The player should reach both edges at 600px and below.
 

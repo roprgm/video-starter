@@ -4,9 +4,9 @@
     align-items: center;
     padding: 3px;
     gap: 1px;
-    background: var(--control);
+    background: var(--surface-subtle);
     border: 1px solid var(--border);
-    border-radius: var(--radius-control);
+    border-radius: var(--radius-md);
     height: var(--control-height);
   }
 
@@ -20,14 +20,12 @@
     color: #92949e;
   }
   .item:hover {
-    color: white;
+    color: var(--text-strong);
   }
   .item[data-checked] {
-    background: #34353c;
-    color: white;
-    box-shadow:
-      inset 0 1px 0 #ffffff0f,
-      0 1px 3px #0003;
+    background: var(--surface-segment-active);
+    color: var(--text-strong);
+    box-shadow: var(--shadow-segment);
   }
 
   @media (max-width: 600px) {

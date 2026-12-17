@@ -5,12 +5,12 @@
     align-items: center;
   }
   .public svg {
-    color: #69d6ad;
+    color: var(--status-public);
   }
   .unlisted svg {
-    color: #9eb4ff;
+    color: var(--status-unlisted);
   }
   .private svg {
-    color: #e9b579;
+    color: var(--status-private);
   }
 }

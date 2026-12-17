@@ -37,14 +37,14 @@
   }
   .sort {
     width: 148px;
-    color: var(--soft);
+    color: var(--text-soft);
     font-size: 13.5px;
     font-weight: 470;
     height: 38px;
     letter-spacing: -0.008em;
   }
   .sort:hover {
-    color: white;
+    color: var(--text-strong);
   }
   .grid {
     display: grid;
@@ -80,9 +80,9 @@
     }
     .sort {
       height: var(--control-height);
-      background: var(--panel);
+      background: var(--surface-panel);
       border: 1px solid var(--border);
-      border-radius: var(--radius-control);
+      border-radius: var(--radius-md);
     }
     .search {
       flex: 1;

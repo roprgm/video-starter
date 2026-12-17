@@ -2,9 +2,15 @@
   .backdrop {
     position: fixed;
     inset: 0;
-    background: #000a;
+    background: var(--surface-scrim);
     backdrop-filter: blur(4px);
   }
+  @supports (-webkit-touch-callout: none) {
+    .backdrop {
+      position: absolute;
+    }
+  }
+
   .modal {
     position: fixed;
     inset: 0;
@@ -14,8 +20,8 @@
     max-height: 92dvh;
     overflow: auto;
     border: 1px solid var(--border-strong);
-    border-radius: 17px;
-    background: var(--panel);
+    border-radius: var(--radius-xl);
+    background: var(--surface-panel);
     display: grid;
     gap: 24px;
     padding: 24px 26px;

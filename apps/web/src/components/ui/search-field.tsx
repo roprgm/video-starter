@@ -1,4 +1,3 @@
-import { Input } from '@base-ui/react/input'
 import { Search, X } from 'lucide-react'
 import { useEffect, useRef } from 'react'
 import { Button } from './button'
@@ -28,6 +27,7 @@ export function SearchField({ shortcutEnabled, label, value, onChange }: SearchF
       if (
         target instanceof HTMLInputElement ||
         target instanceof HTMLTextAreaElement ||
+        target instanceof HTMLSelectElement ||
         (target instanceof HTMLElement && target.isContentEditable)
       ) {
         return
@@ -48,7 +48,7 @@ export function SearchField({ shortcutEnabled, label, value, onChange }: SearchF
   return (
     <div className={styles.search}>
       <Search size={18} />
-      <Input
+      <input
         className={styles.input}
         ref={input}
         placeholder={label}

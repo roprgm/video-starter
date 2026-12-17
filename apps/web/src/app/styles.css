@@ -37,8 +37,8 @@
     outline-offset: 3px;
   }
   ::selection {
-    color: #fff;
-    background: #6747bd;
+    color: var(--text-strong);
+    background: var(--selection-bg);
   }
   svg {
     flex-shrink: 0;
@@ -47,22 +47,24 @@
 }
 
 @layer base {
+  body {
+    position: relative;
+  }
+
   .app {
     isolation: isolate;
   }
 
   :root {
     font-family: system-ui, sans-serif;
-    color-scheme: dark;
     color: var(--text);
-    background: var(--background);
+    background: var(--surface-canvas);
     font-synthesis: none;
     -webkit-font-smoothing: antialiased;
-    --width: min(1192px, 88%);
   }
 
   p {
-    color: var(--muted);
+    color: var(--text-muted);
     font-size: 14px;
     line-height: 1.65;
   }
@@ -106,7 +108,7 @@
     text-align: center;
     background: #242529;
     color: #b8bac3;
-    border-radius: 8px;
+    border-radius: var(--radius-compact);
   }
 
   .empty {
@@ -114,16 +116,10 @@
     display: grid;
     justify-items: center;
     gap: 22px;
-    color: var(--muted);
+    color: var(--text-muted);
   }
   .empty h2 {
     font-size: 18px;
-  }
-
-  @media (max-width: 1050px) {
-    :root {
-      --width: 92%;
-    }
   }
 
   @media (max-width: 900px) {
@@ -136,9 +132,6 @@
   }
 
   @media (max-width: 600px) {
-    :root {
-      --width: calc(100% - 36px);
-    }
     h1 {
       font-size: 25px;
       gap: 9px;

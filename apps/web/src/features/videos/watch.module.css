@@ -6,7 +6,7 @@
   .back {
     display: inline-flex;
     align-items: center;
-    color: var(--muted);
+    color: var(--text-muted);
     gap: 5px;
     font-size: 14px;
     margin-bottom: 20px;
@@ -20,7 +20,7 @@
   }
   .loadingTitle,
   .loadingDetails {
-    background: var(--panel);
+    background: var(--surface-panel);
     border-radius: var(--radius-sm);
   }
   .loadingTitle {
@@ -34,19 +34,19 @@
     margin-top: 16px;
   }
   .back:hover {
-    color: white;
+    color: var(--text-strong);
   }
   .description {
     margin-top: 24px;
-    color: var(--soft);
+    color: var(--text-soft);
     white-space: pre-wrap;
     overflow-wrap: anywhere;
   }
 
   .placeholder {
     aspect-ratio: 16 / 9;
-    background: var(--placeholder);
-    border-radius: var(--radius-panel);
+    background: var(--surface-card);
+    border-radius: var(--radius-lg);
   }
 
   @media (max-width: 600px) {

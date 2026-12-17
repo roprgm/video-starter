@@ -10,10 +10,10 @@
   .control,
   .trigger {
     border: 1px solid var(--border-strong);
-    border-radius: 8px;
+    border-radius: var(--radius-compact);
     padding: 11px 13px;
     width: 100%;
-    background: #121316;
+    background: var(--surface-input);
     color: #eeeeef;
     font-size: 14px;
     font-weight: 430;
@@ -23,13 +23,13 @@
     min-height: 68px;
   }
   .hint {
-    color: var(--muted);
+    color: var(--text-muted);
     font-weight: 400;
     font-size: 13px;
     line-height: 1.5;
   }
   textarea.control::placeholder {
-    color: var(--input-placeholder);
+    color: var(--text-placeholder);
   }
 
   .inline {
@@ -38,7 +38,7 @@
     gap: 18px;
   }
   .inline .trigger {
-    background: var(--panel);
+    background: var(--surface-panel);
   }
   .trigger {
     display: flex;

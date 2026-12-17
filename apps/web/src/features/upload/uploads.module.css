@@ -11,8 +11,8 @@
   .drop {
     display: grid;
     justify-items: center;
-    background: #17171d;
-    border: 1.5px dashed #464351;
+    background: var(--surface-drop);
+    border: 1.5px dashed var(--border-dashed);
     border-radius: 16px;
     padding: 48px 16px;
     margin-bottom: 24px;
@@ -22,7 +22,7 @@
   }
   .drop[data-dragging] {
     border-color: var(--accent);
-    background: #211d2c;
+    background: var(--surface-drop-active);
   }
   .cloud {
     display: grid;
@@ -30,7 +30,7 @@
     width: 58px;
     height: 58px;
     color: #b6a2ff;
-    background: #2a243e;
+    background: var(--accent-surface);
     border-radius: 18px;
     margin-bottom: 20px;
   }

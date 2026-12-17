@@ -157,7 +157,7 @@ export function Library({ actions, initial, initialLayout }: LibraryProps) {
       {error && (
         <div className={videoStyles.refreshError} role="alert">
           <p>{error}</p>
-          <Button variant="secondary" disabled={loading} onClick={invalidateVideos}>
+          <Button variant="secondary" pending={loading} onClick={invalidateVideos}>
             Try again
           </Button>
         </div>
