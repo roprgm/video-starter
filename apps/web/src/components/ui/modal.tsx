@@ -1,71 +1,78 @@
+import {
+  Dialog,
+  DialogBackdrop,
+  DialogClose,
+  DialogContent,
+  DialogTitle,
+} from '@ui-sdk/react/dialog'
 import { X } from 'lucide-react'
-import { useId, useLayoutEffect, useRef, type ReactNode, type SyntheticEvent } from 'react'
-import { Button } from './button'
+import type { ReactNode } from 'react'
+import { buttonClass } from './button'
+import { Alert } from './feedback'
 import styles from './modal.module.css'
 
 type ModalProps = {
   title: string
-  busy: boolean
+  busy?: boolean
   loading?: boolean
   close: () => void
   children: ReactNode
 }
 
-export function Modal({ title, busy, loading = false, close, children }: ModalProps) {
-  const titleId = useId()
-  const dialog = useRef<HTMLDialogElement>(null)
-  const heading = useRef<HTMLHeadingElement>(null)
-  const pending = busy || loading
-  const dismiss = busy ? 'none' : 'any'
-
-  function cancel(event: SyntheticEvent<HTMLDialogElement>) {
-    if (busy) {
-      event.preventDefault()
-      return
+export function Modal({ title, busy = false, loading = false, close, children }: ModalProps) {
+  function handleOpenChange(open: boolean) {
+    if (!open) {
+      close()
     }
-    close()
   }
 
-  useLayoutEffect(() => {
-    const element = dialog.current!
-    element.showModal()
-    return () => {
-      element.close()
-      // If the opener disappeared, Chrome can leave focus inside the closing dialog.
-      const focused = document.activeElement
-      if (focused === document.body || element.contains(focused)) {
-        element.closest('main')?.focus({ preventScroll: true })
-      }
-    }
-  }, [])
-
-  useLayoutEffect(() => {
-    // Disabling or replacing the action button can leave focus outside the dialog.
-    if (document.activeElement === document.body) {
-      heading.current?.focus()
-    }
-  }, [pending])
-
   return (
-    <dialog
-      ref={dialog}
-      className={styles.dialog}
-      aria-labelledby={titleId}
-      aria-busy={pending}
-      closedby={dismiss}
-      onCancel={cancel}
-    >
-      <section className={styles.modal}>
+    <Dialog open dismissible={!busy} onOpenChange={handleOpenChange}>
+      <DialogBackdrop className={styles.backdrop} />
+      <DialogContent
+        className={styles.modal}
+        initialFocus="content"
+        aria-busy={busy || loading}
+      >
         <div className={styles.heading}>
-          <h2 id={titleId} ref={heading} tabIndex={-1}>
-            {title}
-          </h2>
-          <Button variant="icon" aria-label="Close dialog" disabled={busy} onClick={close}>
+          <DialogTitle>{title}</DialogTitle>
+          <DialogClose
+            className={buttonClass('icon')}
+            aria-label="Close dialog"
+            disabled={busy}
+          >
             <X size={19} />
-          </Button>
+          </DialogClose>
         </div>
         {children}
-      </section>
-    </dialog>
+      </DialogContent>
+    </Dialog>
+  )
+}
+
+type ConfirmActionProps = {
+  action: () => Promise<void>
+  label: string
+  pendingLabel: string
+}
+
+export function ConfirmAction({ action, label, pendingLabel }: ConfirmActionProps) {
+  return (
+    <DialogClose
+      action={action}
+      className={buttonClass('danger')}
+      render={(props, { pending, error }) => {
+        const text = pending ? pendingLabel : label
+        return (
+          <>
+            {error instanceof Error && <Alert>{error.message}</Alert>}
+            <footer>
+              <DialogClose className={buttonClass('secondary')}>Cancel</DialogClose>
+              <button {...props}>{text}</button>
+            </footer>
+          </>
+        )
+      }}
+    />
   )
 }

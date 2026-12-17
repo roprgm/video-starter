@@ -1,39 +1,36 @@
+import { Field, FieldError, FieldLabel } from '@ui-sdk/react/field'
+import { Input } from '@ui-sdk/react/input'
+import { Textarea } from '@ui-sdk/react/textarea'
 import { ChevronDown } from 'lucide-react'
 import { useId, type ComponentProps, type ReactNode } from 'react'
-import { Alert } from './feedback'
+import feedback from './feedback.module.css'
 import { ChoiceMenu } from './menu'
 import styles from './field.module.css'
 
-type TextFieldProps = ComponentProps<'input'> & { label: string; error?: string }
+type TextFieldProps = ComponentProps<typeof Input> & { label: string; error?: string }
 
 export function TextField({ label, error, ...input }: TextFieldProps) {
-  const errorId = useId()
-  const description = error ? errorId : undefined
-
   return (
-    <div className={styles.field}>
-      <label className={styles.field}>
-        {label}
-        <input
-          className={styles.control}
-          aria-invalid={!!error}
-          aria-describedby={description}
-          {...input}
-        />
-      </label>
-      {error && <Alert id={errorId}>{error}</Alert>}
-    </div>
+    <Field className={styles.field} invalid={!!error}>
+      <FieldLabel>{label}</FieldLabel>
+      <Input className={styles.control} {...input} />
+      {error && (
+        <FieldError match role="alert" className={feedback.alert}>
+          {error}
+        </FieldError>
+      )}
+    </Field>
   )
 }
 
-type TextAreaProps = ComponentProps<'textarea'> & { label: string }
+type TextAreaProps = ComponentProps<typeof Textarea> & { label: string }
 
 export function TextArea({ label, ...textarea }: TextAreaProps) {
   return (
-    <label className={styles.field}>
-      {label}
-      <textarea className={styles.control} {...textarea} />
-    </label>
+    <Field className={styles.field}>
+      <FieldLabel>{label}</FieldLabel>
+      <Textarea className={styles.control} {...textarea} />
+    </Field>
   )
 }
 

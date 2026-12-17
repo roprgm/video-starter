@@ -1,12 +1,14 @@
 import {
   Menu as Dropdown,
-  MenuButton,
+  MenuContent,
   MenuItem as Item,
+  MenuItemIndicator,
   MenuRadioGroup,
-  type ClickEvent,
-} from '@szhsin/react-menu'
+  MenuRadioItem,
+  MenuTrigger,
+} from '@ui-sdk/react/menu'
 import { Check } from 'lucide-react'
-import { useRef, type KeyboardEvent, type MouseEventHandler, type ReactNode } from 'react'
+import type { ReactElement, ReactNode } from 'react'
 import { buttonClass, type ButtonVariant } from './button'
 import { useHydrated } from './use-hydrated'
 import styles from './menu.module.css'
@@ -33,64 +35,28 @@ export function Menu({
   children,
 }: MenuProps) {
   const ready = useHydrated()
-  const button = useRef<HTMLButtonElement>(null)
-  const pointer = useRef(false)
   const menuClass = matchWidth ? styles.wide : styles.menu
 
-  // React Menu delays focus. A quick outside click must dismiss the menu immediately.
-  function focusPointerMenu(menu: HTMLUListElement | null) {
-    if (menu && pointer.current) {
-      menu.focus({ preventScroll: true })
-      pointer.current = false
-    }
-  }
-
-  function restoreFocus(event: ClickEvent) {
-    if (!event.key) {
-      button.current?.focus({ preventScroll: true })
-    }
-  }
-
-  function keepDialogOpen(event: KeyboardEvent) {
-    if (event.key === 'Escape') {
-      event.preventDefault()
-    }
-  }
-
   return (
-    <div className={styles.anchor}>
-      <Dropdown
-        ref={focusPointerMenu}
+    <Dropdown modal={false}>
+      <MenuTrigger
+        disabled={!ready}
+        className={buttonClass(variant, className)}
         aria-label={label}
-        menuButton={
-          <MenuButton
-            ref={button}
-            disabled={!ready}
-            onClick={event => {
-              pointer.current = event.detail > 0
-            }}
-            className={buttonClass(variant, className)}
-            aria-label={label}
-            aria-describedby={describedBy}
-          >
-            {trigger}
-          </MenuButton>
-        }
-        className={styles.layer}
-        menuClassName={menuClass}
+        aria-describedby={describedBy}
+      >
+        {trigger}
+      </MenuTrigger>
+      <MenuContent
+        className={menuClass}
+        aria-label={label}
         align={align}
-        position="anchor"
-        overflow="auto"
-        gap={7}
-        boundingBoxPadding="8"
-        viewScroll="auto"
-        unmountOnClose
-        onItemClick={restoreFocus}
-        onKeyDown={keepDialogOpen}
+        sideOffset={7}
+        collisionPadding={8}
       >
         {children}
-      </Dropdown>
-    </div>
+      </MenuContent>
+    </Dropdown>
   )
 }
 
@@ -103,24 +69,14 @@ type MenuItemProps = {
 export function MenuItem({ children, onSelect, danger }: MenuItemProps) {
   const className = danger ? styles.danger : styles.item
   return (
-    <Item className={className} onClick={onSelect}>
+    <Item className={className} onSelect={onSelect}>
       {children}
     </Item>
   )
 }
 
-type MenuAnchorProps = {
-  href: string
-  onClick?: MouseEventHandler<HTMLAnchorElement>
-  children: ReactNode
-}
-
-export function MenuAnchor({ href, onClick, children }: MenuAnchorProps) {
-  return (
-    <Item className={styles.item} href={href} onClickCapture={onClick}>
-      {children}
-    </Item>
-  )
+export function MenuAnchor({ children }: { children: ReactElement }) {
+  return <Item className={styles.item} render={children} closeOnSelect />
 }
 
 type ChoiceMenuProps<T extends string> = Omit<MenuProps, 'children'> & {
@@ -139,18 +95,14 @@ export function ChoiceMenu<T extends string>({
 }: ChoiceMenuProps<T>) {
   return (
     <Menu {...menu}>
-      <MenuRadioGroup aria-label={menu.label} value={value} className={styles.options}>
+      <MenuRadioGroup aria-label={menu.label} value={value} onValueChange={onChange}>
         {options.map(option => (
-          <Item
-            key={option}
-            type="radio"
-            className={styles.item}
-            value={option}
-            onClick={() => onChange(option)}
-          >
+          <MenuRadioItem key={option} className={styles.item} value={option} closeOnSelect>
             {renderOption?.(option) ?? option}
-            {value === option && <Check className={styles.check} />}
-          </Item>
+            <MenuItemIndicator className={styles.check}>
+              <Check />
+            </MenuItemIndicator>
+          </MenuRadioItem>
         ))}
       </MenuRadioGroup>
     </Menu>

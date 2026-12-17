@@ -6,8 +6,8 @@
     gap: 8px;
     transition: background-color .15s, color .15s, border-color .15s;
   }
-  :is(.plain, .primary, .secondary, .danger, .icon):disabled { cursor: wait }
-  :is(.primary, .secondary, .danger, .icon):disabled:not([aria-haspopup]) { opacity: .6 }
+  :is(.plain, .primary, .secondary, .danger, .icon):is(:disabled, [aria-disabled=true]) { cursor: wait }
+  :is(.primary, .secondary, .danger, .icon):is(:disabled, [aria-disabled=true]):not([aria-haspopup]) { opacity: .6 }
 
   .primary, .secondary, .danger {
     min-height: 40px;

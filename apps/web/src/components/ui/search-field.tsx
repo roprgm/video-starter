@@ -1,6 +1,7 @@
+import { Input, InputClear, InputGroup } from '@ui-sdk/react/input'
 import { Search, X } from 'lucide-react'
 import { useEffect, useRef } from 'react'
-import { Button } from './button'
+import { buttonClass } from './button'
 import styles from './search-field.module.css'
 
 type SearchFieldProps = {
@@ -19,7 +20,7 @@ export function SearchField({ label, value, onChange }: SearchFieldProps) {
         return
       }
       const editing = document.activeElement?.closest('input, textarea, [contenteditable]')
-      if (editing || document.querySelector(':modal')) {
+      if (editing || document.querySelector(':modal, [role=dialog]')) {
         return
       }
       event.preventDefault()
@@ -30,28 +31,21 @@ export function SearchField({ label, value, onChange }: SearchFieldProps) {
     return () => window.removeEventListener('keydown', focusSearch)
   }, [])
 
-  function clear() {
-    onChange('')
-    input.current?.focus()
-  }
-
   return (
-    <div className={styles.search}>
+    <InputGroup className={styles.search}>
       <Search size={18} />
-      <input
+      <Input
         ref={input}
         placeholder={label}
         aria-label={label}
         aria-keyshortcuts="/"
         value={value}
-        onChange={event => onChange(event.target.value)}
+        onValueChange={onChange}
       />
       {!value && <kbd>/</kbd>}
-      {value && (
-        <Button variant="plain" aria-label="Clear search" onClick={clear}>
-          <X size={15} />
-        </Button>
-      )}
-    </div>
+      <InputClear className={buttonClass('plain')} aria-label="Clear search">
+        <X size={15} />
+      </InputClear>
+    </InputGroup>
   )
 }

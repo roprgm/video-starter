@@ -1,12 +1,12 @@
 import styles from './feedback.module.css'
 
-export function Alert({ children, id }: { children: string; id?: string }) {
+export function Alert({ children }: { children: string }) {
   if (!children) {
     return null
   }
 
   return (
-    <p id={id} role="alert" className={styles.alert}>
+    <p role="alert" className={styles.alert}>
       {children}
     </p>
   )

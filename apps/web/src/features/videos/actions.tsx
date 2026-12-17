@@ -1,13 +1,12 @@
 import { Ellipsis, ExternalLink, Link2, Pencil, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import type { Video } from '@app/video'
-import { deleteVideo, message } from '@app/video/client'
+import { deleteVideo } from '@app/video/client'
 import { forgetVideo } from '@app/video/upload'
 import { MenuLink } from '@/components/menu-link'
-import { Button } from '@/components/ui/button'
-import { Alert, Toast } from '@/components/ui/feedback'
+import { Toast } from '@/components/ui/feedback'
 import { Menu, MenuItem } from '@/components/ui/menu'
-import { Modal } from '@/components/ui/modal'
+import { ConfirmAction, Modal } from '@/components/ui/modal'
 import { watchPath } from '@/paths'
 import { EditDialog } from './edit-dialog'
 import styles from './video.module.css'
@@ -23,37 +22,16 @@ type DeleteDialogProps = {
 }
 
 function DeleteDialog({ video, refresh, close }: DeleteDialogProps) {
-  const [failure, setFailure] = useState('')
-  const [busy, setBusy] = useState(false)
-  const label = busy ? 'Deleting…' : 'Delete video'
-
   async function discard() {
-    setBusy(true)
-    setFailure('')
-    try {
-      await deleteVideo(video.id)
-      forgetVideo(video.id)
-      refresh(true)
-      close()
-    } catch (reason) {
-      setFailure(message(reason))
-      setBusy(false)
-    }
+    await deleteVideo(video.id)
+    forgetVideo(video.id)
+    refresh(true)
   }
 
   return (
-    <Modal title="Delete video?" close={close} busy={busy}>
+    <Modal title="Delete video?" close={close}>
       <p>“{video.title}” and its links will be removed permanently.</p>
-      <Alert>{failure}</Alert>
-
-      <footer>
-        <Button variant="secondary" disabled={busy} onClick={close}>
-          Cancel
-        </Button>
-        <Button variant="danger" disabled={busy} onClick={discard}>
-          {label}
-        </Button>
-      </footer>
+      <ConfirmAction action={discard} label="Delete video" pendingLabel="Deleting…" />
     </Modal>
   )
 }
