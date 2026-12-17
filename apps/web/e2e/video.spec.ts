@@ -80,10 +80,18 @@ test('returning before a video loads keeps the library controls', async ({ page 
   const title = `Island ${crypto.randomUUID()}`
   await uploadPublicVideo(page, `${title}.mp4`)
   await page.goto('/')
-  const search = page.getByLabel('Search videos')
-  await search.fill(title)
-  await page.getByLabel('Filter by visibility, All videos').click()
-  await page.getByRole('menuitemradio', { name: 'Public', exact: true }).click()
+  await expect(page.getByLabel('Filter by visibility, All videos')).toBeEnabled()
+  const result = await page.evaluate(async ({ path, title }) => {
+    const { agent }: typeof import('./agent') = await import(path)
+    return agent.act({
+      steps: [
+        { ref: 'Search videos', action: 'setValue', args: [title] },
+        { ref: 'Filter by visibility', action: 'press', args: ['Public'] },
+        { ref: 'Sort videos', action: 'press', args: ['Oldest first'] },
+      ],
+    })
+  }, { path: '/e2e/agent.ts', title })
+  expect(result).toMatchObject({ ok: true })
 
   const pending = Promise.withResolvers<Route>()
   await page.route(/\.data(\?|$)/, route => pending.resolve(route), { times: 1 })
@@ -91,8 +99,9 @@ test('returning before a video loads keeps the library controls', async ({ page 
   const navigation = await pending.promise
   await page.getByRole('link', { name: 'Video library' }).click()
   await navigation.abort()
-  await expect(search).toHaveValue(title)
+  await expect(page.getByLabel('Search videos')).toHaveValue(title)
   await expect(page.getByLabel('Filter by visibility, Public')).toBeVisible()
+  await expect(page.getByLabel('Sort videos, Oldest first')).toBeVisible()
 })
 
 test('upload, seek, change quality and manage sharing', async ({ page }) => {
