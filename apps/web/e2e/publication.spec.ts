@@ -73,3 +73,32 @@ test('discard superseded files from an unpublished legacy pass', async ({}, info
   expect(objects.map(file => file.key)).not.toContain(`${id}/segment-1-2.m4s`)
   expect(published.bytes).toBe(objects.reduce((sum, file) => sum + file.size, 0))
 })
+
+test('retry a partial legacy cleanup and charge for it until it succeeds', async ({}, info) => {
+  const { id, storage } = await legacyUpload(info, false)
+  await storage.upload(`${id}/segment-1-2.m4s`, new Response('old').body!)
+  const before = await storage.list(`${id}/`)
+  const bytes = before.reduce((sum, file) => sum + file.size, 0)
+  const failed = createVideos(
+    {
+      ...storage,
+      async remove(keys) {
+        await storage.remove(keys.slice(0, 1))
+        throw new Error('Storage unavailable')
+      },
+    },
+    '1000',
+  )
+  const metadata = { heights: [480, 1080], segments: [1, 1], sheets: 1, duration: 6 }
+  await expect(failed.complete(id, request(metadata))).rejects.toThrow('Storage unavailable')
+  expect(await failed.usage()).toMatchObject({ used: bytes })
+
+  const recovered = createVideos(storage, '1000')
+  await recovered.cleanup()
+  const files = await storage.list(`${id}/`)
+  expect(files).toHaveLength(before.length - 2)
+  const used = files.reduce((sum, file) => sum + file.size, 0)
+  expect(await recovered.usage()).toMatchObject({ used })
+  expect((await recovered.complete(id, request(metadata))).bytes).toBe(used)
+  expect((await recovered.media(id, 'segment-1-1.m4s')).status).toBe(200)
+})

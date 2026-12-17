@@ -1,4 +1,5 @@
 import { isPreview } from '#video/shared/preview.ts'
+import { finishPublication } from './cleanup.ts'
 import { problem } from './problem.ts'
 import { profiles } from '#video/shared/profiles.ts'
 import type { Publication } from '#video/shared/api.ts'
@@ -66,15 +67,14 @@ export function publication(body: Publication) {
 }
 
 export async function publish(
-  { storage, catalog, quota }: Library,
+  library: Library,
   video: RecordData,
   etag: string,
   body: Publication,
 ) {
-  const release = () => quota.release(video.id, name => !name.startsWith('cover-'))
+  const { storage, catalog } = library
   if (!video.pending) {
-    await release()
-    return video
+    return finishPublication(library, video)
   }
   const offset = video.heights.length
   const remaining = body.heights.length - offset
@@ -93,22 +93,24 @@ export async function publish(
   const objects = await storage.list(prefix)
   const names = new Set<string>()
   const obsolete: string[] = []
+  let obsoleteBytes = 0
   let bytes = video.thumbnail?.size ?? 0
   for (const { key, size } of objects) {
     const name = key.slice(prefix.length)
     if (!size || name.startsWith('cover-')) {
       continue
     }
+    bytes += size
     // A resumed, unpublished first pass may have left a muxed 480p master and longer tail.
     if (!offset && remaining > 1) {
       const segment = /^segment-1-(\d+)\.m4s$/.exec(name)
       if (name === 'master-1.m3u8' || (segment && Number(segment[1]) > body.segments[0])) {
-        obsolete.push(key)
+        obsolete.push(name)
+        obsoleteBytes += size
         continue
       }
     }
     names.add(name)
-    bytes += size
   }
   if (!hasFiles(names, body, offset)) {
     throw problem(409, 'Upload is incomplete.')
@@ -122,12 +124,11 @@ export async function publish(
     playlists: offset + playlists,
     pending: undefined,
   }
+  if (obsolete.length) {
+    updated.obsolete = { names: obsolete, bytes: obsoleteBytes }
+  }
   if (!(await catalog.write(updated, etag))) {
     throw problem(409, 'Metadata changed. Retrying.')
   }
-  await release()
-  if (obsolete.length) {
-    await storage.remove(obsolete)
-  }
-  return updated
+  return finishPublication(library, updated)
 }

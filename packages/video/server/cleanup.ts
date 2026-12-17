@@ -22,6 +22,28 @@ async function removeObjects(storage: Storage, video: RecordData) {
   }
 }
 
+export async function finishPublication({ storage, catalog, quota }: Library, video: RecordData) {
+  await quota.release(video.id, name => !name.startsWith('cover-'))
+  if (!video.obsolete) {
+    return video
+  }
+  await storage.remove(video.obsolete.names.map(name => `${video.id}/${name}`))
+
+  // A concurrent edit may have changed the thumbnail and byte count during removal.
+  const current = await catalog.read(video.id)
+  if (!current || current.video.deleted) {
+    throw problem(404, 'Video not found.')
+  }
+  const { obsolete, ...updated } = current.video
+  if (obsolete) {
+    updated.bytes -= obsolete.bytes
+    if (!(await catalog.write(updated, current.etag))) {
+      throw problem(409, 'Metadata changed. Retrying.')
+    }
+  }
+  return updated
+}
+
 export async function discard(
   { storage, catalog, quota }: Library,
   { video, etag }: Current,
@@ -47,7 +69,7 @@ export async function discard(
 
 function needsCleanup(video: RecordData, expired: number) {
   const abandoned = video.pending !== undefined && video.created <= expired
-  return video.cleanupAfter !== undefined || video.deleted || abandoned
+  return video.cleanupAfter !== undefined || video.deleted || !!video.obsolete || abandoned
 }
 
 async function sweep(library: Library, id: string, expired: number) {
@@ -59,6 +81,10 @@ async function sweep(library: Library, id: string, expired: number) {
   const { video, etag } = current
   if (video.pending) {
     await discard(library, current, true)
+    return
+  }
+  if (video.obsolete && !video.deleted) {
+    await finishPublication(library, video)
     return
   }
   const started = Date.now()

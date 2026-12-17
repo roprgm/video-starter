@@ -6,6 +6,7 @@ export type RecordData = Video & {
   deleted?: boolean
   cleanupAfter?: number
   playlists?: number
+  obsolete?: { names: string[]; bytes: number }
 }
 export type Current = { video: RecordData; etag: string }
 export type Library = { storage: Storage; catalog: Catalog; quota: Quota }
