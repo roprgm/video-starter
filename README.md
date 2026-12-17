@@ -56,9 +56,14 @@ Create the private bucket once. To use another name, change both the create comm
 
 Open `/channel` to see the public library. Administration is disabled by default. Read [Before hosting](#before-hosting) before enabling uploads. To test the studio locally after building, run `bun run wrangler dev --local --var ENABLE_ADMIN:true` and upload a clip at `http://localhost:8787/uploads`. Wrangler uses local R2 storage.
 
-For Workers Builds, set the root directory to the repository root, the build command to `bun run build` and the Preview command to `npx wrangler preview`. Cloudflare sets `WORKERS_CI=1`, so the build generates the Worker in `apps/web/build/cloudflare`. Locally, use `bun run build:worker` to target the same directory. The default production deploy command is `npx wrangler deploy`. Wrangler and its configuration live at the root alongside the Bun lockfile.
+### Branch previews with Workers Builds
 
-For branch previews, create a separate bucket once with `bun run wrangler r2 bucket create video-starter-preview`. The `previews.r2_buckets` entry binds it as `STORAGE` for all branches. To test a branch manually, run `bun run build:worker` and `npx wrangler preview` from the root. The Worker's Domains tab controls [Preview URLs](https://developers.cloudflare.com/workers/previews/custom-domains/). The repository leaves this setting unchanged on existing Workers. Before enabling URLs, check all existing previews and protect any with administration enabled using Cloudflare Access. Open `/channel` on the preview URL to verify the library loads.
+1. Set the root directory to the repository root and the build command to `bun run build`. Cloudflare sets `WORKERS_CI=1`, so the build generates the Worker in `apps/web/build/cloudflare`. Locally, use `bun run build:worker` to target the same directory. The default production deploy command is `npx wrangler deploy`.
+2. Create the shared preview bucket once with `bun run wrangler r2 bucket create video-starter-preview`. The `previews.r2_buckets` entry in [wrangler.jsonc](wrangler.jsonc) binds it as `STORAGE`. Previews have separate settings. Define any extra preview variables and bindings under `previews` and configure shared secrets in the Previews Base configuration.
+3. If **Settings > Builds** shows **Set up Worker Previews**, select **Set up**. Review the preview settings and confirm the Preview command is `npx wrangler preview` before selecting **Switch to Worker Previews**. This [one-time switch](https://developers.cloudflare.com/workers/ci-cd/builds/build-branches/) is irreversible.
+4. Under **Settings > Build > Branch control**, select **Enable Preview Builds**. Confirm the Preview command is `npx wrangler preview`. Push a branch to trigger a build or run `bun run build:worker` and `npx wrangler preview` from the root to deploy manually.
+
+The Worker's Domains tab controls [Preview URLs](https://developers.cloudflare.com/workers/previews/custom-domains/). The repository leaves this setting unchanged on existing Workers. Before enabling URLs, check all existing previews and protect any with administration enabled using Cloudflare Access. Open `/channel` on the preview URL to verify the library loads.
 
 ## Optional direct S3 transfers
 
