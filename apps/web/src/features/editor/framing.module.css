@@ -34,12 +34,12 @@
     outline: 2px solid var(--accent);
     outline-offset: -3px;
   }
-  .crop:active, .crop:focus-visible {
+  .crop[data-dragging=true], .crop:focus-visible {
     background:
       linear-gradient(to right, #fff7 1px, transparent 1px) 0 0 / calc(100% / 3) 100%,
       linear-gradient(to bottom, #fff7 1px, transparent 1px) 0 0 / 100% calc(100% / 3);
   }
-  .crop:active {
+  .crop[data-dragging=true] {
     cursor: grabbing;
   }
   .crop span {
@@ -59,7 +59,7 @@
     background: #101015cc;
     animation: fade-hint 240ms 2.5s forwards;
   }
-  .crop:active span {
+  .crop[data-dragging=true] span {
     visibility: hidden;
   }
   @keyframes fade-hint {

@@ -1,5 +1,5 @@
 import { MoveHorizontal, MoveVertical } from 'lucide-react'
-import { useRef, type KeyboardEvent, type PointerEvent } from 'react'
+import { useRef, useState, type KeyboardEvent, type PointerEvent } from 'react'
 import styles from './framing.module.css'
 
 type Props = {
@@ -11,6 +11,7 @@ type Props = {
 }
 
 export function CropArea({ horizontal, travel, position, change, onTap }: Props) {
+  const [dragging, setDragging] = useState(false)
   const grab = useRef({ x: 0, y: 0, position: 0, distance: 0, moved: false })
   const Arrow = horizontal ? MoveHorizontal : MoveVertical
   const axis = horizontal ? 'horizontal' : 'vertical'
@@ -42,10 +43,13 @@ export function CropArea({ horizontal, travel, position, change, onTap }: Props)
     const dx = event.clientX - start.x
     const dy = event.clientY - start.y
     const threshold = event.pointerType === 'touch' ? 10 : 3
-    if (!start.moved && Math.hypot(dx, dy) < threshold) {
-      return
+    if (!start.moved) {
+      if (Math.hypot(dx, dy) < threshold) {
+        return
+      }
+      start.moved = true
+      setDragging(true)
     }
-    start.moved = true
     move(start.position + (horizontal ? dx : dy) / start.distance)
   }
 
@@ -71,19 +75,23 @@ export function CropArea({ horizontal, travel, position, change, onTap }: Props)
       tabIndex={0}
       aria-label="Video position"
       aria-orientation={axis}
+      aria-valuemin={0}
+      aria-valuemax={100}
       aria-valuenow={Math.round(position * 100)}
       aria-valuetext={`${Math.round(position * 100)}%`}
       className={styles.crop}
+      data-dragging={dragging}
+      onLostPointerCapture={() => setDragging(false)}
       onPointerDown={begin}
       onPointerMove={drag}
-      onClick={() => {
-        if (!grab.current.moved) {
+      onClick={event => {
+        if (!event.detail || !grab.current.moved) {
           onTap?.()
         }
       }}
       onKeyDown={keyDown}
     >
-      <span key={axis}><Arrow size={16} /> Drag to reframe</span>
+      <span key={axis}><Arrow size={16} aria-hidden="true" /> Drag to reframe</span>
     </div>
   )
 }
