@@ -6,7 +6,7 @@ import {
   List,
   Upload,
 } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { Link, useLocation } from 'react-router'
 import type { Video } from '@app/video'
 import { useVideos } from '@app/video/react'
@@ -17,6 +17,7 @@ import { SearchField } from '@/components/ui/search-field'
 import { paths } from '@/paths'
 import { useVideoDialog } from './actions'
 import { VisibilityFilter, type Filter } from './filters'
+import { saveLibraryLayout, type Layout } from './library-layout'
 import { useVideoOptions } from './use-video-options'
 import { VideoCard } from './video-card'
 import styles from './library.module.css'
@@ -30,7 +31,6 @@ const sorts = {
 }
 
 type Sort = keyof typeof sorts
-type Layout = 'grid' | 'list'
 
 const sortOptions = Object.keys(sorts) as Sort[]
 
@@ -81,9 +81,7 @@ function ViewOptions({ sort, onSort, layout, onLayout }: ViewOptionsProps) {
   )
 }
 
-type LibraryProps = { admin: boolean; initial?: Video[] }
-
-function useLibrary({ admin, initial }: LibraryProps) {
+function useLibrary(admin: boolean, initial?: Video[]) {
   const options = useVideoOptions(admin, initial)
   const { key } = useLocation()
 
@@ -96,18 +94,14 @@ function useLibrary({ admin, initial }: LibraryProps) {
   })
 }
 
-export function Library({ admin, initial }: LibraryProps) {
-  const { videos: data, error, loading } = useLibrary({ admin, initial })
+type LibraryProps = { admin: boolean; initial?: Video[]; initialLayout: Layout }
+
+export function Library({ admin, initial, initialLayout }: LibraryProps) {
+  const { videos: data, error, loading } = useLibrary(admin, initial)
   const [search, setSearch] = useState('')
   const [filter, setFilter] = useState<Filter>('all')
   const [sort, setSort] = useState<Sort>('Newest first')
-  const [layout, setLayout] = useState<Layout>('grid')
-
-  useEffect(() => {
-    if (localStorage.getItem('layout') === 'list') {
-      setLayout('list')
-    }
-  }, [])
+  const [layout, setLayout] = useState(initialLayout)
 
   const { openDialog, dialog } = useVideoDialog(invalidateVideos)
   const heading = admin ? 'Video library' : 'Public channel'
@@ -127,7 +121,7 @@ export function Library({ admin, initial }: LibraryProps) {
 
   function changeLayout(mode: Layout) {
     setLayout(mode)
-    localStorage.setItem('layout', mode)
+    saveLibraryLayout(mode)
   }
 
   return (
@@ -162,15 +156,12 @@ export function Library({ admin, initial }: LibraryProps) {
         </div>
       )}
 
-      {!data && !error && (
-        <div className={styles.grid}>
-          {[1, 2, 3].map(key => (
-            <div key={key} className={styles.placeholder} />
-          ))}
-        </div>
-      )}
-
       <div className={styles[layout]}>
+        {!data && !error && [1, 2, 3].map(key => (
+          <div key={key} className={styles.card}>
+            <div className={styles.cover} />
+          </div>
+        ))}
         {videos?.map((video, i) => (
           <VideoCard
             key={video.id}

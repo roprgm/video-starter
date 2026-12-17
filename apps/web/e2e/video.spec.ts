@@ -46,6 +46,16 @@ test('studio tabs open without waiting for the network', async ({ page }) => {
   expect(requests).toEqual(['/api/admin/videos'])
 })
 
+test('the saved library layout is present before JavaScript loads', async ({ page }) => {
+  await page.goto('/')
+  await expect(page.getByRole('button', { name: 'Workspace menu' })).toBeEnabled()
+  const list = page.getByRole('button', { name: 'List view' })
+  await list.click()
+  await page.route(/\.js(\?|$)/, route => route.abort())
+  await page.reload()
+  await expect(list).toHaveAttribute('aria-pressed', 'true')
+})
+
 test('the library includes uploads published during navigation', async ({ page }) => {
   const title = crypto.randomUUID()
   const complete = Promise.withResolvers<Route>()

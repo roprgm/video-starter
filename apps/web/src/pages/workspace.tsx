@@ -2,15 +2,15 @@ import { Activity } from 'react'
 import { matchPath, useMatch } from 'react-router'
 import { Uploads } from '@/features/upload/uploads'
 import { Library } from '@/features/videos/library'
+import { libraryLayout } from '@/features/videos/library-layout'
 import { paths } from '@/paths'
 import { runtime } from '#runtime'
 import type { Route } from './+types/workspace'
 
-export function loader(args: Route.LoaderArgs) {
-  if (matchPath(paths.uploads, new URL(args.request.url).pathname)) {
-    return null
-  }
-  return runtime(args).videos.list(true)
+export async function loader(args: Route.LoaderArgs) {
+  const uploading = matchPath(paths.uploads, new URL(args.request.url).pathname)
+  const initial = uploading ? undefined : await runtime(args).videos.list(true)
+  return { initial, initialLayout: libraryLayout(args.request) }
 }
 
 // Entering the studio runs the server loader. Switching tabs refreshes the list in place.
@@ -25,7 +25,7 @@ export default function Workspace({ loaderData }: Route.ComponentProps) {
   return (
     <>
       <Activity mode={mode}>
-        <Library admin initial={loaderData ?? undefined} />
+        <Library admin {...loaderData} />
       </Activity>
       {uploading && <Uploads />}
     </>
