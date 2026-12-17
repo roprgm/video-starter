@@ -22,12 +22,13 @@ function uploadLabel(count: number, checking: boolean) {
   return count === 1 ? 'Upload 1 video' : `Upload ${count} videos`
 }
 
-function UploadPanel() {
+function UploadPanel({ hasUploads }: { hasUploads: boolean }) {
   const input = useRef<HTMLInputElement>(null)
   const ready = useHydrated()
   const [over, setOver] = useState(false)
   const [visibility, setVisibility] = useState<Visibility>('private')
   const [drafts, setDrafts] = useState<Draft[]>([])
+  const compact = hasUploads || drafts.length > 0
   const checking = drafts.find(draft => !draft.info && !draft.error)
   const readyCount = drafts.filter(draft => draft.info && draft.heights.length).length
   const incomplete = drafts.some(draft => draft.info && !draft.heights.length)
@@ -115,7 +116,7 @@ function UploadPanel() {
 
       <div
         className={styles.drop}
-        data-compact={drafts.length > 0 || undefined}
+        data-compact={compact || undefined}
         data-dragging={over || undefined}
         onDragOver={dragOver}
         onDragLeave={() => setOver(false)}
@@ -190,7 +191,7 @@ export function Uploads({ capacity }: { capacity?: number }) {
     <main className={styles.narrow}>
       <h1>Uploads</h1>
       {capacity && <StorageUsage capacity={capacity} />}
-      <UploadPanel />
+      <UploadPanel hasUploads={queue.length > 0} />
 
       <section className={styles.queue}>
         <h2>

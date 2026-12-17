@@ -239,6 +239,10 @@ test('retry a failed playlist without leaving the watch page', async ({ page }) 
 test('the next upload stays in place as the first video becomes playable', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 1100 })
   await page.goto('/uploads')
+  const select = page.getByRole('button', { name: 'Select videos' })
+  const selectTop = () =>
+    select.evaluate(button => button.getBoundingClientRect().top + window.scrollY)
+  const emptyTop = await selectTop()
   const clip = await videoFile(page, 'a-long-file-name-'.repeat(7) + '.mp4')
   const start = Promise.withResolvers<void>()
   await page.route('**/api/admin/videos', async route => {
@@ -247,7 +251,13 @@ test('the next upload stays in place as the first video becomes playable', async
   })
 
   await page.locator('input[type=file]').setInputFiles([clip, { ...clip, name: 'next.mp4' }])
-  await page.getByRole('button', { name: 'Upload 2 videos' }).click()
+  const upload = page.getByRole('button', { name: 'Upload 2 videos' })
+  await expect(upload).toBeEnabled()
+  const reviewTop = await selectTop()
+  expect(reviewTop).toBeLessThan(emptyTop)
+  await upload.click()
+  await expect(page.getByRole('region', { name: 'Review uploads' })).toHaveCount(0)
+  expect(await selectTop()).toBe(reviewTop)
   const next = page.getByText('next.mp4', { exact: true })
   const stopMeasuring = await next.evaluateHandle(element => {
     const offsets = new Set<number>()
@@ -268,4 +278,11 @@ test('the next upload stays in place as the first video becomes playable', async
   start.resolve()
   await expect(page.getByText('Ready', { exact: true })).toHaveCount(2, { timeout: 35000 })
   expect(await stopMeasuring.evaluate(stop => stop())).toHaveLength(1)
+  expect(await selectTop()).toBe(reviewTop)
+
+  const dismiss = page.getByRole('button', { name: /^Dismiss / })
+  await dismiss.first().click()
+  expect(await selectTop()).toBe(reviewTop)
+  await dismiss.click()
+  expect(await selectTop()).toBe(emptyTop)
 })
