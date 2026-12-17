@@ -5,6 +5,12 @@
   "main": "build/cloudflare/server/index.js",
   "compatibility_date": "2026-12-01",
   "compatibility_flags": ["nodejs_compat"],
+  "observability": {
+    "logs": {
+      "enabled": true,
+      "invocation_logs": true
+    }
+  },
   // Workers have no DOMParser. Use the SDK’s server-side XML parser.
   "alias": {
     "@aws-sdk/xml-builder": "@aws-sdk/xml-builder/dist-cjs/index.js"
