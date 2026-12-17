@@ -1,4 +1,4 @@
-import { Scissors } from 'lucide-react'
+import { ChevronLeft, ChevronRight, Scissors } from 'lucide-react'
 import { useRef, type PointerEvent, type KeyboardEvent, type RefObject } from 'react'
 import type { Trim } from '@app/video/editor'
 import { durationLabel } from '@/lib/format'
@@ -27,6 +27,7 @@ export function Timeline({ strip, duration, time, range, disabled, seek, trim }:
 
   function handle(edge: keyof Trim) {
     const first = edge === 'start'
+    const Chevron = first ? ChevronRight : ChevronLeft
     const min = first ? 0 : range.start + minimum
     const max = first ? range.end - minimum : duration
     const label = first ? 'Trim start' : 'Trim end'
@@ -48,7 +49,9 @@ export function Timeline({ strip, duration, time, range, disabled, seek, trim }:
         return
       }
       const { width } = strip.current!.getBoundingClientRect()
-      move(grab.current.time + (event.clientX - grab.current.x) / width * duration)
+      if (width) {
+        move(grab.current.time + (event.clientX - grab.current.x) / width * duration)
+      }
     }
 
     function keyDown(event: KeyboardEvent) {
@@ -84,7 +87,9 @@ export function Timeline({ strip, duration, time, range, disabled, seek, trim }:
         onPointerDown={begin}
         onPointerMove={drag}
         onKeyDown={keyDown}
-      />
+      >
+        <Chevron size={20} strokeWidth={3} aria-hidden="true" />
+      </button>
     )
   }
 

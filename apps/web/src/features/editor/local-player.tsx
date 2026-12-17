@@ -1,7 +1,7 @@
 import { Camera, Pause, Play, Volume2, VolumeX } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { message } from '@app/video/client'
-import type { Trim, Size, Edits } from '@app/video/editor'
+import type { Size, Edits } from '@app/video/editor'
 import { jpeg, useFrames } from './use-frames'
 import { FramedMedia } from './framing'
 import { Timeline, frameTime } from './timeline'
@@ -12,7 +12,7 @@ import styles from './local-player.module.css'
 type PlayerProps = {
   edits: Edits
   source: Size & { start: number; duration?: number }
-  changeTrim: (trim: Trim) => void
+  change: (edits: Edits) => void
   missingPoster: boolean
   file: File
   initialTime: number
@@ -24,7 +24,7 @@ type PlayerProps = {
 export function LocalPlayer({
   source,
   edits,
-  changeTrim,
+  change,
   missingPoster,
   file,
   initialTime,
@@ -115,7 +115,7 @@ export function LocalPlayer({
   }, [playing, edits.trim, start])
 
   function toggle() {
-    if (!loaded || reading) {
+    if (manual || !loaded || reading) {
       return
     }
     const media = video.current!
@@ -168,7 +168,12 @@ export function LocalPlayer({
   return (
     <div className={styles.player}>
       <div className={styles.stage}>
-        <FramedMedia source={source} edits={edits}>
+        <FramedMedia
+          source={source}
+          edits={edits}
+          onPosition={position => change({ ...edits, position })}
+          onTap={toggle}
+        >
           <video
             ref={video}
             hidden={manual}
@@ -232,7 +237,7 @@ export function LocalPlayer({
         disabled={!available}
         seek={value => seek(Math.max(range.start, Math.min(value, last)))}
         trim={(next, value) => {
-          changeTrim(next)
+          change({ ...edits, trim: next })
           seek(value)
         }}
       />

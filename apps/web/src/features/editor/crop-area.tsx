@@ -1,0 +1,87 @@
+import { MoveHorizontal, MoveVertical } from 'lucide-react'
+import { useRef, type KeyboardEvent, type PointerEvent } from 'react'
+import styles from './framing.module.css'
+
+type Props = {
+  horizontal: boolean
+  travel: number
+  position: number
+  change: (position: number) => void
+  onTap?: () => void
+}
+
+export function CropArea({ horizontal, travel, position, change, onTap }: Props) {
+  const grab = useRef({ x: 0, y: 0, position: 0, distance: 0, moved: false })
+  const Arrow = horizontal ? MoveHorizontal : MoveVertical
+  const axis = horizontal ? 'horizontal' : 'vertical'
+
+  function move(value: number) {
+    change(Math.max(0, Math.min(1, value)))
+  }
+
+  function begin(event: PointerEvent) {
+    if (!event.isPrimary || event.button !== 0) {
+      return
+    }
+    const bounds = event.currentTarget.getBoundingClientRect()
+    grab.current = {
+      x: event.clientX,
+      y: event.clientY,
+      position,
+      distance: travel * (horizontal ? bounds.width : bounds.height),
+      moved: false,
+    }
+    event.currentTarget.setPointerCapture(event.pointerId)
+  }
+
+  function drag(event: PointerEvent) {
+    const start = grab.current
+    if (!event.isPrimary || !event.currentTarget.hasPointerCapture(event.pointerId) || !start.distance) {
+      return
+    }
+    const dx = event.clientX - start.x
+    const dy = event.clientY - start.y
+    if (!start.moved && Math.hypot(dx, dy) < 3) {
+      return
+    }
+    start.moved = true
+    move(start.position - (horizontal ? dx : dy) / start.distance)
+  }
+
+  function keyDown(event: KeyboardEvent) {
+    const step = event.shiftKey ? 0.1 : 0.01
+    const keys: Record<string, number> = {
+      ArrowLeft: position - step,
+      ArrowRight: position + step,
+      ArrowUp: position - step,
+      ArrowDown: position + step,
+      Home: 0,
+      End: 1,
+    }
+    if (Object.hasOwn(keys, event.key)) {
+      event.preventDefault()
+      move(keys[event.key])
+    }
+  }
+
+  return (
+    <div
+      role="slider"
+      tabIndex={0}
+      aria-label="Crop position"
+      aria-orientation={axis}
+      aria-valuenow={Math.round(position * 100)}
+      className={styles.crop}
+      onPointerDown={begin}
+      onPointerMove={drag}
+      onClick={() => {
+        if (!grab.current.moved) {
+          onTap?.()
+        }
+      }}
+      onKeyDown={keyDown}
+    >
+      <span><Arrow size={16} /> Drag to reframe</span>
+    </div>
+  )
+}

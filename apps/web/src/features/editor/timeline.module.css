@@ -1,6 +1,6 @@
 @layer features {
   .timeline {
-    padding: 5px 25px 0;
+    padding: 5px 36px 0;
   }
   .strip {
     position: relative;
@@ -23,6 +23,10 @@
     appearance: none;
     width: 0;
   }
+  .strip input::-moz-range-thumb {
+    width: 0;
+    border: 0;
+  }
   .strip:has(input:focus-visible), .handle:focus-visible {
     outline: 2px solid white;
     outline-offset: 3px;
@@ -31,7 +35,7 @@
     position: absolute;
     inset-block: 0;
     pointer-events: none;
-    border-block: 2px solid var(--accent);
+    border-block: 4px solid var(--accent);
   }
   .shade {
     position: absolute;
@@ -52,15 +56,18 @@
   .handle {
     position: absolute;
     inset-block: 0;
-    width: 13px;
+    display: grid;
+    place-items: center;
+    color: var(--text-on-accent);
+    width: 24px;
     cursor: ew-resize;
     touch-action: none;
     background: var(--accent);
-    border-radius: 0 5px 5px 0;
+    border-radius: 0 8px 8px 0;
   }
   .handle[data-edge=start] {
     transform: translateX(-100%);
-    border-radius: 5px 0 0 5px;
+    border-radius: 8px 0 0 8px;
   }
   .handle::before {
     content: '';
@@ -70,15 +77,14 @@
   .handle[data-edge=start]::before {
     inset: 0 0 0 -12px;
   }
-  .handle::after {
-    content: '';
-    position: absolute;
-    top: 34%;
-    bottom: 34%;
-    left: 5px;
-    width: 3px;
-    border-radius: 2px;
-    background: var(--text-on-accent);
+  .handle:is(:hover, :focus-visible) {
+    background: var(--accent-hover);
+  }
+  .strip:has(.handle:active) .handle {
+    background: var(--accent-hover);
+  }
+  .strip:has(.handle:active) .selection {
+    border-color: var(--accent-hover);
   }
   .labels, .labels strong {
     display: flex;
@@ -89,7 +95,7 @@
     font-variant-numeric: tabular-nums;
   }
   .labels {
-    margin: 10px -22px 0;
+    margin: 10px -34px 0;
   }
   .labels strong {
     gap: 6px;

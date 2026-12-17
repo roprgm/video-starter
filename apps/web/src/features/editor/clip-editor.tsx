@@ -68,7 +68,7 @@ export function ClipEditor({ file, source, initial, commit, close }: Props) {
           file={file}
           source={source}
           edits={edits}
-          changeTrim={trim => setEdits({ ...edits, trim })}
+          change={setEdits}
           initialTime={initial.posterTime ?? 0}
           reading={reading}
           setReading={setReading}

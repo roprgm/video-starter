@@ -2,12 +2,19 @@ import { Crop, RotateCw, Undo2 } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { aspects, framing, type Edits, type Size } from '@app/video/editor'
 import { Button } from '@/components/ui/button'
+import { CropArea } from './crop-area'
 import styles from './framing.module.css'
 
 type Composition = { source: Size; edits: Edits }
 
-export function FramedMedia({ source, edits, children }: Composition & { children: ReactNode }) {
-  const { crop, rotate, centerX, centerY } = framing(source, edits)
+type MediaProps = Composition & {
+  children: ReactNode
+  onPosition?: (position: number) => void
+  onTap?: () => void
+}
+
+export function FramedMedia({ source, edits, children, onPosition, onTap }: MediaProps) {
+  const { crop, rotate, centerX, centerY, horizontal, travel } = framing(source, edits)
   const ratio = crop.width / crop.height
   return (
     <div
@@ -26,6 +33,15 @@ export function FramedMedia({ source, edits, children }: Composition & { childre
       >
         {children}
       </div>
+      {onPosition && travel > 0 && (
+        <CropArea
+          horizontal={horizontal}
+          travel={travel}
+          position={edits.position}
+          change={onPosition}
+          onTap={onTap}
+        />
+      )}
     </div>
   )
 }
@@ -36,8 +52,7 @@ type Controls = Composition & {
 }
 
 export function FramingControls({ source, edits, change, reset }: Controls) {
-  const { crop, movable, horizontal } = framing(source, edits)
-  const axis = horizontal ? 'Horizontal position' : 'Vertical position'
+  const { crop } = framing(source, edits)
   const rotation = (edits.rotate + 90) % 360 as Edits['rotate']
   return (
     <div className={styles.tools}>
@@ -68,16 +83,6 @@ export function FramingControls({ source, edits, change, reset }: Controls) {
           </Button>
         ))}
       </div>
-      <label className={styles.position}>
-        Position
-        <input
-          type="range"
-          aria-label={axis}
-          disabled={!movable}
-          value={Math.round(edits.position * 100)}
-          onChange={event => change({ ...edits, position: event.target.valueAsNumber / 100 })}
-        />
-      </label>
     </div>
   )
 }

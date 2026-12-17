@@ -10,8 +10,8 @@ Drop two short 720p MP4s on the Uploads page. Use **+** to add more files. Choos
 
 Click a thumbnail to open **Edit video**. Try a 12-second landscape MP4 with sound.
 
-1. Drag the purple handles to keep seconds 3 through 9. Use the arrow keys for 0.01-second adjustments or Shift with an arrow for a full second. Playback stays inside the selection.
-2. Rotate clockwise, choose **4:5** and move **Position** to adjust the crop. A 1280 × 720 source now shows a 720 × 900 frame. **Reset** clears the trim, rotation and crop.
+1. Drag the chevrons at the edges of the filmstrip to keep seconds 3 through 9. Use the arrow keys for 0.01-second adjustments or Shift with an arrow for a full second. Playback stays inside the selection.
+2. Rotate clockwise, choose **4:5** and drag the video inside the frame to adjust the crop. You can also focus the frame and use the arrow keys. A 1280 × 720 source now shows a 720 × 900 frame. **Reset** clears the trim, rotation and crop.
 3. Scrub to second 4 and click **Use frame**. The labels use source time. If you trim away the thumbnail, the first frame of the selection replaces it.
 4. Save, reopen and check the framing. After uploading, expect six seconds of video with the original sound, the selected poster and six timeline previews. The queue recalculates available resolutions after cropping.
 

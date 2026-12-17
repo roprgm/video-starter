@@ -173,7 +173,15 @@ test('trim, rotate and reframe a clip before publishing both qualities with audi
   await expect(slider('Trim start')).toBeEnabled()
   await button('Rotate clockwise').click()
   await button('4:5').click()
-  await slider('Vertical position').fill('0')
+  const crop = slider('Crop position')
+  const box = (await crop.boundingBox())!
+  const x = box.x + box.width / 2
+  await page.mouse.move(x, box.y + box.height / 2)
+  await page.mouse.down()
+  await page.mouse.move(x, box.y + box.height * 0.8, { steps: 6 })
+  await page.mouse.up()
+  await expect(crop).toHaveAttribute('aria-valuenow', '0')
+  await expect(button('Play preview')).toBeVisible()
   for (let i = 0; i < 3; i++) {
     await slider('Trim start').press('Shift+ArrowRight')
     await slider('Trim end').press('Shift+ArrowLeft')
@@ -246,9 +254,13 @@ test('trim grips follow pointer movement from the grab point on narrow screens',
   }
   const save = page.getByRole('button', { name: 'Save changes' })
   await page.getByRole('button', { name: '9:16' }).click()
+  const crop = page.getByRole('slider', { name: 'Crop position' })
+  await crop.press('Shift+ArrowLeft')
+  await expect(crop).toHaveAttribute('aria-valuenow', '40')
   await save.click()
   await expect(page.getByText('404 × 720')).toBeVisible()
   await edit.click()
+  await expect(crop).toHaveAttribute('aria-valuenow', '40')
   await page.getByRole('button', { name: 'Original' }).click()
   await save.click()
   await expect(page.getByRole('checkbox', { name: '480p' })).not.toBeChecked()

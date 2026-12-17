@@ -31,13 +31,15 @@ export function framing(source: Size, { rotate, aspect, position } = original) {
   // Match the even pixel dimensions required by our AVC encoder.
   const width = aspect === 'Original' ? w : Math.max(2, 2 * Math.floor(Math.min(w, h * ratio) / 2))
   const height = aspect === 'Original' ? h : Math.max(2, 2 * Math.floor(Math.min(h, w / ratio) / 2))
+  const horizontal = w - width > h - height
   const left = Math.round((w - width) * position)
   const top = Math.round((h - height) * position)
   const crop = { left, top, width, height }
   return {
     rotate,
     crop,
-    horizontal: width < w,
+    horizontal,
+    travel: horizontal ? (w - width) / width : (h - height) / height,
     movable: width < w || height < h,
     centerX: w / 2 - left,
     centerY: h / 2 - top,
