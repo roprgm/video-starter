@@ -17,14 +17,16 @@ function Status({ entry }: { entry: Entry }) {
       return <span>Paused · {entry.percent}%</span>
     case 'starting':
       return <span>Reading video…</span>
-    case 'encoding':
+    case 'encoding': {
+      const qualities = update.heights.map(height => height + 'p').join(' + ')
       return (
         <div className={styles.encoding}>
-          <span>{`Encoding ${update.height}p`}</span>
+          <span>Encoding {qualities}</span>
           <span>{`${fileSize(update.uploaded)} sent`}</span>
           <span>{`${entry.percent}%`}</span>
         </div>
       )
+    }
     case 'playable':
       return <span>Preparing the next quality…</span>
     case 'finishing':

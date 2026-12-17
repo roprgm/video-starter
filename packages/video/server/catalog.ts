@@ -2,7 +2,11 @@ import type { Quota } from './quota.ts'
 import type { Video } from '#video/shared/video.ts'
 import type { Storage } from './storage.ts'
 
-export type RecordData = Video & { deleted?: boolean; cleanupAfter?: number }
+export type RecordData = Video & {
+  deleted?: boolean
+  cleanupAfter?: number
+  playlists?: number
+}
 export type Current = { video: RecordData; etag: string }
 export type Library = { storage: Storage; catalog: Catalog; quota: Quota }
 

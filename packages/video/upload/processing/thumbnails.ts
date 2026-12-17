@@ -1,6 +1,6 @@
 import type { VideoSample } from 'mediabunny'
 
-const interval = 10
+const interval = 1
 const columns = 5
 const capacity = columns * columns
 

@@ -14,18 +14,23 @@ export function mediaType(name: string) {
   if (name === 'timeline.vtt') {
     return 'text/vtt'
   }
-  if (/^(master|playlist)-[1-9]\.m3u8$/.test(name)) {
+  if (/^(master-[12]|playlist-[123])\.m3u8$/.test(name)) {
     return 'application/vnd.apple.mpegurl'
   }
-  if (/^(init-[1-9]|segment-[1-9]-[1-9]\d{0,6})\.m4s$/.test(name)) {
+  if (/^(init-[123]|segment-[123]-[1-9]\d{0,6})\.m4s$/.test(name)) {
     return 'video/mp4'
   }
   return null
 }
 
-export function objectLayer(name: string) {
+export function playlistNumber(name: string) {
   const match = /^(?:playlist|master|init|segment)-(\d+)[.-]/.exec(name)
   return match ? Number(match[1]) : 1
+}
+
+export function acceptsUpload(video: RecordData, name: string) {
+  // A legacy upload with a published 480p track may only write the second variant.
+  return video.pending === 1 || video.pending === playlistNumber(name)
 }
 
 export async function uploadTarget(
@@ -36,7 +41,7 @@ export async function uploadTarget(
 ): Promise<UploadTarget> {
   const name = typeof body?.name === 'string' ? body.name : ''
   const type = mediaType(name)
-  if (!type || name.startsWith('cover-') || objectLayer(name) !== video.pending) {
+  if (!type || name.startsWith('cover-') || !acceptsUpload(video, name)) {
     throw problem(400, 'Invalid object name or upload state.')
   }
   const size = body.size
@@ -65,7 +70,7 @@ export async function localUpload(
     !type ||
     name.startsWith('cover-') ||
     !request.body ||
-    objectLayer(name) !== video.pending ||
+    !acceptsUpload(video, name) ||
     request.headers.get('Content-Type') !== type
   ) {
     throw problem(400, 'Unexpected upload.')
@@ -87,7 +92,7 @@ export async function serveMedia(storage: Storage, video: RecordData, name: stri
     name = `master-${video.heights.length}.m3u8`
   }
   const type = mediaType(name)
-  if (!type || objectLayer(name) > video.heights.length) {
+  if (!type || playlistNumber(name) > (video.playlists ?? video.heights.length)) {
     return new Response(null, { status: 404 })
   }
   const key = `${video.id}/${name}`

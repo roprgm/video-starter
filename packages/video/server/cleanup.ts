@@ -1,6 +1,6 @@
 import { problem } from './problem.ts'
 import type { Current, Library, RecordData } from './catalog.ts'
-import { mediaType, objectLayer } from './media.ts'
+import { mediaType, playlistNumber } from './media.ts'
 import type { Storage } from './storage.ts'
 
 const abandonAfter = 24 * 3600_000
@@ -9,13 +9,13 @@ const uploadGrace = 10 * 60_000
 
 async function removeObjects(storage: Storage, video: RecordData) {
   const prefix = `${video.id}/`
-  const keep = video.deleted ? 0 : video.heights.length
+  const keep = video.deleted ? 0 : (video.playlists ?? video.heights.length)
   const objects = await storage.list(prefix)
   const keys = objects
     .map(object => object.key)
     .filter(key => {
       const name = key.slice(prefix.length)
-      return key.startsWith(prefix) && mediaType(name) && objectLayer(name) > keep
+      return key.startsWith(prefix) && mediaType(name) && playlistNumber(name) > keep
     })
   if (keys.length) {
     await storage.remove(keys)

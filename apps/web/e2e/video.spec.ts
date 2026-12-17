@@ -98,13 +98,6 @@ test('returning before a video loads keeps the library controls', async ({ page 
 })
 
 test('upload, seek, change quality and manage sharing', async ({ page }) => {
-  const publish = Promise.withResolvers<void>()
-  await page.context().route('**/complete', async route => {
-    if (route.request().postDataJSON().layer === 2) {
-      await publish.promise
-    }
-    await route.continue()
-  })
   await page.goto('/')
   await page.getByRole('link', { name: 'Upload video' }).click()
   const clip = await videoFile(page)
@@ -119,38 +112,19 @@ test('upload, seek, change quality and manage sharing', async ({ page }) => {
       detailRequests.push(path)
     }
   })
+  const master = page.waitForResponse('**/master.m3u8', { timeout: 45000 })
   await page.getByRole('link', { name: 'View video' }).click({ timeout: 35000 })
-
   const media = page.locator('video')
   await page.getByRole('button', { name: 'Play', exact: true }).click()
+  const manifest = await (await master).text()
+  expect(manifest.match(/#EXT-X-STREAM-INF:/g)).toHaveLength(2)
+  expect(manifest.match(/#EXT-X-MEDIA:TYPE=AUDIO/g)).toHaveLength(1)
   await expect
     .poll(() => media.evaluate((video: HTMLVideoElement) => video.currentTime))
     .toBeGreaterThan(0)
   expect(detailRequests).toHaveLength(0)
   await page.keyboard.press('k')
   await expect(media).toHaveJSProperty('paused', true)
-  const pausedAt = await media.evaluate((video: HTMLVideoElement) => video.currentTime)
-  const details = new URL(page.url()).pathname
-  await page.route(`**/api/admin${details}`, route => route.fulfill({ status: 503 }), {
-    times: 1,
-  })
-  publish.resolve()
-  await expect(page.getByRole('alert')).toContainText('Could not refresh')
-  await expect(media).toHaveJSProperty('currentTime', pausedAt)
-  const refreshed = page.waitForResponse('**/master.m3u8')
-  await page.getByRole('button', { name: 'Try again' }).click()
-  await refreshed
-  await expect(page.getByRole('alert')).toHaveCount(0)
-  await expect
-    .poll(() =>
-      media.evaluate((video: HTMLVideoElement) => [
-        video.paused,
-        video.readyState >= 2 && !video.seeking,
-        video.currentTime,
-      ]),
-    )
-    .toEqual([true, true, expect.closeTo(pausedAt, 3)])
-  await expect(page.locator('.media-poster')).toHaveCSS('opacity', '0')
   await page.getByRole('button', { name: 'Settings' }).click()
   await page.getByRole('menuitem', { name: /Quality/ }).click()
   await expect(page.getByRole('menuitemradio', { name: /Auto/ })).toBeChecked()
@@ -159,12 +133,15 @@ test('upload, seek, change quality and manage sharing', async ({ page }) => {
   const timeline = page.locator('.media-time-slider')
   const bounds = (await timeline.boundingBox())!
   const point = { x: bounds.width * 0.6, y: bounds.height / 2 }
-  await timeline.hover({ position: point })
+  await timeline.hover({ position: { x: bounds.width * 0.53, y: point.y } })
   const preview = page.locator('img[src*="sheet-0.jpg"]')
   await expect(preview).toBeVisible()
   await expect
     .poll(() => preview.evaluate((image: HTMLImageElement) => image.naturalWidth))
     .toBeGreaterThan(0)
+  const crop = await preview.evaluate(image => getComputedStyle(image).transform)
+  await timeline.hover({ position: point })
+  await expect(preview).not.toHaveCSS('transform', crop)
   await timeline.click({ position: point })
   await expect
     .poll(() =>

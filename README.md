@@ -2,7 +2,7 @@
 
 A self-hosted video platform starter with browser-based encoding, adaptive HLS streaming and S3-compatible storage.
 
-Upload a video in desktop Chrome. [Mediabunny](https://mediabunny.dev/) and WebCodecs generate a poster, timeline previews and up to two video qualities in a browser worker. By default the 480p version becomes playable first, followed by up to 1080p without upscaling. Video.js handles adaptive playback and manual quality selection.
+Upload a video in desktop Chrome. [Mediabunny](https://mediabunny.dev/) and WebCodecs generate a poster, timeline previews and up to two video qualities in a browser worker. The worker encodes selected qualities in parallel, up to 480p and 1080p without upscaling. Both qualities share one audio track when present and become playable together. Video.js handles adaptive playback and manual quality selection.
 
 ## Quick start
 
@@ -13,7 +13,7 @@ bun install
 bun run dev
 ```
 
-Open [Uploads](http://localhost:5173/uploads) and drop a short 720p MP4 with audio. The browser checks the video and audio tracks locally and decodes a preview frame. Review the size, dimensions and duration (when present in metadata). All compatible resolutions are selected by default. Choose either 480p, 720p or both, set visibility and click **Upload 1 video**. No video data is sent before confirmation. Invalid files stay in review. Keep the tab open. You can browse the library while it processes. Hover over the timeline to preview a frame.
+Open [Uploads](http://localhost:5173/uploads) and drop a short 720p MP4 with audio. The browser checks the video and audio tracks locally and decodes a preview frame. Review the size, dimensions and duration (when present in metadata). All compatible resolutions are selected by default. Choose either 480p, 720p or both, set visibility and click **Upload 1 video**. No video data is sent before confirmation. Invalid files stay in review. Keep the tab open. You can browse the library while it processes. Hover over the timeline of a newly uploaded video with motion. The preview should change every second as you move along the timeline.
 
 By default, videos and metadata stay in `apps/web/.video-starter/`. Use `bun run dev:local` to ignore bucket settings. Both the local library and the optional `examples/` folder are ignored by Git.
 
@@ -21,11 +21,13 @@ By default, videos and metadata stay in `apps/web/.video-starter/`. Use `bun run
 - **Unlisted** videos are available to anyone with the link.
 - **Private** videos are only available in the studio.
 
-Each video has one progress bar. It estimates work by the pixel count of each quality, reserves the end of each pass for transfers and publication, and reaches 100% after the server confirms the final playlist.
+The worker draws the poster and one timeline preview per second from the lowest selected resolution. It uploads HLS segments as they finish, with up to three transfers in flight. If all slots are busy, encoding waits for a slot. The last 5% of the progress bar covers outstanding transfers and publication. **View video** appears when the server confirms the entire upload.
 
-**Pause** leaves the upload available for **Resume**. A failed transfer can be retried on the same video. Reload the same tab and choose **Select original** to reconnect a paused upload. The browser keeps the selected resolutions, queue metadata, three 128-byte source samples and checksums of encoded outputs in session storage when available. The file name, size and samples help catch accidental substitutions on reload. They do not prove file identity or detect duplicates. It never saves a copy of the source. Closing the tab can lose this queue. Resume within 24 hours of starting the upload, before scheduled cleanup. Published qualities are reused. An interrupted quality may need to be encoded again. Only matching confirmed objects are skipped.
+To verify locally, run `bun run dev:local` and upload a 720p MP4 with sound and both qualities selected. In Chrome DevTools, look for segment PUTs during encoding and one final `complete` request. Play the video, switch between 480p and 720p and seek. Expect audio in both qualities. A silent source should play without an audio track.
 
-**Cancel** removes the entire upload, including any published quality. Wait for confirmation before closing the tab. **Keep lower quality** stops processing and leaves the published video available.
+**Pause** leaves the upload available for **Resume**. A failed transfer can be retried on the same video. Reload the same tab and choose **Select original** to reconnect a paused upload. The browser keeps the selected resolutions, queue metadata, three 128-byte source samples and checksums of encoded outputs in session storage when available. The file name, size and samples help catch accidental substitutions on reload. They do not prove file identity or detect duplicates. It never saves a copy of the source. Closing the tab can lose this queue. Resume within 24 hours of starting the upload, before scheduled cleanup. An interrupted conversion may need to encode both qualities again. Only matching confirmed objects are skipped.
+
+**Cancel** removes the entire upload. Wait for confirmation before closing the tab. Older uploads that already published a lower quality can still resume the remaining quality or use **Keep lower quality**.
 
 Use **Edit details** in the library to choose a JPG, PNG or WebP up to 10 MB. Save to replace the thumbnail on cards and in the player. The browser converts it to JPEG up to 1280 pixels on the longest side and 512 KiB. **Use automatic** restores the original poster. Timeline previews stay unchanged.
 

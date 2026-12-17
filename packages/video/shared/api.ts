@@ -4,13 +4,11 @@ export const publicVideos = '/api/videos'
 export const adminVideos = '/api/admin/videos'
 
 export type Publication = {
-  layer: number
-  height: number
+  heights: number[]
   duration: number
-  segments: number
+  segments: number[]
   sheets: number
   preview?: string
-  more: boolean
 }
 
 export type UploadTarget = { url: string; type: string }

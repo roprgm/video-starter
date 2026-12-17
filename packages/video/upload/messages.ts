@@ -14,7 +14,7 @@ export type Update =
   | { type: 'confirmed'; name: string; hash: string }
   | { type: 'poster'; blob: Blob }
   | { type: 'playable'; video: Video }
-  | { type: 'encoding'; percent: number; height: number; uploaded: number }
+  | { type: 'encoding'; percent: number; heights: number[]; uploaded: number }
   | { type: 'finishing'; percent: number; publication?: Publication }
   | { type: 'done'; video: Video }
   | { type: 'failed'; error: string }

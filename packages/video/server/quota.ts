@@ -1,5 +1,5 @@
 import type { Catalog } from './catalog.ts'
-import { objectLayer } from './media.ts'
+import { acceptsUpload } from './media.ts'
 import { problem } from './problem.ts'
 import type { Storage } from './storage.ts'
 
@@ -36,7 +36,7 @@ export function storageQuota(storage: Storage, catalog: Catalog, setting?: strin
           // A publication can commit before its reservation is released.
           const pending = name.startsWith('cover-')
             ? video.thumbnail?.name !== name
-            : video.pending === objectLayer(name)
+            : acceptsUpload(video, name)
           if (pending) {
             used += size
           }
