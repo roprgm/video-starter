@@ -25,7 +25,11 @@ export default defineConfig(({ mode }) => {
     // Discover worker and lazy player dependencies before a reload can interrupt an upload.
     optimizeDeps: {
       include: [
-        '@szhsin/react-menu',
+        '@base-ui/react/button',
+        '@base-ui/react/dialog',
+        '@base-ui/react/field',
+        '@base-ui/react/input',
+        '@base-ui/react/menu',
         'lucide-react',
         'mediabunny',
         '@app/video > @mediabunny/aac-encoder',

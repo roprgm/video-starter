@@ -29,7 +29,7 @@ test('a stale title edit cannot make a video public again or revert its descript
 
   await first.getByLabel('Description').fill('For our team only')
   await first.getByLabel('Change visibility, Public').click()
-  await first.getByRole('menuitemradio', { name: 'Private', exact: true }).click()
+  await page.getByRole('menuitemradio', { name: 'Private', exact: true }).click()
   await page.route('**/api/admin/videos', route => route.fulfill({ status: 503 }), { times: 1 })
   await first.getByRole('button', { name: 'Save changes' }).click()
   await expect(first).toHaveCount(0)

@@ -1,3 +1,4 @@
+import { Input } from '@base-ui/react/input'
 import { Search, X } from 'lucide-react'
 import { useEffect, useRef } from 'react'
 import { Button } from './button'
@@ -19,7 +20,7 @@ export function SearchField({ label, value, onChange }: SearchFieldProps) {
         return
       }
       const editing = document.activeElement?.closest('input, textarea, [contenteditable]')
-      if (editing || document.querySelector(':modal')) {
+      if (editing || document.querySelector(':modal, [role=dialog]')) {
         return
       }
       event.preventDefault()
@@ -38,7 +39,7 @@ export function SearchField({ label, value, onChange }: SearchFieldProps) {
   return (
     <div className={styles.search}>
       <Search size={18} />
-      <input
+      <Input
         ref={input}
         placeholder={label}
         aria-label={label}

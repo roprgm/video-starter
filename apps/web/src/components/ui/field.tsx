@@ -1,28 +1,23 @@
+import { Field } from '@base-ui/react/field'
 import { ChevronDown } from 'lucide-react'
 import { useId, type ComponentProps, type ReactNode } from 'react'
-import { Alert } from './feedback'
+import feedback from './feedback.module.css'
 import { ChoiceMenu } from './menu'
 import styles from './field.module.css'
 
 type TextFieldProps = ComponentProps<'input'> & { label: string; error?: string }
 
 export function TextField({ label, error, ...input }: TextFieldProps) {
-  const errorId = useId()
-  const description = error ? errorId : undefined
-
   return (
-    <div className={styles.field}>
-      <label className={styles.field}>
-        {label}
-        <input
-          className={styles.control}
-          aria-invalid={!!error}
-          aria-describedby={description}
-          {...input}
-        />
-      </label>
-      {error && <Alert id={errorId}>{error}</Alert>}
-    </div>
+    <Field.Root className={styles.field} invalid={!!error}>
+      <Field.Label>{label}</Field.Label>
+      <Field.Control className={styles.control} {...input} />
+      {error && (
+        <Field.Error match role="alert" className={feedback.alert}>
+          {error}
+        </Field.Error>
+      )}
+    </Field.Root>
   )
 }
 
@@ -30,10 +25,10 @@ type TextAreaProps = ComponentProps<'textarea'> & { label: string }
 
 export function TextArea({ label, ...textarea }: TextAreaProps) {
   return (
-    <label className={styles.field}>
-      {label}
-      <textarea className={styles.control} {...textarea} />
-    </label>
+    <Field.Root className={styles.field}>
+      <Field.Label>{label}</Field.Label>
+      <Field.Control className={styles.control} render={<textarea {...textarea} />} />
+    </Field.Root>
   )
 }
 

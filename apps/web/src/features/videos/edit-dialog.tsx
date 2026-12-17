@@ -159,12 +159,12 @@ export function EditDialog({ id, onSave, close }: EditDialogProps) {
           Cancel
         </Button>
         {showReload && (
-          <Button disabled={busy} onClick={reload}>
+          <Button pending={busy} onClick={reload}>
             Reload latest
           </Button>
         )}
         {!showReload && (
-          <Button type="submit" form="edit" disabled={!loaded || busy}>
+          <Button type="submit" form="edit" disabled={!loaded} pending={busy}>
             {saveLabel}
           </Button>
         )}

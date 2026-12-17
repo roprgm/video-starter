@@ -1,21 +1,8 @@
-.anchor {
-  position: relative;
-  display: flex;
-  min-width: 0;
-}
-
-.layer {
-  inset: 0 0 auto;
-  z-index: 10;
-}
-
-.menu, .wide, .options {
-  list-style: none;
-  padding: 0;
-  margin: 0;
-}
+.layer { z-index: 20 }
 
 .menu, .wide {
+  overflow-y: auto;
+  max-height: var(--available-height);
   padding: 5px;
   max-width: calc(100vw - 24px);
   color: var(--text);
@@ -31,7 +18,7 @@
   min-width: 177px;
 }
 
-.wide { width: 100% }
+.wide { width: var(--anchor-width) }
 
 .item, .danger {
   display: flex;
@@ -47,7 +34,7 @@
 
 .item { color: #e3e3e9 }
 .danger { color: #ff9696 }
-:is(.item, .danger):is(:hover, :focus) { background: #313239 }
+:is(.item, .danger)[data-highlighted] { background: #313239 }
 :is(.item, .danger):focus-visible { outline-offset: -2px }
 .layer svg { width: 16px; height: 16px }
-.check { margin-left: auto; color: var(--accent) }
+.check { display: flex; margin-left: auto; color: var(--accent) }

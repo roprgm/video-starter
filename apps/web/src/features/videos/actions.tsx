@@ -50,7 +50,7 @@ function DeleteDialog({ video, refresh, close }: DeleteDialogProps) {
         <Button variant="secondary" disabled={busy} onClick={close}>
           Cancel
         </Button>
-        <Button variant="danger" disabled={busy} onClick={discard}>
+        <Button variant="danger" pending={busy} onClick={discard}>
           {label}
         </Button>
       </footer>
