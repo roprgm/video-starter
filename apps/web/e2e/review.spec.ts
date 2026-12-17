@@ -7,6 +7,7 @@ test('drop files locally and publish only the chosen high resolution', async ({
 }) => {
   await page.goto('/uploads')
   await expect(page.getByRole('button', { name: 'Select videos' })).toBeEnabled()
+  await expect(page.getByRole('combobox', { name: 'Visibility' })).toHaveCount(0)
   const clip = await videoFile(page, 'coast.mp4', 0.5)
   const writes: string[] = []
   page.context().on('request', request => {
@@ -23,8 +24,8 @@ test('drop files locally and publish only the chosen high resolution', async ({
     },
     [...clip.buffer],
   )
-  await page.getByText('Drop videos here').dispatchEvent('drop', { dataTransfer: transfer })
-  const review = page.getByRole('region', { name: 'Review uploads' })
+  await page.getByRole('heading', { name: 'Uploads' }).dispatchEvent('drop', { dataTransfer: transfer })
+  const review = page.getByRole('region', { name: 'Upload queue' })
   await expect(review).toContainText('1280 × 720')
   await expect(review).toContainText('0:12')
   await expect(review.getByRole('alert')).toBeVisible()
@@ -38,17 +39,43 @@ test('drop files locally and publish only the chosen high resolution', async ({
     review.getByRole('alert').filter({ hasText: 'Select a resolution' }),
   ).toBeVisible()
   await high.check()
+  await review.getByRole('button', { name: 'Edit video coast.mp4' }).click()
+  const slider = page.getByRole('slider', { name: 'Thumbnail time' })
+  await expect(slider).toBeEnabled()
+  await page.getByRole('button', { name: 'Play preview' }).click()
+  await expect.poll(() => page.locator('video').evaluate((video: HTMLVideoElement) => video.currentTime)).toBeGreaterThan(0)
+  await page.getByRole('button', { name: 'Pause preview' }).click()
+  await slider.press('End')
+  await page.getByRole('button', { name: 'Use frame' }).click()
+  await page.getByLabel('Title', { exact: true }).fill('Sunset coast')
+  await page.getByLabel('Description').fill('Evening light')
+  await page.getByRole('button', { name: 'Save changes' }).click()
+  await expect(review).toContainText('Sunset coast')
   expect(writes).toEqual([])
   await page.getByRole('button', { name: 'Upload 1 video' }).click()
   await expect(page.getByText('Ready', { exact: true })).toBeVisible({ timeout: 35000 })
   const path = await page.getByRole('link', { name: 'View video' }).getAttribute('href')
   const result = await request.get('/api/admin' + path)
-  expect((await result.json()).heights).toEqual([720])
+  expect(await result.json()).toMatchObject({
+    title: 'Sunset coast',
+    description: 'Evening light',
+    heights: [720],
+  })
+  // The moving rectangle only reaches the right side in the selected final frame.
+  const red = await page.evaluate(async url => {
+    const response = await fetch(url)
+    const poster = await createImageBitmap(await response.blob())
+    const context = new OffscreenCanvas(100, 50).getContext('2d')!
+    context.drawImage(poster, 0, 0, 100, 50)
+    poster.close()
+    return context.getImageData(80, 25, 1, 1).data[0]
+  }, `/api/admin${path}/poster.jpg`)
+  expect(red).toBeGreaterThan(140)
   const timeline = await request.get(`/api/admin${path}/timeline.vtt`)
   expect(await timeline.text()).toContain('00:00:11.000 --> 00:00:12.000')
   await expect(review).toContainText('invalid.mp4')
   await review.getByRole('button', { name: 'Remove invalid.mp4' }).click()
-  await expect(review).toHaveCount(0)
+  await expect(review.getByRole('listitem')).toHaveCount(1)
 })
 
 test('pause and resume a low-only upload without adding another quality', async ({

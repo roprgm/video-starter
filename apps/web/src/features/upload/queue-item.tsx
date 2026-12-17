@@ -1,10 +1,21 @@
-import { ArrowUpRight, CheckCircle2, FileVideo, LoaderCircle, RotateCw, X } from 'lucide-react'
-import { useRef, type ChangeEvent } from 'react'
+import { ArrowUpRight, CheckCircle2, FileVideo, LoaderCircle, Pencil, RotateCw, X } from 'lucide-react'
+import { useRef, useState, type ChangeEvent } from 'react'
 import { Link } from 'react-router'
-import { inProgress, pause, remove, retryEntry, type Entry } from '@app/video/upload'
+import {
+  defaultTitle,
+  isDraft,
+  pause,
+  remove,
+  retryEntry,
+  type Entry,
+  type QueueItem as Item,
+} from '@app/video/upload'
 import { Button } from '@/components/ui/button'
-import { fileSize } from '@/lib/format'
+import { durationLabel, fileSize } from '@/lib/format'
 import { watchPath } from '@/paths'
+import { VisibilityLabel } from '@/components/visibility'
+import { ClipEditor } from './clip-editor'
+import { Review } from './review'
 import styles from './queue-item.module.css'
 
 function Status({ entry }: { entry: Entry }) {
@@ -14,7 +25,7 @@ function Status({ entry }: { entry: Entry }) {
     case 'waiting':
       return <span>Waiting</span>
     case 'paused':
-      return <span>Paused · {entry.percent}%</span>
+      return <span>Paused</span>
     case 'starting':
       return <span>Reading video…</span>
     case 'encoding': {
@@ -23,14 +34,16 @@ function Status({ entry }: { entry: Entry }) {
         <div className={styles.encoding}>
           <span>Encoding {qualities}</span>
           <span>{`${fileSize(update.uploaded)} sent`}</span>
-          <span>{`${entry.percent}%`}</span>
         </div>
       )
     }
     case 'playable':
       return <span>Preparing the next quality…</span>
     case 'finishing':
-      return <span>Publishing {entry.percent}%…</span>
+      if (update.publication) {
+        return <span>Publishing…</span>
+      }
+      return <span>Finishing uploads…</span>
     case 'stopping': {
       const label = update.action.type === 'cancel' ? 'Cancelling upload…' : 'Stopping upload…'
       return <span role="status">{label}</span>
@@ -102,7 +115,7 @@ function QueueActions({ entry }: { entry: Entry }) {
           </Button>
         </>
       )}
-      {['encoding', 'playable', 'finishing'].includes(update.type) && (
+      {['waiting', 'encoding', 'playable', 'finishing'].includes(update.type) && (
         <Button variant="plain" onClick={() => pause(key)}>
           Pause
         </Button>
@@ -121,45 +134,84 @@ function QueueActions({ entry }: { entry: Entry }) {
   )
 }
 
-export function QueueItem({ entry }: { entry: Entry }) {
-  const { key, name, size, preview, update } = entry
-  const working = inProgress(entry)
-  const stopping = update.type === 'stopping' || update.type === 'stop-failed'
-  const failed = update.type === 'failed' || update.type === 'stop-failed'
-  const action = update.type === 'done' ? 'Dismiss' : 'Cancel'
-
+function Progress({ entry }: { entry: Entry }) {
+  const failed = entry.update.type === 'failed' || entry.update.type === 'stop-failed'
   return (
-    <li className={styles.item}>
-      <div className={styles.preview} aria-hidden="true">
-        {preview && <img src={preview} alt="" />}
-        {!preview && working && <LoaderCircle className={styles.spin} size={22} />}
-        {!preview && !working && <FileVideo size={22} />}
-      </div>
-
-      <strong className={styles.name} title={name}>
-        {name}
-      </strong>
-      <span className={styles.size}>{fileSize(size)}</span>
-
+    <div className={styles.transfer}>
       <div className={styles.status} data-error={failed || undefined}>
         <Status entry={entry} />
       </div>
-
+      <span>{entry.percent}%</span>
       <progress
         className={styles.progress}
-        aria-label={`Upload ${name}`}
+        aria-label={`Upload ${entry.name}`}
         max={100}
         value={entry.percent}
       />
+    </div>
+  )
+}
 
-      <div className={styles.actions}>
-        <QueueActions entry={entry} />
+export function QueueItem({ item }: { item: Item }) {
+  const [choosing, setChoosing] = useState(false)
+  const { key, name, size, preview } = item
+  const displayName = item.title === defaultTitle(name) ? name : item.title
+  const draft = isDraft(item) ? item : undefined
+  const entry = isDraft(item) ? undefined : item
+  const state = entry?.update.type
+  const stopping = state === 'stopping' || state === 'stop-failed'
+  const checking = draft && !draft.info && !draft.error
+  const missing = draft?.info && !draft.heights.length
+  const duration = draft?.info?.duration
+  let action = 'Cancel'
+  if (draft) {
+    action = 'Remove'
+  } else if (state === 'done') {
+    action = 'Dismiss'
+  }
+
+  return (
+    <li className={styles.item}>
+      <div className={styles.preview}>
+        {preview && <img src={preview} alt="" />}
+        {!preview && checking && <LoaderCircle className={styles.spin} size={22} />}
+        {!preview && !checking && <FileVideo size={22} />}
+        {!!duration && <span className={styles.duration}>{durationLabel(duration)}</span>}
+        {draft?.info && (
+          <Button
+            variant="plain"
+            className={styles.edit}
+            aria-label={`Edit video ${name}`}
+            title="Edit video and thumbnail"
+            onClick={() => setChoosing(true)}
+          >
+            <Pencil size={17} />
+          </Button>
+        )}
       </div>
-
+      {draft && choosing && <ClipEditor draft={draft} close={() => setChoosing(false)} />}
+      <strong className={styles.name} title={name}>{displayName}</strong>
+      <div className={styles.meta}>
+        <span>{fileSize(size)}</span>
+        {draft?.info && !missing && (
+          <span>{draft.info.width} × {draft.info.height}</span>
+        )}
+        {missing && <span role="alert">Select a resolution</span>}
+        {entry && <VisibilityLabel value={entry.visibility} />}
+      </div>
+      <div className={styles.controls}>
+        {draft && <Review draft={draft} />}
+        {entry && <Progress entry={entry} />}
+      </div>
+      {entry && (
+        <div className={styles.actions}>
+          <QueueActions entry={entry} />
+        </div>
+      )}
       {!stopping && (
         <Button
-          variant="icon"
           className={styles.dismiss}
+          variant="icon"
           aria-label={`${action} ${name}`}
           title={action}
           onClick={() => remove(key)}

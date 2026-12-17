@@ -41,7 +41,7 @@ export async function createClip(fps = 12) {
     context.fillStyle = '#303659'
     context.fillRect(0, 0, canvas.width, canvas.height)
     context.fillStyle = '#bbabff'
-    context.fillRect(8 * frame, 280, 128, 160)
+    context.fillRect(Math.round((frame / fps) * 96), 280, 128, 160)
     await video.add(frame / fps, 1 / fps)
   }
 

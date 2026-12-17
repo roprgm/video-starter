@@ -195,9 +195,9 @@ test('cancel an unacknowledged public upload despite a conflict and a lost delet
     await route.fulfill({ response })
   })
   await page.goto('/uploads')
+  await page.locator('input[type=file]').setInputFiles(await videoFile(page))
   await page.getByRole('combobox', { name: 'Visibility' }).click()
   await page.getByRole('option', { name: 'Public' }).click()
-  await page.locator('input[type=file]').setInputFiles(await videoFile(page))
   await page.getByRole('button', { name: 'Upload 1 video', exact: true }).click()
   const id = await published.promise
   const path = `/api/videos/${id}/master.m3u8`
@@ -255,8 +255,20 @@ test('the next upload stays in place as the first video becomes playable', async
   await expect(upload).toBeEnabled()
   const reviewTop = await selectTop()
   expect(reviewTop).toBeLessThan(emptyTop)
+  const rows = page.getByRole('region', { name: 'Upload queue' }).getByRole('listitem')
+  const bounds = () => rows.evaluateAll(items => items.map(item => {
+    const rect = item.getBoundingClientRect()
+    return [rect.top + window.scrollY, rect.height, item.scrollWidth - item.clientWidth]
+  }))
+  const visibility = rows.last().getByRole('combobox', { name: 'Visibility' })
+  await visibility.click()
+  await page.getByRole('option', { name: 'Unlisted' }).click()
+  await expect(rows.first().getByRole('combobox')).toHaveText('Private')
+  const positions = await bounds()
+  expect(positions.every(([, , overflow]) => overflow === 0)).toBe(true)
   await upload.click()
-  await expect(page.getByRole('region', { name: 'Review uploads' })).toHaveCount(0)
+  await expect(rows.getByRole('combobox')).toHaveCount(0)
+  expect(await bounds()).toEqual(positions)
   expect(await selectTop()).toBe(reviewTop)
   const next = page.getByText('next.mp4', { exact: true })
   const stopMeasuring = await next.evaluateHandle(element => {
@@ -280,6 +292,12 @@ test('the next upload stays in place as the first video becomes playable', async
   expect(await stopMeasuring.evaluate(stop => stop())).toHaveLength(1)
   expect(await selectTop()).toBe(reviewTop)
 
+  expect(await bounds()).toEqual(positions)
+  for (const [index, expected] of ['private', 'unlisted'].entries()) {
+    const path = await rows.nth(index).getByRole('link').getAttribute('href')
+    const response = await page.request.get('/api/admin' + path)
+    expect((await response.json()).visibility).toBe(expected)
+  }
   const dismiss = page.getByRole('button', { name: /^Dismiss / })
   await dismiss.first().click()
   expect(await selectTop()).toBe(reviewTop)

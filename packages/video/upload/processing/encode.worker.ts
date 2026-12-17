@@ -16,7 +16,7 @@ function complete(base: string, body: Publication) {
   return retry(() => api<Video>(`${base}/complete`, { method: 'POST', body }))
 }
 
-async function encode({ base, resume, confirmed, publication, heights }: Job, input: Input) {
+async function encode({ base, resume, confirmed, publication, heights, posterTime }: Job, input: Input) {
   const state = resume ? await retry(() => api<UploadState>(`${base}/pending`)) : undefined
   if (state && !state.video.pending) {
     send({ type: 'done', video: state.video })
@@ -60,7 +60,7 @@ async function encode({ base, resume, confirmed, publication, heights }: Job, in
   const previewDuration = videoEnd != null && videoEnd > source.start
     ? Math.min(duration, videoEnd - source.start)
     : duration
-  const previews = thumbnails(sizes[0].width, sizes[0].height, previewDuration, uploads.save)
+  const previews = thumbnails(sizes[0].width, sizes[0].height, previewDuration, uploads.save, posterTime)
   const segments = await encodeHls({
     input,
     sizes: sizes.slice(completed),
@@ -71,7 +71,7 @@ async function encode({ base, resume, confirmed, publication, heights }: Job, in
       send({
         type: 'encoding',
         heights: encoding,
-        percent: Math.floor(percent * 0.95),
+        percent: Math.floor(percent * 0.9),
         uploaded: (state?.video.bytes ?? 0) + uploads.bytes(),
       }),
   })
@@ -83,8 +83,10 @@ async function encode({ base, resume, confirmed, publication, heights }: Job, in
     preview = timeline.preview
     await uploads.save('timeline.vtt', new Blob([timeline.vtt]))
   }
-  send({ type: 'finishing', percent: 95 })
-  await uploads.flush()
+  send({ type: 'finishing', percent: 90 })
+  await uploads.flush(fraction => {
+    send({ type: 'finishing', percent: 90 + Math.floor(fraction * 8) })
+  })
   const metadata: Publication = {
     heights: resolutions,
     duration,

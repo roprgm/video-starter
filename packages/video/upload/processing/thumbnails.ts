@@ -31,7 +31,7 @@ function posterColors(poster: OffscreenCanvas) {
   return Array.from(rgb, byte => byte.toString(16).padStart(2, '0')).join('')
 }
 
-export function thumbnails(width: number, height: number, duration: number, save: SaveImage) {
+export function thumbnails(width: number, height: number, duration: number, save: SaveImage, posterTime = 0) {
   const ratio = Math.min(1, 180 / Math.max(width, height))
   const w = Math.round(width * ratio)
   const h = Math.round(height * ratio)
@@ -57,14 +57,18 @@ export function thumbnails(width: number, height: number, duration: number, save
     return count < total && (!count || frame.microsecondTimestamp >= next || end > next)
   }
 
+  function needsPoster(frame: VideoSample) {
+    return !preview && (frame.timestamp >= posterTime || frame.timestamp + frame.duration > posterTime)
+  }
+
   async function capture(frame: VideoSample) {
-    if (!count) {
+    if (needsPoster(frame)) {
       const poster = new OffscreenCanvas(width, height)
       frame.draw(poster.getContext('2d')!, 0, 0, width, height)
       preview = posterColors(poster)
       await save('poster.jpg', poster)
     }
-    do {
+    while (needsCapture(frame)) {
       const cell = count % capacity
       if (!sheet) {
         const frames = Math.min(capacity, total - count)
@@ -82,13 +86,13 @@ export function thumbnails(width: number, height: number, duration: number, save
       if (count % capacity === 0) {
         await flush()
       }
-    } while (needsCapture(frame))
+    }
     return frame
   }
 
   return {
     process(frame: VideoSample) {
-      if (needsCapture(frame)) {
+      if (needsCapture(frame) || needsPoster(frame)) {
         return capture(frame)
       }
       return frame

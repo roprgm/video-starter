@@ -16,9 +16,34 @@ export type Entry = Checkpoint & {
     | { type: 'stopping' | 'stop-failed'; action: Stop }
 }
 
+export type Draft = {
+  key: string
+  file: File
+  name: string
+  title: string
+  description: string
+  size: number
+  visibility: Visibility
+  heights: number[]
+  preview?: string
+  posterTime?: number
+  info?: Analysis
+  error?: string
+}
+
+export type QueueItem = Draft | Entry
+
+export function isDraft(item: QueueItem): item is Draft {
+  return !('update' in item)
+}
+
+function submitted(item: QueueItem): item is Entry {
+  return !isDraft(item)
+}
+
 type ActiveJob = { key: string; worker?: Worker }
 const listeners = new Set<() => void>()
-let queue: Entry[] = []
+let queue: QueueItem[] = []
 let active: ActiveJob | undefined
 let revision = 0
 
@@ -33,12 +58,12 @@ export function subscribe(listener: () => void) {
   }
 }
 
-export function getQueue(): readonly Entry[] {
+export function getQueue(): readonly QueueItem[] {
   return queue
 }
 
 export function getActiveCount() {
-  return queue.filter(inProgress).length
+  return queue.filter(submitted).filter(inProgress).length
 }
 
 export function getPublicationRevision() {
@@ -61,13 +86,14 @@ function protectUpload(event: BeforeUnloadEvent) {
   event.preventDefault()
 }
 
-function publish(entries: Entry[]) {
-  queue = entries
+function publish(items: QueueItem[]) {
+  queue = items
+  const entries = items.filter(submitted)
   const pending = entries.filter(
     entry => !['done', 'stopping', 'stop-failed'].includes(entry.update.type),
   )
   persist(pending.map(({ file, preview, playable, update, ...checkpoint }) => checkpoint))
-  if (queue.some(inProgress)) {
+  if (entries.some(inProgress)) {
     window.addEventListener('beforeunload', protectUpload)
   } else {
     window.removeEventListener('beforeunload', protectUpload)
@@ -78,7 +104,7 @@ function publish(entries: Entry[]) {
 function updateEntry(key: string, patch: Partial<Entry>) {
   publish(
     queue.map(entry => {
-      if (entry.key === key) {
+      if (entry.key === key && submitted(entry)) {
         return { ...entry, ...patch }
       }
       return entry
@@ -88,7 +114,7 @@ function updateEntry(key: string, patch: Partial<Entry>) {
 
 function clearPreview(key: string) {
   const preview = queue.find(entry => entry.key === key)?.preview
-  if (preview) {
+  if (preview?.startsWith('blob:')) {
     URL.revokeObjectURL(preview)
   }
 }
@@ -123,7 +149,7 @@ function release() {
 }
 
 async function startNext() {
-  const entry = queue.find(item => item.update.type === 'waiting')
+  const entry = queue.find((item): item is Entry => submitted(item) && item.update.type === 'waiting')
   if (active || !entry) {
     return
   }
@@ -186,7 +212,7 @@ async function startNext() {
       throw new Error('Video encoding needs desktop Chrome on HTTPS or localhost.')
     }
     if (!id) {
-      const created = await createVideo({ title, description: '', visibility })
+      const created = await createVideo({ title, description: entry.description ?? '', visibility })
       id = created.id
     }
     if (active !== job) {
@@ -205,6 +231,7 @@ async function startNext() {
       base: videoPath(id, true),
       file,
       heights: entry.heights,
+      posterTime: entry.posterTime,
       resume,
       confirmed: entry.confirmed,
       publication: entry.publication,
@@ -241,33 +268,97 @@ export async function analyzeVideo(file: File, signal: AbortSignal) {
 }
 
 export type Analysis = Awaited<ReturnType<typeof analyzeVideo>>
-type Selection = Pick<Entry, 'heights' | 'sourceSample'> & { file: File }
 
-export function enqueue(files: Selection[], visibility: Visibility) {
+let analyzing: { key: string; controller: AbortController } | undefined
+
+function patchDraft(key: string, patch: Partial<Draft>) {
+  queue = queue.map(item => {
+    if (item.key === key && isDraft(item)) {
+      return { ...item, ...patch }
+    }
+    return item
+  })
+  notify()
+}
+
+type DraftEdit = Partial<
+  Pick<Draft, 'title' | 'description' | 'visibility' | 'heights' | 'posterTime' | 'preview'>
+>
+
+export function editDraft(key: string, patch: DraftEdit) {
+  patchDraft(key, patch)
+}
+
+// Inspect one file at a time even when another batch is dropped mid-analysis.
+async function inspectNext() {
+  if (analyzing) {
+    return
+  }
+  const draft = queue.find((item): item is Draft => isDraft(item) && !item.info && !item.error)
+  if (!draft) {
+    return
+  }
+  const controller = new AbortController()
+  analyzing = { key: draft.key, controller }
+  try {
+    const info = await analyzeVideo(draft.file, controller.signal)
+    patchDraft(draft.key, { info, preview: info.preview, heights: info.heights })
+  } catch (reason) {
+    patchDraft(draft.key, { error: message(reason) })
+  } finally {
+    analyzing = undefined
+    void inspectNext()
+  }
+}
+
+export function defaultTitle(name: string) {
+  return name.replace(/\.[^.]+$/, '').trim().slice(0, 150) || 'Untitled video'
+}
+
+export function addFiles(files: FileList) {
   restoreQueue()
-  const entries = files.map(({ file, heights, sourceSample }): Entry => ({
-    heights,
-    sourceSample,
+  const drafts = Array.from(files, (file): Draft => ({
+    key: crypto.randomUUID(),
     file,
     name: file.name,
+    title: defaultTitle(file.name),
+    description: '',
     size: file.size,
-    percent: 0,
-    confirmed: {},
-    visibility,
-    key: crypto.randomUUID(),
-    title:
-      file.name
-        .replace(/\.[^.]+$/, '')
-        .trim()
-        .slice(0, 150) || 'Untitled video',
-    update: { type: 'waiting' },
+    visibility: 'private',
+    heights: [],
   }))
-  publish([...queue, ...entries])
+  queue = [...queue, ...drafts]
+  notify()
+  void inspectNext()
+}
+
+export function enqueue() {
+  const items = queue.map((item): QueueItem => {
+    if (!isDraft(item) || !item.info || !item.heights.length) {
+      return item
+    }
+    const { info, error, ...selection } = item
+    return {
+      ...selection,
+      sourceSample: info.sourceSample,
+      percent: 0,
+      confirmed: {},
+      update: { type: 'waiting' },
+    }
+  })
+  publish(items)
   void startNext()
 }
 
 export function remove(key: string, mode: 'keep' | 'cancel' = 'cancel') {
   const entry = queue.find(item => item.key === key)
+  if (entry && isDraft(entry)) {
+    if (analyzing?.key === key) {
+      analyzing.controller.abort()
+    }
+    dismiss(key)
+    return
+  }
   if (!entry || entry.update.type === 'stopping') {
     return
   }
@@ -294,7 +385,7 @@ export function remove(key: string, mode: 'keep' | 'cancel' = 'cancel') {
 }
 
 export function forgetVideo(id: string) {
-  const entry = queue.find(item => item.id === id)
+  const entry = queue.find(item => submitted(item) && item.id === id)
   if (entry) {
     if (entry.key === active?.key) {
       release()
@@ -305,6 +396,11 @@ export function forgetVideo(id: string) {
 }
 
 export function pause(key: string) {
+  const item = queue.find(entry => entry.key === key)
+  if (item && submitted(item) && item.update.type === 'waiting') {
+    updateEntry(key, { update: { type: 'paused' } })
+    return
+  }
   if (key === active?.key && active.worker) {
     release()
     updateEntry(key, { update: { type: 'paused' } })
@@ -314,7 +410,7 @@ export function pause(key: string) {
 
 export async function retryEntry(key: string, selected?: File) {
   const entry = queue.find(item => item.key === key)
-  if (!entry || !['paused', 'failed'].includes(entry.update.type)) {
+  if (!entry || isDraft(entry) || !['paused', 'failed'].includes(entry.update.type)) {
     return
   }
   const file = selected ?? entry.file
@@ -341,4 +437,9 @@ export async function retryEntry(key: string, selected?: File) {
     updateEntry(key, { file, update: { type: 'waiting' } })
     void startNext()
   }
+}
+
+export async function openFrames(file: File, signal: AbortSignal) {
+  const frames = await import('./processing/analyze')
+  return frames.openFrames(file, signal)
 }
