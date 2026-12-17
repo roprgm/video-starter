@@ -59,6 +59,7 @@ export async function openFrames(file: File, signal: AbortSignal) {
       poolSize: 1,
     })
     return {
+      start,
       duration: end - start,
       async drawStrip(canvas: HTMLCanvasElement) {
         const tiles = 10

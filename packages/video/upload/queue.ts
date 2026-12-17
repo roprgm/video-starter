@@ -3,6 +3,9 @@ import { message, retry } from '#video/client/http.ts'
 import { sourceSample, persist, restore, type Checkpoint } from './checkpoint'
 import type { Video, Visibility } from '#video/shared/video.ts'
 import type { Job, Update } from './messages'
+import { analyzeVideo, type Analysis } from './local'
+
+export { analyzeVideo, type Analysis } from './local'
 
 type Stop = { type: 'cancel' | 'keep' }
 
@@ -93,7 +96,7 @@ function publish(items: QueueItem[]) {
     entry => !['done', 'stopping', 'stop-failed'].includes(entry.update.type),
   )
   persist(pending.map(({ file, preview, playable, update, ...checkpoint }) => checkpoint))
-  if (entries.some(inProgress)) {
+  if (entries.some(inProgress) || items.some(isDraft)) {
     window.addEventListener('beforeunload', protectUpload)
   } else {
     window.removeEventListener('beforeunload', protectUpload)
@@ -255,20 +258,6 @@ export function restoreQueue() {
   }
 }
 
-export async function analyzeVideo(file: File, signal: AbortSignal) {
-  if (!file.size) {
-    throw new Error('This file is empty.')
-  }
-  if (!window.isSecureContext || !('VideoEncoder' in window)) {
-    throw new Error('Video encoding needs desktop Chrome on HTTPS or localhost.')
-  }
-  const { analyze } = await import('./processing/analyze')
-  const info = await analyze(file, signal)
-  return { ...info, sourceSample: await sourceSample(file) }
-}
-
-export type Analysis = Awaited<ReturnType<typeof analyzeVideo>>
-
 let analyzing: { key: string; controller: AbortController } | undefined
 
 function patchDraft(key: string, patch: Partial<Draft>) {
@@ -327,8 +316,7 @@ export function addFiles(files: FileList) {
     visibility: 'private',
     heights: [],
   }))
-  queue = [...queue, ...drafts]
-  notify()
+  publish([...queue, ...drafts])
   void inspectNext()
 }
 
@@ -437,9 +425,4 @@ export async function retryEntry(key: string, selected?: File) {
     updateEntry(key, { file, update: { type: 'waiting' } })
     void startNext()
   }
-}
-
-export async function openFrames(file: File, signal: AbortSignal) {
-  const frames = await import('./processing/analyze')
-  return frames.openFrames(file, signal)
 }

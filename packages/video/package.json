@@ -7,6 +7,7 @@
     "./api": "./shared/api.ts",
     "./client": "./client/videos.ts",
     "./upload": "./upload/queue.ts",
+    "./upload/local": "./upload/local.ts",
     "./react": "./react/use-video.ts",
     "./react/upload": "./react/use-uploads.ts",
     "./player": "./react/player.tsx",

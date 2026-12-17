@@ -35,6 +35,8 @@ export function thumbnails(width: number, height: number, duration: number, save
   const ratio = Math.min(1, 180 / Math.max(width, height))
   const w = Math.round(width * ratio)
   const h = Math.round(height * ratio)
+  // The picker stores a frame start. Summing the prior frame's duration can cross a cut.
+  const posterUs = Math.round(posterTime * 1_000_000)
   const durationMs = Math.max(1, Math.round(duration * 1000))
   const total = Math.ceil(durationMs / (interval * 1000))
   const cues = ['WEBVTT\n']
@@ -58,7 +60,7 @@ export function thumbnails(width: number, height: number, duration: number, save
   }
 
   function needsPoster(frame: VideoSample) {
-    return !preview && (frame.timestamp >= posterTime || frame.timestamp + frame.duration > posterTime)
+    return !preview && Math.round(frame.timestamp * 1_000_000) >= posterUs
   }
 
   async function capture(frame: VideoSample) {

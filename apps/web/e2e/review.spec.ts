@@ -1,5 +1,16 @@
-import { expect, test } from '@playwright/test'
+import { expect, test, type Page } from '@playwright/test'
 import { videoFile } from './upload'
+
+async function posterRed(page: Page, path: string | null, x: number) {
+  return page.evaluate(async ({ url, x }) => {
+    const response = await fetch(url)
+    const poster = await createImageBitmap(await response.blob())
+    const context = new OffscreenCanvas(100, 50).getContext('2d')!
+    context.drawImage(poster, 0, 0, 100, 50)
+    poster.close()
+    return context.getImageData(x, 25, 1, 1).data[0]
+  }, { url: `/api/admin${path}/poster.jpg`, x })
+}
 
 test('drop files locally and publish only the chosen high resolution', async ({
   page,
@@ -43,12 +54,16 @@ test('drop files locally and publish only the chosen high resolution', async ({
   const slider = page.getByRole('slider', { name: 'Thumbnail time' })
   await expect(slider).toBeEnabled()
   await page.getByRole('button', { name: 'Play preview' }).click()
-  await expect.poll(() => page.locator('video').evaluate((video: HTMLVideoElement) => video.currentTime)).toBeGreaterThan(0)
+  await expect
+    .poll(() => page.locator('video').evaluate((video: HTMLVideoElement) => video.currentTime))
+    .toBeGreaterThan(0)
   await page.getByRole('button', { name: 'Pause preview' }).click()
   await slider.press('End')
   await page.getByRole('button', { name: 'Use frame' }).click()
   await page.getByLabel('Title', { exact: true }).fill('Sunset coast')
   await page.getByLabel('Description').fill('Evening light')
+  await page.mouse.click(2, 2)
+  await expect(page.getByRole('dialog')).toBeVisible()
   await page.getByRole('button', { name: 'Save changes' }).click()
   await expect(review).toContainText('Sunset coast')
   expect(writes).toEqual([])
@@ -62,17 +77,10 @@ test('drop files locally and publish only the chosen high resolution', async ({
     heights: [720],
   })
   // The moving rectangle only reaches the right side in the selected final frame.
-  const red = await page.evaluate(async url => {
-    const response = await fetch(url)
-    const poster = await createImageBitmap(await response.blob())
-    const context = new OffscreenCanvas(100, 50).getContext('2d')!
-    context.drawImage(poster, 0, 0, 100, 50)
-    poster.close()
-    return context.getImageData(80, 25, 1, 1).data[0]
-  }, `/api/admin${path}/poster.jpg`)
-  expect(red).toBeGreaterThan(140)
+  expect(await posterRed(page, path, 80)).toBeGreaterThan(140)
   const timeline = await request.get(`/api/admin${path}/timeline.vtt`)
   expect(await timeline.text()).toContain('00:00:11.000 --> 00:00:12.000')
+  await expect(page.getByText('1 of 1 ready')).toBeVisible()
   await expect(review).toContainText('invalid.mp4')
   await review.getByRole('button', { name: 'Remove invalid.mp4' }).click()
   await expect(review.getByRole('listitem')).toHaveCount(1)
@@ -94,7 +102,14 @@ test('pause and resume a low-only upload without adding another quality', async 
     },
     { times: 1 },
   )
-  await page.locator('input[type=file]').setInputFiles(await videoFile(page))
+  await page.locator('input[type=file]').setInputFiles(await videoFile(page, 'cut.mp4', 25))
+  await page.getByRole('button', { name: 'Edit video cut.mp4' }).click()
+  const slider = page.getByRole('slider', { name: 'Thumbnail time' })
+  await expect(slider).toBeEnabled()
+  await slider.fill('0.25')
+  await page.getByRole('button', { name: 'Use frame' }).click()
+  await expect(page.getByText('0:00.24', { exact: true })).toBeVisible()
+  await page.getByRole('button', { name: 'Save changes' }).click()
   await page.getByRole('checkbox', { name: '720p' }).uncheck()
   await page.getByRole('button', { name: 'Upload 1 video' }).click()
   await blocked.promise
@@ -105,4 +120,6 @@ test('pause and resume a low-only upload without adding another quality', async 
   const path = await page.getByRole('link', { name: 'View video' }).getAttribute('href')
   const result = await request.get('/api/admin' + path)
   expect((await result.json()).heights).toEqual([480])
+  // At 25 fps the first dark frame starts at 0.24 s, exactly where the intro ends.
+  expect(await posterRed(page, path, 50)).toBeLessThan(80)
 })

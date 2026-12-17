@@ -1,7 +1,7 @@
 import { Camera, Pause, Play, Volume2, VolumeX } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { message } from '@app/video/client'
-import { openFrames } from '@app/video/upload'
+import { openFrames } from '@app/video/upload/local'
 import { Button } from '@/components/ui/button'
 import { durationLabel } from '@/lib/format'
 import styles from './local-player.module.css'
@@ -26,10 +26,13 @@ export function LocalPlayer({ file, initialTime, reading, setReading, choose }: 
   const video = useRef<HTMLVideoElement>(null)
   const strip = useRef<HTMLCanvasElement>(null)
   const fallback = useRef<HTMLCanvasElement>(null)
+  const pending = useRef<ReturnType<Frames['read']> | null>(null)
+  const [shown, setShown] = useState<{ time: number; timestamp: number }>()
   const [frames, setFrames] = useState<Frames>()
   const [time, setTime] = useState(initialTime)
   const [playing, setPlaying] = useState(false)
   const [muted, setMuted] = useState(true)
+  const [loaded, setLoaded] = useState(false)
   const [manual, setManual] = useState(false)
   const [error, setError] = useState('')
   const duration = frames?.duration ?? 0
@@ -37,11 +40,16 @@ export function LocalPlayer({ file, initialTime, reading, setReading, choose }: 
   useEffect(() => {
     const media = video.current!
     const url = URL.createObjectURL(file)
-    media.src = url
     const controller = new AbortController()
     const { signal } = controller
     openFrames(file, signal).then(source => {
       if (!signal.aborted && strip.current) {
+        // Native playback can expose absolute timestamps. The encoder uses a zero-based clock.
+        if (source.start > 0) {
+          setManual(true)
+        } else {
+          media.src = url
+        }
         setFrames(source)
         // The filmstrip is optional. Seeking still works when a sample cannot be decoded.
         void source.drawStrip(strip.current).catch(() => {})
@@ -62,18 +70,25 @@ export function LocalPlayer({ file, initialTime, reading, setReading, choose }: 
 
   // WebCodecs can read some containers the native player cannot play.
   useEffect(() => {
-    if (!manual || !frames) {
+    if (!manual || !frames || reading) {
       return
     }
     let current = true
     const timer = window.setTimeout(async () => {
+      // Share a single decoder. Only the latest seek can start after the previous one settles.
+      await pending.current?.catch(() => {})
+      if (!current) {
+        return
+      }
       try {
-        const { image } = await frames.read(time)
+        pending.current = frames.read(time)
+        const { image, timestamp } = await pending.current
         const target = fallback.current
         if (current && target) {
           target.width = image.width
           target.height = image.height
           target.getContext('2d')!.drawImage(image, 0, 0)
+          setShown({ time, timestamp })
           setError('')
         }
       } catch (reason) {
@@ -86,7 +101,7 @@ export function LocalPlayer({ file, initialTime, reading, setReading, choose }: 
       current = false
       clearTimeout(timer)
     }
-  }, [frames, time, manual])
+  }, [frames, time, manual, reading])
 
   function seek(value: number) {
     const media = video.current!
@@ -98,6 +113,9 @@ export function LocalPlayer({ file, initialTime, reading, setReading, choose }: 
   }
 
   function toggle() {
+    if (!loaded || reading) {
+      return
+    }
     const media = video.current!
     if (media.paused) {
       void media.play().catch(reason => {
@@ -116,10 +134,15 @@ export function LocalPlayer({ file, initialTime, reading, setReading, choose }: 
     }
     const media = video.current!
     media.pause()
-    const position = manual ? time : media.currentTime
+    if (manual) {
+      if (shown?.time === time && fallback.current) {
+        choose(shown.timestamp, fallback.current.toDataURL('image/jpeg', 0.85))
+      }
+      return
+    }
     setReading(true)
     try {
-      const { image, timestamp } = await frames.read(position)
+      const { image, timestamp } = await frames.read(media.currentTime)
       const canvas = document.createElement('canvas')
       canvas.width = image.width
       canvas.height = image.height
@@ -133,6 +156,7 @@ export function LocalPlayer({ file, initialTime, reading, setReading, choose }: 
     }
   }
 
+  const available = !!frames && (manual || loaded) && !reading
   const playLabel = playing ? 'Pause preview' : 'Play preview'
   const volumeLabel = muted ? 'Unmute preview' : 'Mute preview'
   const progress = duration ? Math.min(time / duration, 1) : 0
@@ -145,7 +169,10 @@ export function LocalPlayer({ file, initialTime, reading, setReading, choose }: 
           playsInline
           muted={muted}
           aria-label="Local video preview"
-          onLoadedMetadata={event => { event.currentTarget.currentTime = initialTime }}
+          onLoadedMetadata={event => {
+            event.currentTarget.currentTime = initialTime
+            setLoaded(true)
+          }}
           onTimeUpdate={event => {
             if (!manual) {
               setTime(event.currentTarget.currentTime)
@@ -161,7 +188,7 @@ export function LocalPlayer({ file, initialTime, reading, setReading, choose }: 
       <div className={styles.transport}>
         {!manual && (
           <>
-            <Button variant="icon" aria-label={playLabel} onClick={toggle}>
+            <Button variant="icon" aria-label={playLabel} disabled={!available} onClick={toggle}>
               {playing && <Pause size={17} />}
               {!playing && <Play size={17} />}
             </Button>
@@ -171,11 +198,13 @@ export function LocalPlayer({ file, initialTime, reading, setReading, choose }: 
             </Button>
           </>
         )}
-        <output>{frameTime(time)} <span>/ {durationLabel(duration)}</span></output>
+        <output aria-live="off">
+          {frameTime(time)} <span>/ {durationLabel(duration)}</span>
+        </output>
         <Button
           className={styles.capture}
           variant="secondary"
-          disabled={!frames || reading}
+          disabled={!available || (manual && shown?.time !== time)}
           onClick={capture}
         >
           <Camera size={16} /> Use frame
@@ -192,7 +221,7 @@ export function LocalPlayer({ file, initialTime, reading, setReading, choose }: 
           max={Math.max(0, duration - 0.001)}
           step={0.001}
           value={time}
-          disabled={!frames || reading}
+          disabled={!available}
           onChange={event => seek(event.currentTarget.valueAsNumber)}
         />
       </div>

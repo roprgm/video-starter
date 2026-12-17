@@ -77,6 +77,8 @@ export function Uploads({ capacity }: { capacity?: number }) {
   const over = useFileDrop()
   const queue = useQueue()
   const drafts = queue.filter(isDraft)
+  const submitted = queue.length - drafts.length
+  const editing = drafts.some(item => !item.error)
   const checking = drafts.some(item => !item.info && !item.error)
   const incomplete = drafts.some(item => item.info && !item.heights.length)
   const count = drafts.filter(item => item.info && item.heights.length).length
@@ -114,17 +116,18 @@ export function Uploads({ capacity }: { capacity?: number }) {
             <Button variant="secondary" aria-label="Select videos" title="Add videos" onClick={browse}>
               <Plus size={19} />
             </Button>
-            {drafts.length > 0 && (
+            {editing && (
               <Button disabled={checking || !count || incomplete} onClick={enqueue}>
                 <CloudUpload size={17} />
                 {count > 0 && label}
                 {!count && 'Upload videos'}
               </Button>
             )}
-            {!drafts.length && (
+            {!editing && (
               <span className={styles.summary} role="status">
-                {completed === queue.length && <Check size={16} />}
-                {completed} of {queue.length} ready
+                {submitted > 0 && completed === submitted && <Check size={16} />}
+                {submitted > 0 && <span>{completed} of {submitted} ready</span>}
+                {!submitted && 'Check your files'}
               </span>
             )}
           </div>

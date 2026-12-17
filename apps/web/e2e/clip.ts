@@ -38,7 +38,7 @@ export async function createClip(fps = 12) {
   await output.start()
 
   for (let frame = 0; frame < seconds * fps; frame++) {
-    context.fillStyle = '#303659'
+    context.fillStyle = fps === 25 && frame / fps < 0.24 ? '#ebebff' : '#303659'
     context.fillRect(0, 0, canvas.width, canvas.height)
     context.fillStyle = '#bbabff'
     context.fillRect(Math.round((frame / fps) * 96), 280, 128, 160)

@@ -7,6 +7,7 @@ import styles from './modal.module.css'
 type ModalProps = {
   title: string
   wide?: boolean
+  disablePointerDismissal?: boolean
   busy: boolean
   loading?: boolean
   close: () => void
@@ -21,7 +22,15 @@ export function ModalActions({ children }: { children: ReactNode }) {
   return <footer className={styles.actions}>{children}</footer>
 }
 
-export function Modal({ title, wide, busy, loading = false, close, children }: ModalProps) {
+export function Modal({
+  title,
+  wide,
+  disablePointerDismissal,
+  busy,
+  loading = false,
+  close,
+  children,
+}: ModalProps) {
   const heading = useRef<HTMLHeadingElement>(null)
   const pending = busy || loading
 
@@ -41,7 +50,11 @@ export function Modal({ title, wide, busy, loading = false, close, children }: M
   }
 
   return (
-    <Dialog.Root open onOpenChange={handleOpenChange}>
+    <Dialog.Root
+      open
+      onOpenChange={handleOpenChange}
+      disablePointerDismissal={disablePointerDismissal}
+    >
       <Dialog.Portal>
         <Dialog.Backdrop className={styles.backdrop} />
         <Dialog.Popup

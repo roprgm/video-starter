@@ -26,7 +26,7 @@ export function ClipEditor({ draft, close }: { draft: Draft; close: () => void }
   }
 
   return (
-    <Modal title="Edit video" wide busy={false} close={close}>
+    <Modal title="Edit video" wide disablePointerDismissal busy={false} close={close}>
       <div className={styles.body}>
         <LocalPlayer
           file={draft.file}

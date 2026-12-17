@@ -156,6 +156,7 @@ export function QueueItem({ item }: { item: Item }) {
   const [choosing, setChoosing] = useState(false)
   const { key, name, size, preview } = item
   const displayName = item.title === defaultTitle(name) ? name : item.title
+  const tooltip = displayName === name ? name : `${displayName} (${name})`
   const draft = isDraft(item) ? item : undefined
   const entry = isDraft(item) ? undefined : item
   const state = entry?.update.type
@@ -190,7 +191,7 @@ export function QueueItem({ item }: { item: Item }) {
         )}
       </div>
       {draft && choosing && <ClipEditor draft={draft} close={() => setChoosing(false)} />}
-      <strong className={styles.name} title={name}>{displayName}</strong>
+      <strong className={styles.name} title={tooltip}>{displayName}</strong>
       <div className={styles.meta}>
         <span>{fileSize(size)}</span>
         {draft?.info && !missing && (
