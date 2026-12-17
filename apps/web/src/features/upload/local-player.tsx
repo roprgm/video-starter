@@ -34,6 +34,7 @@ export function LocalPlayer({
   choose,
 }: PlayerProps) {
   const video = useRef<HTMLVideoElement>(null)
+  const clamped = useRef<number | null>(null)
   const strip = useRef<HTMLCanvasElement>(null)
   const fallback = useRef<HTMLCanvasElement>(null)
   const pending = useRef<ReturnType<Frames['read']> | null>(null)
@@ -43,7 +44,9 @@ export function LocalPlayer({
   const [playing, setPlaying] = useState(false)
   const [muted, setMuted] = useState(true)
   const [loaded, setLoaded] = useState(false)
-  const [manual, setManual] = useState(false)
+  const [unsupported, setUnsupported] = useState(false)
+  const [outside, setOutside] = useState(false)
+  const manual = unsupported || outside
   const [error, setError] = useState('')
   const duration = frames?.duration ?? durationHint ?? 0
 
@@ -111,10 +114,28 @@ export function LocalPlayer({
   function seek(value: number) {
     const media = video.current!
     media.pause()
-    if (!manual) {
-      media.currentTime = value + start
+    if (!unsupported) {
+      setOutside(false)
+      const target = value + start
+      clamped.current = target > media.duration ? target : null
+      media.currentTime = target
     }
     setTime(value)
+  }
+
+  // Chrome can discover a later MP4 end only after the first seek past its reported duration.
+  function retrySeek() {
+    const media = video.current!
+    const target = clamped.current
+    if (target === null || media.seeking) {
+      return
+    }
+    clamped.current = null
+    if (target > media.duration) {
+      setOutside(true)
+    } else {
+      media.currentTime = target
+    }
   }
 
   function toggle() {
@@ -128,7 +149,7 @@ export function LocalPlayer({
       }
       void media.play().catch(reason => {
         if (reason.name !== 'AbortError') {
-          setManual(true)
+          setUnsupported(true)
         }
       })
     } else {
@@ -150,7 +171,7 @@ export function LocalPlayer({
     }
     setReading(true)
     try {
-      const { image, timestamp } = await frames.read(media.currentTime - start)
+      const { image, timestamp } = await frames.read((clamped.current ?? media.currentTime) - start)
       const canvas = document.createElement('canvas')
       canvas.width = image.width
       canvas.height = image.height
@@ -177,19 +198,19 @@ export function LocalPlayer({
           playsInline
           muted={muted}
           aria-label="Local video preview"
-          onLoadedMetadata={event => {
-            // The editor and encoder use elapsed time from the first source timestamp.
-            event.currentTarget.currentTime = initialTime + start
+          onLoadedMetadata={() => {
+            seek(initialTime)
             setLoaded(true)
           }}
+          onSeeked={retrySeek}
           onTimeUpdate={event => {
-            if (!manual) {
+            if (!manual && clamped.current === null) {
               setTime(Math.max(0, event.currentTarget.currentTime - start))
             }
           }}
           onPlay={() => setPlaying(true)}
           onPause={() => setPlaying(false)}
-          onError={() => setManual(true)}
+          onError={() => setUnsupported(true)}
           onClick={toggle}
         />
         {manual && <canvas ref={fallback} aria-label="Selected frame" />}
