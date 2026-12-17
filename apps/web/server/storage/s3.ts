@@ -32,7 +32,7 @@ function folder(name = '') {
   return name && `${name}/`
 }
 
-export function s3Storage(env: S3Env): Storage & { matches(other: S3Env): boolean } {
+export function s3Storage(env: S3Env): Storage {
   const {
     S3_ENDPOINT: endpoint,
     S3_BUCKET: Bucket,
@@ -60,16 +60,6 @@ export function s3Storage(env: S3Env): Storage & { matches(other: S3Env): boolea
     responseChecksumValidation: 'WHEN_REQUIRED',
   })
   return {
-    matches(other) {
-      return (
-        other.S3_ENDPOINT === endpoint &&
-        other.S3_BUCKET === Bucket &&
-        other.S3_REGION === S3_REGION &&
-        other.S3_ACCESS_KEY_ID === accessKeyId &&
-        other.S3_SECRET_ACCESS_KEY === secretAccessKey &&
-        other.S3_PREFIX === S3_PREFIX
-      )
-    },
     async get(key) {
       try {
         const { Body, ETag, ContentLength } = await client.send(

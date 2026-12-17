@@ -37,7 +37,28 @@ Set `STORAGE_LIMIT_BYTES` in `apps/web/.env.local` or the Worker environment to 
 
 Run `STORAGE_LIMIT_BYTES=100000 bun run dev:local` and upload a 720p MP4 larger than the budget after encoding. Expect a storage error and no further transfers. Cancel to free the reservation or make room and retry. Restart without the variable to remove the test limit.
 
-## Connect Cloudflare R2
+## Deploy to Cloudflare Workers
+
+Enable R2 in your Cloudflare account. From the repository root, run:
+
+```sh
+bun run wrangler login
+bun run wrangler r2 bucket create video-starter
+bun run build:worker
+bun run wrangler deploy
+```
+
+Create the private bucket once. To use another name, change both the create command and `bucket_name` in [wrangler.jsonc](apps/web/wrangler.jsonc). Use a dedicated bucket for each library. The Worker reads and writes media and catalog records through the `STORAGE` binding. Uploads and playback go through the Worker, so no S3 credentials, public bucket or CORS rules are needed.
+
+Open `/channel` to see the public library. Administration is disabled by default. Read [Before hosting](#before-hosting) before enabling uploads. To test the studio locally after building, run `bun run wrangler dev --local --var ENABLE_ADMIN:true` and upload a clip at `http://localhost:8787/uploads`. Wrangler uses local R2 storage.
+
+For branch previews, create a separate bucket once with `bun run wrangler r2 bucket create video-starter-preview`. Run `bun run build:worker` and `bun run wrangler preview` from the branch. All branches share the preview bucket. Enable the Preview URL in the Worker's Domains tab and protect it with Cloudflare Access before enabling administration.
+
+## Optional direct S3 transfers
+
+Use this setup for direct browser transfers with signed URLs. On Workers, set `STORAGE_PROVIDER=s3` or `STORAGE_PROVIDER=r2` to switch without removing credentials. When unset, the Worker uses S3 if any S3 setting is populated and R2 otherwise. An incomplete S3 configuration fails instead of writing to another bucket. Switching providers does not copy data. For an S3-only deployment, remove the `r2_buckets` entry.
+
+For AWS S3, set `S3_BUCKET`, `S3_ENDPOINT` and `S3_REGION` for the bucket and store `S3_ACCESS_KEY_ID` and `S3_SECRET_ACCESS_KEY` as Worker secrets. For R2 over the S3 API, follow these steps:
 
 1. Create a private bucket and [an R2 token](https://developers.cloudflare.com/r2/api/tokens/) with **Object Read & Write** access to that bucket.
 2. Copy [`apps/web/.env.example`](apps/web/.env.example) to `apps/web/.env.local`. Enter the bucket name, S3 access key ID, secret access key, account endpoint and region `auto`. An optional `S3_PREFIX` isolates a library under one folder. It does not restrict credential permissions.
@@ -90,7 +111,7 @@ Shared colors and sizes live in [tokens.css](apps/web/src/app/tokens.css). Keep 
 
 **There are no user accounts.** Keep the dev server on localhost. The [Worker](apps/web/wrangler.jsonc) disables administration by default. Protect the entire deployment, including its `workers.dev` hostname, before setting `ENABLE_ADMIN=true`. Verify that signed-out requests cannot reach the studio or its API.
 
-Keep S3 credentials in Worker secrets and allow the deployed origin in bucket CORS. The Worker runs [cleanup](packages/video/server/cleanup.ts) hourly. Schedule the same job on other hosts, including when using a bucket with Vite. Abandoned uploads expire after 24 hours and published qualities are retained.
+For direct S3 transfers only, keep credentials in Worker secrets and allow the deployed origin in bucket CORS. The Worker runs [cleanup](packages/video/server/cleanup.ts) hourly. Schedule the same job on other hosts, including when using a bucket with Vite. Abandoned uploads expire after 24 hours and published qualities are retained.
 
 ## License
 

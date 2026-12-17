@@ -1,28 +1,20 @@
 import { RouterContextProvider, createRequestHandler } from 'react-router'
 import * as build from 'virtual:react-router/server-build'
-import { createVideos } from '@app/video/server'
+import { createVideos, type Videos } from '@app/video/server'
 import { runtimeContext } from '#server/runtime.server.ts'
-import { s3Storage, type S3Env } from '#server/storage/s3.ts'
+import { workerStorage, type StorageEnv } from '#server/storage/worker.ts'
 
-type Env = S3Env & { ENABLE_ADMIN?: string; STORAGE_LIMIT_BYTES?: string }
+type Env = StorageEnv & { ENABLE_ADMIN?: string; STORAGE_LIMIT_BYTES?: string }
 const handle = createRequestHandler(build, 'production')
-
-function connect(env: Env) {
-  const storage = s3Storage(env)
-  return {
-    storage,
-    limit: env.STORAGE_LIMIT_BYTES,
-    videos: createVideos(storage, env.STORAGE_LIMIT_BYTES),
-  }
-}
-
-let warm: ReturnType<typeof connect> | undefined
+const services = new WeakMap<Env, Videos>()
 
 function videos(env: Env) {
-  if (!warm?.storage.matches(env) || warm.limit !== env.STORAGE_LIMIT_BYTES) {
-    warm = connect(env)
+  let service = services.get(env)
+  if (!service) {
+    service = createVideos(workerStorage(env), env.STORAGE_LIMIT_BYTES)
+    services.set(env, service)
   }
-  return warm.videos
+  return service
 }
 
 export default {
