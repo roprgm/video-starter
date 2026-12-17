@@ -14,6 +14,7 @@ import { invalidateVideos } from '@app/video/upload'
 import { Button, buttonClass } from '@/components/ui/button'
 import { ChoiceMenu } from '@/components/ui/menu'
 import { SearchField } from '@/components/ui/search-field'
+import { SegmentedControl } from '@/components/ui/segmented-control'
 import { paths } from '@/paths'
 import { useVideoDialog } from './actions'
 import { VisibilityFilter, type Filter } from './filters'
@@ -33,6 +34,11 @@ const sorts = {
 type Sort = keyof typeof sorts
 
 const sortOptions = Object.keys(sorts) as Sort[]
+
+const layouts = [
+  { value: 'grid', label: 'Grid view', icon: <LayoutGrid size={17} /> },
+  { value: 'list', label: 'List view', icon: <List size={19} /> },
+] as const
 
 type ViewOptionsProps = {
   sort: Sort
@@ -59,24 +65,13 @@ function ViewOptions({ sort, onSort, layout, onLayout }: ViewOptionsProps) {
         }
       />
 
-      <div className={styles.layout} role="group" aria-label="Video layout">
-        <Button
-          variant="plain"
-          aria-label="Grid view"
-          aria-pressed={layout === 'grid'}
-          onClick={() => onLayout('grid')}
-        >
-          <LayoutGrid size={17} />
-        </Button>
-        <Button
-          variant="plain"
-          aria-label="List view"
-          aria-pressed={layout === 'list'}
-          onClick={() => onLayout('list')}
-        >
-          <List size={19} />
-        </Button>
-      </div>
+      <SegmentedControl
+        className={styles.layout}
+        label="Video layout"
+        options={layouts}
+        value={layout}
+        onChange={onLayout}
+      />
     </div>
   )
 }

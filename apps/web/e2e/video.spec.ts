@@ -49,11 +49,12 @@ test('studio tabs open without waiting for the network', async ({ page }) => {
 test('the saved library layout is present before JavaScript loads', async ({ page }) => {
   await page.goto('/')
   await expect(page.getByRole('button', { name: 'Workspace menu' })).toBeEnabled()
-  const list = page.getByRole('button', { name: 'List view' })
-  await list.click()
+  const list = page.getByRole('radio', { name: 'List view' })
+  await page.getByRole('radio', { name: 'Grid view' }).press('ArrowRight')
+  await expect(list).toBeChecked()
   await page.route(/\.js(\?|$)/, route => route.abort())
   await page.reload()
-  await expect(list).toHaveAttribute('aria-pressed', 'true')
+  await expect(list).toBeChecked()
 })
 
 test('the library includes uploads published during navigation', async ({ page }) => {

@@ -20,9 +20,9 @@
 .sort { width: 148px; color: var(--soft); font-size: 13.5px; font-weight: 470; height: 38px; letter-spacing: -.008em }
 .sort:hover { color: white }
 .layout { padding: 3px; gap: 1px }
-.layout button { height: 100%; width: 34px; border-radius: 6px; color: #92949e }
-.layout button:hover { color: white }
-.layout button[aria-pressed=true] {
+.layout [role=radio] { display: grid; place-items: center; cursor: pointer; height: 100%; width: 34px; border-radius: 6px; color: #92949e }
+.layout [role=radio]:hover { color: white }
+.layout [data-checked] {
   background: #34353c;
   color: white;
   box-shadow: inset 0 1px 0 #ffffff0f, 0 1px 3px #0003;
@@ -129,7 +129,7 @@
   .grid { grid-template-columns: minmax(0, 1fr); gap: 29px }
   .heading { gap: 6px }
   .controls { margin: 22px 0 }
-  .layout button { width: 31px }
+  .layout [role=radio] { width: 31px }
   .cover { margin-bottom: 12px }
   .list .card { grid-template-columns: 102px minmax(0, 1fr) auto; gap: 10px; --meta-size: 11px; --meta-gap: 4px }
   .list .card .title { font-size: 14px }
@@ -146,5 +146,5 @@
 }
 
 @media (max-width: 375px) {
-  .layout button { width: 28px }
+  .layout [role=radio] { width: 28px }
 }

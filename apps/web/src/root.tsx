@@ -13,6 +13,7 @@ import { getPublicationRevision } from '@app/video/upload'
 import { icon } from '@/app/icon'
 import '@/app/styles.css'
 import { Button, buttonClass } from '@/components/ui/button'
+import { Notifications } from '@/components/ui/feedback'
 
 export function loader() {
   return { revision: 0 }
@@ -75,5 +76,10 @@ export function ErrorBoundary() {
 }
 
 export default function App() {
-  return <Outlet />
+  return (
+    <>
+      <Outlet />
+      <Notifications />
+    </>
+  )
 }

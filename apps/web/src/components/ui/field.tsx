@@ -5,16 +5,18 @@ import feedback from './feedback.module.css'
 import { ChoiceMenu } from './menu'
 import styles from './field.module.css'
 
-type TextFieldProps = ComponentProps<'input'> & { label: string; error?: string }
+export { Form } from '@base-ui/react/form'
 
-export function TextField({ label, error, ...input }: TextFieldProps) {
+type TextFieldProps = ComponentProps<'input'> & { label: string; validationMessage?: string }
+
+export function TextField({ label, name, validationMessage, ...input }: TextFieldProps) {
   return (
-    <Field.Root className={styles.field} invalid={!!error}>
+    <Field.Root name={name} className={styles.field}>
       <Field.Label>{label}</Field.Label>
       <Field.Control className={styles.control} {...input} />
-      {error && (
-        <Field.Error match role="alert" className={feedback.alert}>
-          {error}
+      {validationMessage && (
+        <Field.Error role="alert" className={feedback.alert}>
+          {validationMessage}
         </Field.Error>
       )}
     </Field.Root>
@@ -23,9 +25,9 @@ export function TextField({ label, error, ...input }: TextFieldProps) {
 
 type TextAreaProps = ComponentProps<'textarea'> & { label: string }
 
-export function TextArea({ label, ...textarea }: TextAreaProps) {
+export function TextArea({ label, name, ...textarea }: TextAreaProps) {
   return (
-    <Field.Root className={styles.field}>
+    <Field.Root name={name} className={styles.field}>
       <Field.Label>{label}</Field.Label>
       <Field.Control className={styles.control} render={<textarea {...textarea} />} />
     </Field.Root>
