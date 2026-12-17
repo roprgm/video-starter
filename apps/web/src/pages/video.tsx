@@ -3,7 +3,7 @@ import { Await, useRevalidator } from 'react-router'
 import { runtime } from '#runtime'
 import type { Video } from '@app/video'
 import { Button } from '@/components/ui/button'
-import { Watch } from '@/features/videos/watch'
+import { StudioVideo } from '@/features/videos/studio-video'
 import { BackLink, WatchSkeleton } from '@/features/videos/watch-skeleton'
 import type { Route } from './+types/video'
 
@@ -27,7 +27,7 @@ function LoadFailure() {
   return (
     <main className="empty" role="alert">
       <h2>Could not load this video.</h2>
-      <Button variant="secondary" disabled={state !== 'idle'} onClick={() => revalidate()}>
+      <Button variant="secondary" pending={state !== 'idle'} onClick={() => revalidate()}>
         Try again
       </Button>
     </main>
@@ -43,7 +43,7 @@ function renderVideo(video: Video | null) {
       </main>
     )
   }
-  return <Watch admin initial={video} />
+  return <StudioVideo video={video} />
 }
 
 export default function VideoPage({ params, loaderData }: Route.ComponentProps) {

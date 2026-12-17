@@ -1,7 +1,7 @@
 .video-player {
   --media-accent-color: var(--accent, #b6a1ff);
   --media-accent-text-color: #21173a;
-  --media-border-radius: 14px;
+  --media-border-radius: var(--video-player-radius, 14px);
   position: relative;
   aspect-ratio: 16 / 9;
   background: #131317;

@@ -37,8 +37,8 @@ export function VisibilityFilter({ filter, onChange }: VisibilityFilterProps) {
       trigger={
         <>
           <SlidersHorizontal size={16} />
-          <span>{filterName}</span>
-          <ChevronDown size={15} />
+          <span className={styles.label}>{filterName}</span>
+          <ChevronDown className={styles.indicator} size={15} />
         </>
       }
     />

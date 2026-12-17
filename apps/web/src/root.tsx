@@ -42,7 +42,7 @@ export function Layout({ children }: { children: ReactNode }) {
         <Links />
       </head>
       <body>
-        {children}
+        <div className="app">{children}</div>
         <ScrollRestoration />
         <Scripts />
       </body>
@@ -63,7 +63,7 @@ export function ErrorBoundary() {
     <main className="empty">
       <h1>{heading}</h1>
       {retryable && (
-        <Button variant="secondary" disabled={state !== 'idle'} onClick={() => revalidate()}>
+        <Button variant="secondary" pending={state !== 'idle'} onClick={() => revalidate()}>
           Try again
         </Button>
       )}

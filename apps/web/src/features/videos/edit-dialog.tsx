@@ -1,11 +1,4 @@
-import {
-  useEffect,
-  useReducer,
-  useRef,
-  useState,
-  type ChangeEvent,
-  type SubmitEvent,
-} from 'react'
+import { useEffect, useReducer, useState } from 'react'
 import type { Details, Video } from '@app/video'
 import {
   ApiError,
@@ -16,10 +9,17 @@ import {
 } from '@app/video/client'
 import { Button } from '@/components/ui/button'
 import { Alert } from '@/components/ui/feedback'
-import { TextArea, TextField } from '@/components/ui/field'
-import { Modal } from '@/components/ui/modal'
-import { VisibilityField } from '@/components/visibility'
+import { Form, TextArea, TextField } from '@/components/ui/field'
+import { Modal, ModalAction, ModalActions } from '@/components/ui/modal'
+import { VisibilityField } from '@/components/visibility-field'
 import styles from './video.module.css'
+
+function validateTitle(value: unknown) {
+  if (typeof value !== 'string' || !value.trim()) {
+    return 'Enter a title with at least one non-space character.'
+  }
+  return null
+}
 
 type EditorProps = {
   video: Video
@@ -28,51 +28,28 @@ type EditorProps = {
 }
 
 function Editor({ video, busy, onSave }: EditorProps) {
-  const input = useRef<HTMLInputElement>(null)
-  const [title, setTitle] = useState(video.title)
-  const [invalid, setInvalid] = useState(false)
-  const [description, setDescription] = useState(video.description)
   const [visibility, setVisibility] = useState(video.visibility)
-  const titleError = invalid ? 'Enter a title with at least one non-space character.' : undefined
-
-  function changeTitle(event: ChangeEvent<HTMLInputElement>) {
-    setTitle(event.currentTarget.value)
-    setInvalid(false)
-  }
-
-  function submit(event: SubmitEvent<HTMLFormElement>) {
-    event.preventDefault()
-
-    if (!title.trim()) {
-      setInvalid(true)
-      input.current?.focus()
-      return
-    }
-
-    onSave({ title, description, visibility })
-  }
 
   return (
-    <form id="edit" className={styles.form} noValidate inert={busy} onSubmit={submit}>
+    <Form id="edit" className={styles.form} inert={busy} onFormSubmit={onSave}>
       <TextField
-        ref={input}
+        name="title"
         label="Title"
         required
         maxLength={150}
-        value={title}
-        error={titleError}
-        onChange={changeTitle}
+        defaultValue={video.title}
+        validate={validateTitle}
       />
       <TextArea
+        name="description"
         label="Description"
         rows={4}
         maxLength={5000}
-        value={description}
+        defaultValue={video.description}
         placeholder="Add a description"
-        onChange={event => setDescription(event.target.value)}
       />
       <VisibilityField value={visibility} onChange={setVisibility} />
-    </form>
+    </Form>
   )
 }
 
@@ -154,21 +131,21 @@ export function EditDialog({ id, onSave, close }: EditDialogProps) {
       )}
       <Alert>{failure}</Alert>
 
-      <footer>
+      <ModalActions>
         <Button variant="secondary" disabled={saving} onClick={close}>
           Cancel
         </Button>
         {showReload && (
-          <Button disabled={busy} onClick={reload}>
+          <ModalAction pending={busy} onClick={reload}>
             Reload latest
-          </Button>
+          </ModalAction>
         )}
         {!showReload && (
-          <Button type="submit" form="edit" disabled={!loaded || busy}>
+          <ModalAction type="submit" form="edit" disabled={!loaded} pending={busy}>
             {saveLabel}
-          </Button>
+          </ModalAction>
         )}
-      </footer>
+      </ModalActions>
     </Modal>
   )
 }

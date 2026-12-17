@@ -1,36 +1,39 @@
 import { Play } from 'lucide-react'
+import type { Ref } from 'react'
 import { Link } from 'react-router'
 import type { Video } from '@app/video'
 import { previewBackground, videoPath } from '@app/video/client'
 import { VisibilityLabel } from '@/components/visibility'
 import { dateLabel, durationLabel } from '@/lib/format'
 import { watchPath } from '@/paths'
-import { Actions, type OpenDialog } from './actions'
-import styles from './library.module.css'
+import type { VideoActions } from './actions'
+import type { Layout } from './library-layout'
+import styles from './video-card.module.css'
 import videoStyles from './video.module.css'
 
 type VideoCardProps = {
+  layout: Layout
   video: Video
-  admin: boolean
-  openDialog: OpenDialog
+  ref: Ref<HTMLElement>
+  actions?: VideoActions
   eager: boolean
 }
 
-// A refresh can remove a card after its dialog has already restored focus.
-function preserveFocus(card: HTMLElement) {
-  return () => {
-    if (card.contains(document.activeElement)) {
-      card.closest('main')?.focus({ preventScroll: true })
-    }
-  }
+export function VideoCardSkeleton({ layout }: { layout: Layout }) {
+  return (
+    <div className={styles.card} data-layout={layout}>
+      <div className={styles.cover} />
+    </div>
+  )
 }
 
-export function VideoCard({ video, admin, openDialog, eager }: VideoCardProps) {
+export function VideoCard({ video, layout, ref, actions, eager }: VideoCardProps) {
+  const admin = Boolean(actions)
   const path = watchPath(video.id, admin)
   const loading = eager ? 'eager' : 'lazy'
 
   return (
-    <article ref={preserveFocus} className={styles.card}>
+    <article data-layout={layout} ref={ref} className={styles.card}>
       <Link
         to={path}
         className={styles.cover}
@@ -66,7 +69,7 @@ export function VideoCard({ video, admin, openDialog, eager }: VideoCardProps) {
         </div>
       </div>
 
-      {admin && <Actions video={video} openDialog={openDialog} />}
+      {actions?.renderActions(video)}
     </article>
   )
 }

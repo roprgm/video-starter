@@ -1,45 +1,54 @@
-import { ChevronDown } from 'lucide-react'
-import { useId, type ComponentProps, type ReactNode } from 'react'
-import { Alert } from './feedback'
-import { ChoiceMenu } from './menu'
+import { Field } from '@base-ui/react/field'
+import { Select } from '@base-ui/react/select'
+import { Check, ChevronDown } from 'lucide-react'
+import {
+  useRef,
+  type ComponentProps,
+  type KeyboardEvent,
+  type MouseEvent,
+  type ReactNode,
+} from 'react'
+import feedback from './feedback.module.css'
+import popup from './popup.module.css'
 import styles from './field.module.css'
 
-type TextFieldProps = ComponentProps<'input'> & { label: string; error?: string }
+export { Form } from '@base-ui/react/form'
 
-export function TextField({ label, error, ...input }: TextFieldProps) {
-  const errorId = useId()
-  const description = error ? errorId : undefined
+type FieldValidator = ComponentProps<typeof Field.Root>['validate']
 
+type TextFieldProps = ComponentProps<'input'> & {
+  label: string
+  validate?: FieldValidator
+}
+
+export function TextField({ label, name, validate, ...input }: TextFieldProps) {
   return (
-    <div className={styles.field}>
-      <label className={styles.field}>
-        {label}
-        <input
-          className={styles.control}
-          aria-invalid={!!error}
-          aria-describedby={description}
-          {...input}
-        />
-      </label>
-      {error && <Alert id={errorId}>{error}</Alert>}
-    </div>
+    <Field.Root name={name} validate={validate} className={styles.field}>
+      <Field.Label>{label}</Field.Label>
+      <Field.Control className={styles.control} {...input} />
+      <Field.Error role="alert" className={feedback.alert} />
+    </Field.Root>
   )
 }
 
-type TextAreaProps = ComponentProps<'textarea'> & { label: string }
+type TextAreaProps = ComponentProps<'textarea'> & {
+  label: string
+  validate?: FieldValidator
+}
 
-export function TextArea({ label, ...textarea }: TextAreaProps) {
+export function TextArea({ label, name, validate, ...textarea }: TextAreaProps) {
   return (
-    <label className={styles.field}>
-      {label}
-      <textarea className={styles.control} {...textarea} />
-    </label>
+    <Field.Root name={name} validate={validate} className={styles.field}>
+      <Field.Label>{label}</Field.Label>
+      <Field.Control className={styles.control} render={<textarea {...textarea} />} />
+      <Field.Error role="alert" className={feedback.alert} />
+    </Field.Root>
   )
 }
 
 type ChoiceFieldProps<T extends string> = {
   label: string
-  buttonLabel: string
+  name: string
   hint: string
   inline?: boolean
   options: readonly T[]
@@ -50,31 +59,74 @@ type ChoiceFieldProps<T extends string> = {
 
 export function ChoiceField<T extends string>({
   label,
-  buttonLabel,
+  name,
   hint,
   inline,
-  ...choices
+  options,
+  value,
+  onChange,
+  renderOption,
 }: ChoiceFieldProps<T>) {
-  const hintId = useId()
   const field = inline ? styles.inline : styles.field
 
+  // Base UI waits a frame after mouse down to open. Escape in that frame belongs to the select.
+  const opening = useRef<'pending' | 'cancelled' | null>(null)
+
+  function handleMouseDown(event: MouseEvent) {
+    if (event.button === 0) {
+      opening.current = 'pending'
+    }
+  }
+
+  function handleKeyDown(event: KeyboardEvent) {
+    if (event.key === 'Escape' && opening.current === 'pending') {
+      opening.current = 'cancelled'
+      event.preventDefault()
+      event.stopPropagation()
+    }
+  }
+
+  function handleOpenChange(open: boolean, details: Select.Root.ChangeEventDetails) {
+    if (open && opening.current === 'cancelled') {
+      details.cancel()
+    }
+    opening.current = null
+  }
+
   return (
-    <div className={field}>
-      <span>{label}</span>
-      <ChoiceMenu
-        {...choices}
-        label={buttonLabel}
-        describedBy={hintId}
-        className={styles.trigger}
-        matchWidth
-        trigger={
-          <>
-            {choices.renderOption(choices.value)}
+    <Field.Root name={name} className={field}>
+      <Field.Label>{label}</Field.Label>
+      <Select.Root
+        onOpenChange={handleOpenChange}
+        value={value}
+        onValueChange={next => next !== null && onChange(next)}
+      >
+        <Select.Trigger
+          className={styles.trigger}
+          onMouseDown={handleMouseDown}
+          onKeyDown={handleKeyDown}
+        >
+          <Select.Value className={styles.value}>{renderOption(value)}</Select.Value>
+          <Select.Icon className={styles.indicator}>
             <ChevronDown size={16} />
-          </>
-        }
-      />
-      <small id={hintId}>{hint}</small>
-    </div>
+          </Select.Icon>
+        </Select.Trigger>
+        <Select.Portal>
+          <Select.Positioner alignItemWithTrigger={false} sideOffset={7} collisionPadding={8}>
+            <Select.Popup className={popup.wide}>
+              {options.map(option => (
+                <Select.Item key={option} value={option} className={popup.item}>
+                  <Select.ItemText>{renderOption(option)}</Select.ItemText>
+                  <Select.ItemIndicator className={popup.check}>
+                    <Check />
+                  </Select.ItemIndicator>
+                </Select.Item>
+              ))}
+            </Select.Popup>
+          </Select.Positioner>
+        </Select.Portal>
+      </Select.Root>
+      <Field.Description className={styles.hint}>{hint}</Field.Description>
+    </Field.Root>
   )
 }

@@ -49,11 +49,12 @@ test('studio tabs open without waiting for the network', async ({ page }) => {
 test('the saved library layout is present before JavaScript loads', async ({ page }) => {
   await page.goto('/')
   await expect(page.getByRole('button', { name: 'Workspace menu' })).toBeEnabled()
-  const list = page.getByRole('button', { name: 'List view' })
-  await list.click()
+  const list = page.getByRole('radio', { name: 'List view' })
+  await page.getByRole('radio', { name: 'Grid view' }).press('ArrowRight')
+  await expect(list).toBeChecked()
   await page.route(/\.js(\?|$)/, route => route.abort())
   await page.reload()
-  await expect(list).toHaveAttribute('aria-pressed', 'true')
+  await expect(list).toBeChecked()
 })
 
 test('the library includes uploads published during navigation', async ({ page }) => {
@@ -179,10 +180,10 @@ test('upload, seek, change quality and manage sharing', async ({ page }) => {
   await page.getByRole('button', { name: 'Actions for fixture' }).click()
   await page.getByText('Edit details').click()
   await page.getByLabel('Title').fill('Sample reel')
-  await page.getByLabel('Change visibility').click()
-  await expect(page.getByRole('menuitemradio', { name: 'Private', exact: true })).toBeChecked()
-  await page.getByRole('menuitemradio', { name: 'Unlisted' }).click()
-  await expect(page.getByRole('button', { name: 'Change visibility, Unlisted' })).toBeFocused()
+  await page.getByRole('combobox', { name: 'Visibility' }).click()
+  await expect(page.getByRole('option', { name: 'Private', selected: true })).toBeVisible()
+  await page.getByRole('option', { name: 'Unlisted' }).click()
+  await expect(page.getByRole('combobox', { name: 'Visibility' })).toBeFocused()
   await page.getByRole('button', { name: 'Save changes' }).click()
   await expect(page.getByRole('heading', { name: 'Sample reel' })).toBeVisible()
   await expect(page.getByRole('button', { name: 'Actions for Sample reel' })).toBeFocused()
@@ -206,8 +207,8 @@ test('cancel an unacknowledged public upload despite a conflict and a lost delet
     await route.fulfill({ response })
   })
   await page.goto('/uploads')
-  await page.getByLabel('Change visibility').click()
-  await page.getByRole('menuitemradio', { name: 'Public' }).click()
+  await page.getByRole('combobox', { name: 'Visibility' }).click()
+  await page.getByRole('option', { name: 'Public' }).click()
   await page.locator('input[type=file]').setInputFiles(await videoFile(page))
   const id = await published.promise
   const path = `/api/videos/${id}/master.m3u8`

@@ -1,0 +1,42 @@
+@layer controls {
+  .control {
+    display: flex;
+    align-items: center;
+    padding: 3px;
+    gap: 1px;
+    background: var(--surface-subtle);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    height: var(--control-height);
+  }
+
+  .item {
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    height: 100%;
+    width: 34px;
+    border-radius: var(--radius-sm);
+    color: #92949e;
+  }
+  .item:hover {
+    color: var(--text-strong);
+  }
+  .item[data-checked] {
+    background: var(--surface-segment-active);
+    color: var(--text-strong);
+    box-shadow: var(--shadow-segment);
+  }
+
+  @media (max-width: 600px) {
+    .item {
+      width: 31px;
+    }
+  }
+
+  @media (max-width: 375px) {
+    .item {
+      width: 28px;
+    }
+  }
+}

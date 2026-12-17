@@ -7,5 +7,5 @@ export async function loader(args: Route.LoaderArgs) {
 }
 
 export default function WatchPage({ loaderData: video }: Route.ComponentProps) {
-  return <Watch key={video.id} admin={false} initial={video} />
+  return <Watch key={video.id} initial={video} />
 }

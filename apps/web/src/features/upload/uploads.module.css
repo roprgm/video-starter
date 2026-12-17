@@ -1,0 +1,46 @@
+@layer features {
+  .narrow {
+    max-width: 820px;
+  }
+  .panel {
+    margin: 30px 0 42px;
+    min-width: 0;
+    border: 0;
+    padding: 0;
+  }
+  .drop {
+    display: grid;
+    justify-items: center;
+    background: var(--surface-drop);
+    border: 1.5px dashed var(--border-dashed);
+    border-radius: 16px;
+    padding: 48px 16px;
+    margin-bottom: 24px;
+  }
+  .drop > :not(button) {
+    pointer-events: none;
+  }
+  .drop[data-dragging] {
+    border-color: var(--accent);
+    background: var(--surface-drop-active);
+  }
+  .cloud {
+    display: grid;
+    place-items: center;
+    width: 58px;
+    height: 58px;
+    color: #b6a2ff;
+    background: var(--accent-surface);
+    border-radius: 18px;
+    margin-bottom: 20px;
+  }
+  .drop p {
+    margin: 7px 0 23px;
+  }
+  .queue > p {
+    margin: 9px 0 20px;
+  }
+  .queue ul {
+    padding: 0;
+  }
+}

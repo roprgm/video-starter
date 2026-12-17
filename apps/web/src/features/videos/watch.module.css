@@ -1,17 +1,67 @@
-.watch { max-width: 990px; padding-top: 33px }
-.back { display: inline-flex; align-items: center; color: var(--muted); gap: 5px; font-size: 14px; margin-bottom: 20px }
-.watch .heading { margin-top: 24px }
-.watch h1 { font-size: 26px; overflow-wrap: anywhere }
-.loadingTitle, .loadingDetails { background: var(--panel); border-radius: 6px }
-.loadingTitle { height: 28px; width: min(60%, 430px); margin-top: 26px }
-.loadingDetails { height: 14px; width: min(42%, 290px); margin-top: 16px }
-.back:hover { color: white }
-.description { margin-top: 24px; color: var(--soft); white-space: pre-wrap; overflow-wrap: anywhere }
+@layer features {
+  .watch {
+    max-width: 990px;
+    padding-top: 33px;
+  }
+  .back {
+    display: inline-flex;
+    align-items: center;
+    color: var(--text-muted);
+    gap: 5px;
+    font-size: 14px;
+    margin-bottom: 20px;
+  }
+  .watch .heading {
+    margin-top: 24px;
+  }
+  .watch h1 {
+    font-size: 26px;
+    overflow-wrap: anywhere;
+  }
+  .loadingTitle,
+  .loadingDetails {
+    background: var(--surface-panel);
+    border-radius: var(--radius-sm);
+  }
+  .loadingTitle {
+    height: 28px;
+    width: min(60%, 430px);
+    margin-top: 26px;
+  }
+  .loadingDetails {
+    height: 14px;
+    width: min(42%, 290px);
+    margin-top: 16px;
+  }
+  .back:hover {
+    color: var(--text-strong);
+  }
+  .description {
+    margin-top: 24px;
+    color: var(--text-soft);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
 
-.placeholder { aspect-ratio: 16 / 9; background: #1c1d21; border-radius: 12px }
+  .placeholder {
+    aspect-ratio: 16 / 9;
+    background: var(--surface-card);
+    border-radius: var(--radius-lg);
+  }
 
-@media (max-width: 600px) {
-  .watch { width: 100%; padding: 25px 18px }
-  .watch h1 { font-size: 22px }
-  .watch :global(.video-player), .watch .placeholder { margin: 0 -18px; --media-border-radius: 0; border-radius: 0 }
+  @media (max-width: 600px) {
+    .watch {
+      width: 100%;
+      padding: 25px 18px;
+    }
+    .watch h1 {
+      font-size: 22px;
+    }
+    .player,
+    .placeholder {
+      margin: 0 -18px;
+      --video-player-radius: 0;
+      border-radius: 0;
+    }
+  }
 }

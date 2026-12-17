@@ -1,21 +1,45 @@
+import { Toast } from '@base-ui/react/toast'
 import styles from './feedback.module.css'
 
-export function Alert({ children, id }: { children: string; id?: string }) {
+export function Alert({ children }: { children: string }) {
   if (!children) {
     return null
   }
 
   return (
-    <p id={id} role="alert" className={styles.alert}>
+    <p role="alert" className={styles.alert}>
       {children}
     </p>
   )
 }
 
-export function Toast({ children }: { children: string }) {
+const notifications = Toast.createToastManager()
+
+export function notify(message: string) {
+  notifications.add({ title: message })
+}
+
+function Notices() {
+  const { toasts } = Toast.useToastManager()
   return (
-    <span role="status" className={styles.toast}>
-      {children}
-    </span>
+    <Toast.Portal>
+      <Toast.Viewport className={styles.viewport}>
+        {toasts.map(toast => (
+          <Toast.Root key={toast.id} toast={toast} className={styles.toast}>
+            <Toast.Content>
+              <Toast.Title />
+            </Toast.Content>
+          </Toast.Root>
+        ))}
+      </Toast.Viewport>
+    </Toast.Portal>
+  )
+}
+
+export function Notifications() {
+  return (
+    <Toast.Provider toastManager={notifications} timeout={2200} limit={1}>
+      <Notices />
+    </Toast.Provider>
   )
 }
