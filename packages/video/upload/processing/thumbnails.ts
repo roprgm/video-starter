@@ -51,6 +51,12 @@ export function thumbnails(width: number, height: number, duration: number, save
     }
   }
 
+  function needsCapture(frame: VideoSample) {
+    const next = count * interval * 1_000_000
+    const end = frame.microsecondTimestamp + frame.microsecondDuration
+    return count < total && (!count || frame.microsecondTimestamp >= next || end > next)
+  }
+
   async function capture(frame: VideoSample) {
     if (!count) {
       const poster = new OffscreenCanvas(width, height)
@@ -76,13 +82,13 @@ export function thumbnails(width: number, height: number, duration: number, save
       if (count % capacity === 0) {
         await flush()
       }
-    } while (count < total && frame.timestamp >= count * interval)
+    } while (needsCapture(frame))
     return frame
   }
 
   return {
     process(frame: VideoSample) {
-      if (count < total && (!count || frame.timestamp >= count * interval)) {
+      if (needsCapture(frame)) {
         return capture(frame)
       }
       return frame

@@ -21,8 +21,7 @@ function createTone() {
   return tone
 }
 
-export async function createClip() {
-  const fps = 12
+export async function createClip(fps = 12) {
   const canvas = new OffscreenCanvas(1280, 720)
   const context = canvas.getContext('2d')!
   const video = new CanvasSource(canvas, {

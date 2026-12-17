@@ -7,7 +7,7 @@ test('drop files locally and publish only the chosen high resolution', async ({
 }) => {
   await page.goto('/uploads')
   await expect(page.getByRole('button', { name: 'Select videos' })).toBeEnabled()
-  const clip = await videoFile(page)
+  const clip = await videoFile(page, 'coast.mp4', 0.5)
   const writes: string[] = []
   page.context().on('request', request => {
     if (request.method() !== 'GET') {
@@ -44,6 +44,8 @@ test('drop files locally and publish only the chosen high resolution', async ({
   const path = await page.getByRole('link', { name: 'View video' }).getAttribute('href')
   const result = await request.get('/api/admin' + path)
   expect((await result.json()).heights).toEqual([720])
+  const timeline = await request.get(`/api/admin${path}/timeline.vtt`)
+  expect(await timeline.text()).toContain('00:00:11.000 --> 00:00:12.000')
   await expect(review).toContainText('invalid.mp4')
   await review.getByRole('button', { name: 'Remove invalid.mp4' }).click()
   await expect(review).toHaveCount(0)
