@@ -173,14 +173,14 @@ test('trim, rotate and reframe a clip before publishing both qualities with audi
   await expect(slider('Trim start')).toBeEnabled()
   await button('Rotate clockwise').click()
   await button('4:5').click()
-  const crop = slider('Crop position')
+  const crop = slider('Video position')
   const box = (await crop.boundingBox())!
   const x = box.x + box.width / 2
   await page.mouse.move(x, box.y + box.height / 2)
   await page.mouse.down()
   await page.mouse.move(x, box.y + box.height * 0.8, { steps: 6 })
   await page.mouse.up()
-  await expect(crop).toHaveAttribute('aria-valuenow', '0')
+  await expect(crop).toHaveAttribute('aria-valuenow', '100')
   await expect(button('Play preview')).toBeVisible()
   for (let i = 0; i < 3; i++) {
     await slider('Trim start').press('Shift+ArrowRight')
@@ -222,6 +222,14 @@ test('trim, rotate and reframe a clip before publishing both qualities with audi
   expect(manifest).toContain('RESOLUTION=720x900')
   expect(manifest).toContain('RESOLUTION=480x600')
   expect(manifest).toContain('TYPE=AUDIO')
+  const playlists = manifest.match(/playlist-\d+\.m3u8/g) ?? []
+  expect(playlists).toHaveLength(3)
+  for (const name of playlists) {
+    const playlist = await (await request.get(base + '/' + name)).text()
+    const segments = Array.from(playlist.matchAll(/#EXTINF:([\d.]+)/g), match => Number(match[1]))
+    const seconds = segments.reduce((sum, duration) => sum + duration, 0)
+    expect(Math.abs(seconds - 6), name).toBeLessThan(0.1)
+  }
   const timeline = await (await request.get(base + '/timeline.vtt')).text()
   expect(timeline.match(/-->/g)).toHaveLength(6)
   // At 4s the moving bar is centered after clockwise rotation and top-aligned crop.
@@ -254,7 +262,7 @@ test('trim grips follow pointer movement from the grab point on narrow screens',
   }
   const save = page.getByRole('button', { name: 'Save changes' })
   await page.getByRole('button', { name: '9:16' }).click()
-  const crop = page.getByRole('slider', { name: 'Crop position' })
+  const crop = page.getByRole('slider', { name: 'Video position' })
   await crop.press('Shift+ArrowLeft')
   await expect(crop).toHaveAttribute('aria-valuenow', '40')
   await save.click()

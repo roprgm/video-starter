@@ -41,11 +41,12 @@ export function CropArea({ horizontal, travel, position, change, onTap }: Props)
     }
     const dx = event.clientX - start.x
     const dy = event.clientY - start.y
-    if (!start.moved && Math.hypot(dx, dy) < 3) {
+    const threshold = event.pointerType === 'touch' ? 10 : 3
+    if (!start.moved && Math.hypot(dx, dy) < threshold) {
       return
     }
     start.moved = true
-    move(start.position - (horizontal ? dx : dy) / start.distance)
+    move(start.position + (horizontal ? dx : dy) / start.distance)
   }
 
   function keyDown(event: KeyboardEvent) {
@@ -68,9 +69,10 @@ export function CropArea({ horizontal, travel, position, change, onTap }: Props)
     <div
       role="slider"
       tabIndex={0}
-      aria-label="Crop position"
+      aria-label="Video position"
       aria-orientation={axis}
       aria-valuenow={Math.round(position * 100)}
+      aria-valuetext={`${Math.round(position * 100)}%`}
       className={styles.crop}
       onPointerDown={begin}
       onPointerMove={drag}
@@ -81,7 +83,7 @@ export function CropArea({ horizontal, travel, position, change, onTap }: Props)
       }}
       onKeyDown={keyDown}
     >
-      <span><Arrow size={16} /> Drag to reframe</span>
+      <span key={axis}><Arrow size={16} /> Drag to reframe</span>
     </div>
   )
 }

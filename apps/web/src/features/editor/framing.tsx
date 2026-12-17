@@ -33,12 +33,12 @@ export function FramedMedia({ source, edits, children, onPosition, onTap }: Medi
       >
         {children}
       </div>
-      {onPosition && travel > 0 && (
+      {onPosition && travel > 0.01 && (
         <CropArea
           horizontal={horizontal}
           travel={travel}
-          position={edits.position}
-          change={onPosition}
+          position={1 - edits.position}
+          change={value => onPosition(1 - value)}
           onTap={onTap}
         />
       )}
