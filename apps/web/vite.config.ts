@@ -29,6 +29,7 @@ export default defineConfig(({ mode }) => {
         '@base-ui/react/form',
         '@base-ui/react/radio',
         '@base-ui/react/radio-group',
+        '@base-ui/react/select',
         '@base-ui/react/toast',
         '@base-ui/react/button',
         '@base-ui/react/dialog',

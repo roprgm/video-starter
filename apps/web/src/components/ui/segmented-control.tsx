@@ -1,9 +1,9 @@
 import { Radio } from '@base-ui/react/radio'
 import { RadioGroup as Group } from '@base-ui/react/radio-group'
 import type { ReactNode } from 'react'
+import styles from './segmented-control.module.css'
 
 type SegmentedControlProps<T extends string> = {
-  className?: string
   label: string
   options: readonly { value: T; label: string; icon: ReactNode }[]
   value: T
@@ -11,7 +11,6 @@ type SegmentedControlProps<T extends string> = {
 }
 
 export function SegmentedControl<T extends string>({
-  className,
   label,
   options,
   value,
@@ -19,13 +18,18 @@ export function SegmentedControl<T extends string>({
 }: SegmentedControlProps<T>) {
   return (
     <Group
-      className={className}
+      className={styles.control}
       aria-label={label}
       value={value}
       onValueChange={onChange}
     >
       {options.map(option => (
-        <Radio.Root key={option.value} value={option.value} aria-label={option.label}>
+        <Radio.Root
+          className={styles.item}
+          key={option.value}
+          value={option.value}
+          aria-label={option.label}
+        >
           {option.icon}
         </Radio.Root>
       ))}

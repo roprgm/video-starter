@@ -10,8 +10,8 @@ import {
 import { Button } from '@/components/ui/button'
 import { Alert } from '@/components/ui/feedback'
 import { Form, TextArea, TextField } from '@/components/ui/field'
-import { Modal } from '@/components/ui/modal'
-import { VisibilityField } from '@/components/visibility'
+import { Modal, ModalAction, ModalActions } from '@/components/ui/modal'
+import { VisibilityField } from '@/components/visibility-field'
 import styles from './video.module.css'
 
 type EditorProps = {
@@ -23,12 +23,8 @@ type EditorProps = {
 function Editor({ video, busy, onSave }: EditorProps) {
   const [visibility, setVisibility] = useState(video.visibility)
 
-  function submit({ title, description }: Pick<Details, 'title' | 'description'>) {
-    onSave({ title, description, visibility })
-  }
-
   return (
-    <Form id="edit" className={styles.form} inert={busy} onFormSubmit={submit}>
+    <Form id="edit" className={styles.form} inert={busy} onFormSubmit={onSave}>
       <TextField
         name="title"
         label="Title"
@@ -129,21 +125,21 @@ export function EditDialog({ id, onSave, close }: EditDialogProps) {
       )}
       <Alert>{failure}</Alert>
 
-      <footer>
+      <ModalActions>
         <Button variant="secondary" disabled={saving} onClick={close}>
           Cancel
         </Button>
         {showReload && (
-          <Button pending={busy} onClick={reload}>
+          <ModalAction pending={busy} onClick={reload}>
             Reload latest
-          </Button>
+          </ModalAction>
         )}
         {!showReload && (
-          <Button type="submit" form="edit" disabled={!loaded} pending={busy}>
+          <ModalAction type="submit" form="edit" disabled={!loaded} pending={busy}>
             {saveLabel}
-          </Button>
+          </ModalAction>
         )}
-      </footer>
+      </ModalActions>
     </Modal>
   )
 }

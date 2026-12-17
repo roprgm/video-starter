@@ -1,7 +1,7 @@
 import { Dialog } from '@base-ui/react/dialog'
 import { X } from 'lucide-react'
-import { useLayoutEffect, useRef, type ReactNode } from 'react'
-import { buttonClass } from './button'
+import { useLayoutEffect, useRef, type ComponentProps, type ReactNode } from 'react'
+import { Button, buttonClass } from './button'
 import styles from './modal.module.css'
 
 type ModalProps = {
@@ -10,6 +10,14 @@ type ModalProps = {
   loading?: boolean
   close: () => void
   children: ReactNode
+}
+
+export function ModalAction(props: Omit<ComponentProps<typeof Button>, 'className'>) {
+  return <Button className={styles.submit} {...props} />
+}
+
+export function ModalActions({ children }: { children: ReactNode }) {
+  return <footer className={styles.actions}>{children}</footer>
 }
 
 export function Modal({ title, busy, loading = false, close, children }: ModalProps) {

@@ -5,9 +5,9 @@ import { useQueue } from '@app/video/react/upload'
 import { enqueue } from '@app/video/upload'
 import { Button } from '@/components/ui/button'
 import { useHydrated } from '@/components/ui/use-hydrated'
-import { VisibilityField } from '@/components/visibility'
+import { VisibilityField } from '@/components/visibility-field'
 import { QueueItem } from './queue-item'
-import styles from './queue.module.css'
+import styles from './uploads.module.css'
 
 function UploadPanel() {
   const input = useRef<HTMLInputElement>(null)
@@ -59,9 +59,7 @@ function UploadPanel() {
         </div>
         <h2>Drop videos here</h2>
         <p>MP4, MOV, WebM or MKV</p>
-        <Button onClick={() => input.current?.click()}>
-          Select videos
-        </Button>
+        <Button onClick={() => input.current?.click()}>Select videos</Button>
       </div>
 
       <VisibilityField inline value={visibility} onChange={setVisibility} />

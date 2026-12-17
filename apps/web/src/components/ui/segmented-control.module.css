@@ -1,0 +1,44 @@
+@layer controls {
+  .control {
+    display: flex;
+    align-items: center;
+    padding: 3px;
+    gap: 1px;
+    background: var(--control);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-control);
+    height: var(--control-height);
+  }
+
+  .item {
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    height: 100%;
+    width: 34px;
+    border-radius: var(--radius-sm);
+    color: #92949e;
+  }
+  .item:hover {
+    color: white;
+  }
+  .item[data-checked] {
+    background: #34353c;
+    color: white;
+    box-shadow:
+      inset 0 1px 0 #ffffff0f,
+      0 1px 3px #0003;
+  }
+
+  @media (max-width: 600px) {
+    .item {
+      width: 31px;
+    }
+  }
+
+  @media (max-width: 375px) {
+    .item {
+      width: 28px;
+    }
+  }
+}

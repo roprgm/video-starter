@@ -13,7 +13,7 @@ import styles from './video.module.css'
 
 type Refresh = (deleted?: boolean) => void
 type Selection = { type: 'edit' | 'delete'; video: Video }
-export type OpenDialog = (selection: Selection) => void
+type OpenDialog = (selection: Selection) => void
 
 async function discard(video: Video, refresh: Refresh) {
   await deleteVideo(video.id)
@@ -21,37 +21,9 @@ async function discard(video: Video, refresh: Refresh) {
   refresh(true)
 }
 
-// A refreshed list can filter out the card that opened the editor.
-export function useVideoDialog(refresh: Refresh) {
-  const [selection, setSelection] = useState<Selection>()
-
-  function close() {
-    setSelection(undefined)
-  }
-
-  let dialog = null
-  if (selection?.type === 'edit') {
-    const { id } = selection.video
-    dialog = <EditDialog key={id} id={id} onSave={refresh} close={close} />
-  } else if (selection?.type === 'delete') {
-    const { video } = selection
-    dialog = (
-      <ConfirmDialog
-        title="Delete video?"
-        description={`“${video.title}” and its links will be removed permanently.`}
-        label="Delete video"
-        pendingLabel="Deleting…"
-        action={() => discard(video, refresh)}
-        close={close}
-      />
-    )
-  }
-  return { openDialog: setSelection, dialog }
-}
-
 type ActionProps = { video: Video; openDialog: OpenDialog }
 
-export function Actions({ video, openDialog }: ActionProps) {
+function Actions({ video, openDialog }: ActionProps) {
   const path = watchPath(video.id)
 
   async function copy() {
@@ -94,3 +66,38 @@ export function Actions({ video, openDialog }: ActionProps) {
     </Menu>
   )
 }
+
+// A refreshed list can filter out the card that opened the editor.
+export function useVideoActions(refresh: Refresh) {
+  const [selection, setSelection] = useState<Selection>()
+
+  function close() {
+    setSelection(undefined)
+  }
+
+  let dialog = null
+  if (selection?.type === 'edit') {
+    const { id } = selection.video
+    dialog = <EditDialog key={id} id={id} onSave={refresh} close={close} />
+  } else if (selection?.type === 'delete') {
+    const { video } = selection
+    dialog = (
+      <ConfirmDialog
+        title="Delete video?"
+        description={`“${video.title}” and its links will be removed permanently.`}
+        label="Delete video"
+        pendingLabel="Deleting…"
+        action={() => discard(video, refresh)}
+        close={close}
+      />
+    )
+  }
+
+  function renderActions(video: Video) {
+    return <Actions video={video} openDialog={setSelection} />
+  }
+
+  return { renderActions, dialog }
+}
+
+export type VideoActions = ReturnType<typeof useVideoActions>

@@ -1,106 +1,196 @@
-.header { border-bottom: 1px solid #28292e }
-.inner {
-  width: var(--width);
-  height: 76px;
-  margin: 0 auto;
-  display: flex;
-  align-items: center;
-  gap: 54px;
-  font-size: 14px;
-}
-.brand {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  font-size: 22px;
-  font-weight: 670;
-  letter-spacing: -.048em;
-}
-.brand img { width: 35px; height: 35px; margin-left: -2px }
-
-.nav a, .channelLink { display: inline-flex; align-items: center; gap: 8px }
-.nav { align-self: stretch; display: flex; gap: 30px }
-.nav a {
-  color: var(--muted);
-  font-weight: 520;
-  position: relative;
-  padding: 0 3px;
-  letter-spacing: -.012em;
-}
-.nav svg { width: 18px; height: 18px }
-.nav a:hover, .channelLink:hover, .workspace:hover { color: white }
-.nav :global(.active) { color: var(--accent) }
-.nav :global(.active):after {
-  content: '';
-  position: absolute;
-  bottom: -1px;
-  inset-inline: 0;
-  border-radius: 3px;
-  height: 2px;
-  background: currentColor;
-}
-.badge {
-  position: absolute;
-  left: calc(100% + 6px);
-  width: 3em;
-  line-height: 1.65;
-  text-align: center;
-  font-size: 11px;
-  font-weight: 650;
-  font-variant-numeric: tabular-nums;
-  color: #191528;
-  background: var(--accent);
-  border-radius: 12px;
-}
-.end { margin-left: auto; display: flex; align-items: center; gap: 25px }
-.end .channelLink { padding-right: 24px; border-right: 1px solid var(--border); height: 24px }
-.channelLink { margin-left: auto; color: var(--soft); font-size: 13.5px; font-weight: 490; gap: 6px }
-.channelLink svg, .workspace { color: var(--muted) }
-.workspace { gap: 10px }
-.avatar {
-  width: 34px;
-  height: 34px;
-  background: radial-gradient(ellipse at 29% 92%, #584eb2, transparent 48%),
-    radial-gradient(ellipse at 78% 12%, #fee0ca 6%, transparent 58%),
-    linear-gradient(40deg, #7163ca, #c0aaff 44%, #efacc5);
-  box-shadow: inset 0 0 0 1px #ffffff20;
-  border-radius: 50%;
-}
-
-@media (max-width: 1050px) {
-  .inner { gap: 36px }
-}
-
-@media (max-width: 900px) {
-  .inner { height: 68px; gap: 28px }
-  .end { gap: 16px }
-  .end .channelLink { padding-right: 16px }
-  .nav { gap: 18px }
-  .nav a { gap: 6px }
-}
-
-@media (max-width: 760px) {
-  .inner {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    height: auto;
-    min-height: 68px;
-    row-gap: 0;
+@layer features {
+  .header {
+    border-bottom: 1px solid #28292e;
   }
-  .brand { height: 66px; font-size: clamp(16px, 5.5vw, 20px); gap: 8px; white-space: nowrap }
-  .brand img { width: 30px; height: 30px }
-  .nav { grid-column: 1 / -1; height: 45px; order: 3; gap: 24px }
-  .nav a { padding-inline: 1px }
-}
+  .inner {
+    width: var(--width);
+    height: 76px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    gap: 54px;
+    font-size: 14px;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    font-size: 22px;
+    font-weight: 670;
+    letter-spacing: -0.048em;
+  }
+  .brand img {
+    width: 35px;
+    height: 35px;
+    margin-left: -2px;
+  }
 
-@media (max-width: 600px) {
-  .inner { column-gap: 10px }
-  .end .channelLink { padding-right: 0; border-right: 0 }
-  .workspace svg { display: none }
-  .avatar { width: 30px; height: 30px }
-  .channelLink { font-size: 13px; gap: 4px }
-}
+  .nav a,
+  .channelLink {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .nav {
+    align-self: stretch;
+    display: flex;
+    gap: 30px;
+  }
+  .nav a {
+    color: var(--muted);
+    font-weight: 520;
+    position: relative;
+    padding: 0 3px;
+    letter-spacing: -0.012em;
+  }
+  .nav svg {
+    width: 18px;
+    height: 18px;
+  }
+  .nav a:hover,
+  .channelLink:hover,
+  .workspace:hover {
+    color: white;
+  }
+  .nav :is([aria-current='page'], .active) {
+    color: var(--accent);
+  }
+  .nav :is([aria-current='page'], .active):after {
+    content: '';
+    position: absolute;
+    bottom: -1px;
+    inset-inline: 0;
+    border-radius: 3px;
+    height: 2px;
+    background: currentColor;
+  }
+  .badge {
+    position: absolute;
+    left: calc(100% + 6px);
+    width: 3em;
+    line-height: 1.65;
+    text-align: center;
+    font-size: 11px;
+    font-weight: 650;
+    font-variant-numeric: tabular-nums;
+    color: #191528;
+    background: var(--accent);
+    border-radius: var(--radius-panel);
+  }
+  .end {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: 25px;
+  }
+  .end .channelLink {
+    padding-right: 24px;
+    border-right: 1px solid var(--border);
+    height: 24px;
+  }
+  .channelLink {
+    margin-left: auto;
+    color: var(--soft);
+    font-size: 13.5px;
+    font-weight: 490;
+    gap: 6px;
+  }
+  .channelLink svg,
+  .workspace {
+    color: var(--muted);
+  }
+  .workspace {
+    gap: 10px;
+  }
+  .avatar {
+    width: 34px;
+    height: 34px;
+    background:
+      radial-gradient(ellipse at 29% 92%, #584eb2, transparent 48%),
+      radial-gradient(ellipse at 78% 12%, #fee0ca 6%, transparent 58%),
+      linear-gradient(40deg, #7163ca, #c0aaff 44%, #efacc5);
+    box-shadow: inset 0 0 0 1px #ffffff20;
+    border-radius: 50%;
+  }
 
-@media (max-width: 375px) {
-  .end .channelLink { display: none }
+  @media (max-width: 1050px) {
+    .inner {
+      gap: 36px;
+    }
+  }
+
+  @media (max-width: 900px) {
+    .inner {
+      height: 68px;
+      gap: 28px;
+    }
+    .end {
+      gap: 16px;
+    }
+    .end .channelLink {
+      padding-right: 16px;
+    }
+    .nav {
+      gap: 18px;
+    }
+    .nav a {
+      gap: 6px;
+    }
+  }
+
+  @media (max-width: 760px) {
+    .inner {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      height: auto;
+      min-height: 68px;
+      row-gap: 0;
+    }
+    .brand {
+      height: 66px;
+      font-size: clamp(16px, 5.5vw, 20px);
+      gap: 8px;
+      white-space: nowrap;
+    }
+    .brand img {
+      width: 30px;
+      height: 30px;
+    }
+    .nav {
+      grid-column: 1 / -1;
+      height: 45px;
+      order: 3;
+      gap: 24px;
+    }
+    .nav a {
+      padding-inline: 1px;
+    }
+  }
+
+  @media (max-width: 600px) {
+    .inner {
+      column-gap: 10px;
+    }
+    .end .channelLink {
+      padding-right: 0;
+      border-right: 0;
+    }
+    .workspace svg {
+      display: none;
+    }
+    .avatar {
+      width: 30px;
+      height: 30px;
+    }
+    .channelLink {
+      font-size: 13px;
+      gap: 4px;
+    }
+  }
+
+  @media (max-width: 375px) {
+    .end .channelLink {
+      display: none;
+    }
+  }
 }

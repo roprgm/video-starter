@@ -3,7 +3,7 @@ import { Await, useRevalidator } from 'react-router'
 import { runtime } from '#runtime'
 import type { Video } from '@app/video'
 import { Button } from '@/components/ui/button'
-import { Watch } from '@/features/videos/watch'
+import { StudioVideo } from '@/features/videos/studio-video'
 import { BackLink, WatchSkeleton } from '@/features/videos/watch-skeleton'
 import type { Route } from './+types/video'
 
@@ -43,7 +43,7 @@ function renderVideo(video: Video | null) {
       </main>
     )
   }
-  return <Watch admin initial={video} />
+  return <StudioVideo video={video} />
 }
 
 export default function VideoPage({ params, loaderData }: Route.ComponentProps) {

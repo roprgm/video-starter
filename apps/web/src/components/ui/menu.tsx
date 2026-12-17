@@ -3,7 +3,7 @@ import { Check } from 'lucide-react'
 import type { ReactElement, ReactNode } from 'react'
 import { buttonClass, type ButtonVariant } from './button'
 import { useHydrated } from './use-hydrated'
-import styles from './menu.module.css'
+import styles from './popup.module.css'
 
 type MenuProps = {
   label: string
@@ -11,8 +11,6 @@ type MenuProps = {
   variant?: ButtonVariant
   className?: string
   align?: 'start' | 'end'
-  matchWidth?: boolean
-  describedBy?: string
   children: ReactNode
 }
 
@@ -22,12 +20,9 @@ export function Menu({
   variant = 'plain',
   className,
   align = 'end',
-  matchWidth,
-  describedBy,
   children,
 }: MenuProps) {
   const ready = useHydrated()
-  const menuClass = matchWidth ? styles.wide : styles.menu
 
   return (
     <Dropdown.Root modal={false}>
@@ -35,18 +30,12 @@ export function Menu({
         disabled={!ready}
         className={buttonClass(variant, className)}
         aria-label={label}
-        aria-describedby={describedBy}
       >
         {trigger}
       </Dropdown.Trigger>
       <Dropdown.Portal>
-        <Dropdown.Positioner
-          className={styles.layer}
-          align={align}
-          sideOffset={7}
-          collisionPadding={8}
-        >
-          <Dropdown.Popup className={menuClass} aria-label={label}>
+        <Dropdown.Positioner align={align} sideOffset={7} collisionPadding={8}>
+          <Dropdown.Popup className={styles.menu} aria-label={label}>
             {children}
           </Dropdown.Popup>
         </Dropdown.Positioner>

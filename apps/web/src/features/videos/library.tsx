@@ -1,12 +1,5 @@
-import {
-  ArrowDownWideNarrow,
-  ChevronDown,
-  Film,
-  LayoutGrid,
-  List,
-  Upload,
-} from 'lucide-react'
-import { useState } from 'react'
+import { ArrowDownWideNarrow, ChevronDown, Film, LayoutGrid, List, Upload } from 'lucide-react'
+import { useCallback, useRef, useState } from 'react'
 import { Link, useLocation } from 'react-router'
 import type { Video } from '@app/video'
 import { useVideos } from '@app/video/react'
@@ -16,11 +9,11 @@ import { ChoiceMenu } from '@/components/ui/menu'
 import { SearchField } from '@/components/ui/search-field'
 import { SegmentedControl } from '@/components/ui/segmented-control'
 import { paths } from '@/paths'
-import { useVideoDialog } from './actions'
+import type { VideoActions } from './actions'
 import { VisibilityFilter, type Filter } from './filters'
 import { saveLibraryLayout, type Layout } from './library-layout'
 import { useVideoOptions } from './use-video-options'
-import { VideoCard } from './video-card'
+import { VideoCard, VideoCardSkeleton } from './video-card'
 import styles from './library.module.css'
 import videoStyles from './video.module.css'
 
@@ -59,14 +52,13 @@ function ViewOptions({ sort, onSort, layout, onLayout }: ViewOptionsProps) {
         trigger={
           <>
             <ArrowDownWideNarrow size={17} />
-            <span>{sort}</span>
-            <ChevronDown size={15} />
+            <span className={styles.label}>{sort}</span>
+            <ChevronDown className={styles.indicator} size={15} />
           </>
         }
       />
 
       <SegmentedControl
-        className={styles.layout}
         label="Video layout"
         options={layouts}
         value={layout}
@@ -89,16 +81,31 @@ function useLibrary(admin: boolean, initial?: Video[]) {
   })
 }
 
-type LibraryProps = { admin: boolean; initial?: Video[]; initialLayout: Layout }
+type LibraryProps = { actions?: VideoActions; initial?: Video[]; initialLayout: Layout }
 
-export function Library({ admin, initial, initialLayout }: LibraryProps) {
+export function Library({ actions, initial, initialLayout }: LibraryProps) {
+  const admin = Boolean(actions)
   const { videos: data, error, loading } = useLibrary(admin, initial)
   const [search, setSearch] = useState('')
   const [filter, setFilter] = useState<Filter>('all')
   const [sort, setSort] = useState<Sort>('Newest first')
   const [layout, setLayout] = useState(initialLayout)
 
-  const { openDialog, dialog } = useVideoDialog(invalidateVideos)
+  const page = useRef<HTMLElement>(null)
+
+  // A refresh can remove a card after its dialog has already restored focus.
+  const preserveFocus = useCallback((card: HTMLElement | null) => {
+    if (!card) {
+      return
+    }
+    return () => {
+      if (card.contains(document.activeElement)) {
+        page.current?.focus({ preventScroll: true })
+      }
+    }
+  }, [])
+
+  const grid = layout === 'grid' ? styles.grid : undefined
   const heading = admin ? 'Video library' : 'Public channel'
 
   const query = search.trim().toLowerCase()
@@ -120,15 +127,15 @@ export function Library({ admin, initial, initialLayout }: LibraryProps) {
   }
 
   return (
-    <main tabIndex={-1}>
+    <main ref={page} tabIndex={-1}>
       <div className={`row ${styles.heading}`}>
         <h1>
           {heading}
-          {data && <span className="count">{videos?.length}</span>}
+          {data && <span className={`count ${styles.count}`}>{videos?.length}</span>}
         </h1>
         {admin && (
           <Link className={buttonClass('primary')} to={paths.uploads}>
-            <Upload size={17} />
+            <Upload className={styles.uploadIcon} size={17} />
             Upload video
           </Link>
         )}
@@ -136,7 +143,12 @@ export function Library({ admin, initial, initialLayout }: LibraryProps) {
 
       <div className={styles.controls}>
         <div className={styles.search}>
-          <SearchField label="Search videos" value={search} onChange={setSearch} />
+          <SearchField
+            shortcutEnabled={!actions?.dialog}
+            label="Search videos"
+            value={search}
+            onChange={setSearch}
+          />
         </div>
         {admin && <VisibilityFilter filter={filter} onChange={setFilter} />}
         <ViewOptions sort={sort} onSort={setSort} layout={layout} onLayout={changeLayout} />
@@ -151,19 +163,18 @@ export function Library({ admin, initial, initialLayout }: LibraryProps) {
         </div>
       )}
 
-      <div className={styles[layout]}>
-        {!data && !error && [1, 2, 3].map(key => (
-          <div key={key} className={styles.card}>
-            <div className={styles.cover} />
-          </div>
-        ))}
+      <div className={grid}>
+        {!data &&
+          !error &&
+          [1, 2, 3].map(key => <VideoCardSkeleton key={key} layout={layout} />)}
         {videos?.map((video, i) => (
           <VideoCard
             key={video.id}
+            layout={layout}
             video={video}
-            admin={admin}
+            ref={preserveFocus}
             eager={i < 6}
-            openDialog={openDialog}
+            actions={actions}
           />
         ))}
       </div>
@@ -184,7 +195,7 @@ export function Library({ admin, initial, initialLayout }: LibraryProps) {
           )}
         </section>
       )}
-      {dialog}
+      {actions?.dialog}
     </main>
   )
 }

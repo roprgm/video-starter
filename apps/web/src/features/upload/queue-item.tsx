@@ -4,7 +4,7 @@ import { inProgress, remove, retryEntry, type Entry } from '@app/video/upload'
 import { Button } from '@/components/ui/button'
 import { fileSize } from '@/lib/format'
 import { watchPath } from '@/paths'
-import styles from './queue.module.css'
+import styles from './queue-item.module.css'
 
 function Status({ entry }: { entry: Entry }) {
   const { update } = entry
@@ -109,7 +109,9 @@ export function QueueItem({ entry }: { entry: Entry }) {
         {!preview && !working && <FileVideo size={22} />}
       </div>
 
-      <strong title={file.name}>{file.name}</strong>
+      <strong className={styles.name} title={file.name}>
+        {file.name}
+      </strong>
       <span className={styles.size}>{fileSize(file.size)}</span>
 
       <div className={styles.status} data-error={failed || undefined}>
@@ -118,6 +120,7 @@ export function QueueItem({ entry }: { entry: Entry }) {
 
       {update.type === 'encoding' && (
         <progress
+          className={styles.progress}
           aria-label={`Encoding ${file.name} at ${update.height}p`}
           max={100}
           value={update.percent}

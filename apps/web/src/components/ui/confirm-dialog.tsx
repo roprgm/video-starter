@@ -1,7 +1,8 @@
 import { AlertDialog } from '@base-ui/react/alert-dialog'
-import { useActionState, useLayoutEffect, useRef } from 'react'
-import { Button, buttonClass } from './button'
+import { useActionState, useRef } from 'react'
+import { buttonClass } from './button'
 import { Alert } from './feedback'
+import { ModalAction, ModalActions } from './modal'
 import styles from './modal.module.css'
 
 type ConfirmDialogProps = {
@@ -32,12 +33,6 @@ export function ConfirmDialog({
     }
   }, '')
 
-  useLayoutEffect(() => {
-    if (!pending && failure && document.activeElement === document.body) {
-      cancel.current?.focus()
-    }
-  }, [failure, pending])
-
   function handleOpenChange(open: boolean, details: AlertDialog.Root.ChangeEventDetails) {
     if (pending) {
       details.cancel()
@@ -51,12 +46,12 @@ export function ConfirmDialog({
     <AlertDialog.Root open onOpenChange={handleOpenChange}>
       <AlertDialog.Portal>
         <AlertDialog.Backdrop className={styles.backdrop} />
-        <AlertDialog.Popup className={styles.modal} aria-busy={pending}>
+        <AlertDialog.Popup initialFocus={cancel} className={styles.modal} aria-busy={pending}>
           <AlertDialog.Title>{title}</AlertDialog.Title>
           <AlertDialog.Description>{description}</AlertDialog.Description>
           {!pending && <Alert>{failure}</Alert>}
           <form action={submit}>
-            <footer>
+            <ModalActions>
               <AlertDialog.Close
                 ref={cancel}
                 className={buttonClass('secondary')}
@@ -64,10 +59,10 @@ export function ConfirmDialog({
               >
                 Cancel
               </AlertDialog.Close>
-              <Button variant="danger" type="submit" pending={pending}>
+              <ModalAction variant="danger" type="submit" pending={pending}>
                 {text}
-              </Button>
-            </footer>
+              </ModalAction>
+            </ModalActions>
           </form>
         </AlertDialog.Popup>
       </AlertDialog.Portal>
