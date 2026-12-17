@@ -1,7 +1,7 @@
 import { ChevronDown, SlidersHorizontal } from 'lucide-react'
 import { visibilities, type Visibility } from '@app/video'
 import { ChoiceMenu } from '@/components/ui/menu'
-import { VisibilityLabel, access } from '@/components/visibility'
+import { VisibilityLabel, access } from '@/components/visibility-label'
 import styles from './library.module.css'
 
 const filters = ['all', ...visibilities] as const

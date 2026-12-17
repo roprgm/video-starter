@@ -1,17 +1,75 @@
-.watch { max-width: 990px; padding-top: 33px }
-.back { display: inline-flex; align-items: center; color: var(--muted); gap: 5px; font-size: 14px; margin-bottom: 20px }
-.watch .heading { margin-top: 24px }
-.watch h1 { font-size: 26px; overflow-wrap: anywhere }
-.loadingTitle, .loadingDetails { background: var(--panel); border-radius: 6px }
-.loadingTitle { height: 28px; width: min(60%, 430px); margin-top: 26px }
-.loadingDetails { height: 14px; width: min(42%, 290px); margin-top: 16px }
-.back:hover { color: white }
-.description { margin-top: 24px; color: var(--soft); white-space: pre-wrap; overflow-wrap: anywhere }
+.watch {
+  max-width: 990px;
+  padding-top: 33px;
+}
 
-.placeholder { aspect-ratio: 16 / 9; background: #1c1d21; border-radius: 12px }
+.back {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-bottom: 20px;
+  color: var(--text-muted);
+  font-size: 14px;
+}
+
+.back:hover {
+  color: var(--text-strong);
+}
+
+.watch .heading {
+  margin-top: 24px;
+}
+
+.watch h1 {
+  font-size: 26px;
+  overflow-wrap: anywhere;
+}
+
+.description {
+  margin-top: 24px;
+  color: var(--text-soft);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.placeholder {
+  aspect-ratio: 16 / 9;
+  border-radius: var(--radius-lg);
+  background: var(--surface-card);
+}
+
+.loadingTitle,
+.loadingDetails {
+  border-radius: 6px;
+  background: var(--surface-panel);
+}
+
+.loadingTitle {
+  width: min(60%, 430px);
+  height: 28px;
+  margin-top: 26px;
+}
+
+.loadingDetails {
+  width: min(42%, 290px);
+  height: 14px;
+  margin-top: 16px;
+}
 
 @media (max-width: 600px) {
-  .watch { width: 100%; padding: 25px 18px }
-  .watch h1 { font-size: 22px }
-  .watch :global(.video-player), .watch .placeholder { margin: 0 -18px; --media-border-radius: 0; border-radius: 0 }
+  .watch {
+    width: 100%;
+    padding: 25px 18px;
+  }
+
+  .watch h1 {
+    font-size: 22px;
+  }
+
+  .watch :global(.video-player),
+  .watch .placeholder {
+    margin: 0 -18px;
+    border-radius: 0;
+    --media-border-radius: 0;
+  }
 }

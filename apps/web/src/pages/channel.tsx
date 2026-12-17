@@ -12,7 +12,7 @@ export default function ChannelPage({ loaderData }: Route.ComponentProps) {
   return (
     <>
       <title>Public channel</title>
-      <Library admin={false} {...loaderData} />
+      <Library {...loaderData} />
     </>
   )
 }

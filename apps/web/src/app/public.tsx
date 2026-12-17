@@ -1,7 +1,7 @@
 import { runtime } from '#runtime'
 import type { Route } from './+types/public'
+import { PublicHeader } from './header'
 import { PageOutlet } from './page-outlet'
-import { Header } from './header'
 
 export function loader(args: Route.LoaderArgs) {
   return { canManage: runtime(args).admin }
@@ -10,7 +10,7 @@ export function loader(args: Route.LoaderArgs) {
 export default function PublicSite({ loaderData }: Route.ComponentProps) {
   return (
     <>
-      <Header admin={false} canManage={loaderData.canManage} />
+      <PublicHeader canManage={loaderData.canManage} />
       <PageOutlet />
     </>
   )

@@ -1,18 +1,18 @@
 import { Play } from 'lucide-react'
+import type { ReactNode } from 'react'
 import { Link } from 'react-router'
 import type { Video } from '@app/video'
 import { previewBackground, videoPath } from '@app/video/client'
-import { VisibilityLabel } from '@/components/visibility'
+import { VisibilityLabel } from '@/components/visibility-label'
 import { dateLabel, durationLabel } from '@/lib/format'
 import { watchPath } from '@/paths'
-import { Actions, type OpenDialog } from './actions'
 import styles from './library.module.css'
 import videoStyles from './video.module.css'
 
 type VideoCardProps = {
   video: Video
   admin: boolean
-  openDialog: OpenDialog
+  actions?: ReactNode
   eager: boolean
 }
 
@@ -25,7 +25,7 @@ function preserveFocus(card: HTMLElement) {
   }
 }
 
-export function VideoCard({ video, admin, openDialog, eager }: VideoCardProps) {
+export function VideoCard({ video, admin, actions, eager }: VideoCardProps) {
   const path = watchPath(video.id, admin)
   const loading = eager ? 'eager' : 'lazy'
 
@@ -66,7 +66,7 @@ export function VideoCard({ video, admin, openDialog, eager }: VideoCardProps) {
         </div>
       </div>
 
-      {admin && <Actions video={video} openDialog={openDialog} />}
+      {actions}
     </article>
   )
 }

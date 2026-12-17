@@ -1,45 +1,67 @@
-.search {
-  display: flex;
-  align-items: center;
-  position: relative;
-  width: 100%;
-  padding-inline: 13px 10px;
-  color: var(--muted);
-  background: #18191c;
-  border: 1px solid var(--border);
-  border-radius: 9px;
-  height: 40px;
-}
+@layer controls {
+  .search {
+    position: relative;
+    display: flex;
+    align-items: center;
+    width: 100%;
+    height: var(--control-height);
+    padding-inline: 13px 10px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    background: var(--surface-subtle);
+    color: var(--text-muted);
+  }
 
-.search input {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  padding-inline: 41px;
-  outline: 0;
-  text-overflow: ellipsis;
-  color: #f4f4f7;
-  letter-spacing: -.01em;
-  font-size: 13.5px;
-}
-.search input::placeholder { color: #8e909a }
-.search:focus-within { border-color: #aa93f9 }
-.search kbd {
-  border-radius: 5px;
-  width: 20px;
-  text-align: center;
-  background: #212226;
-  border: 1px solid #37383e;
-  color: #a3a4ac;
-  font: inherit;
-  font-size: 12px;
-  line-height: 19px;
-}
-.search kbd, .search button { margin-left: auto; position: relative }
-.search kbd { pointer-events: none }
+  .search:focus-within {
+    border-color: var(--accent-focus);
+  }
 
-@media (max-width: 600px) {
-  .search { padding-left: 10px }
-  .search input { padding-inline: 35px 30px }
-  .search kbd { display: none }
+  .input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    padding-inline: 41px;
+    outline: 0;
+    color: var(--text);
+    font-size: 13.5px;
+    letter-spacing: -0.01em;
+    text-overflow: ellipsis;
+  }
+
+  .input::placeholder {
+    color: var(--text-placeholder);
+  }
+
+  .shortcut,
+  .clear {
+    position: relative;
+    margin-left: auto;
+  }
+
+  .shortcut {
+    width: 20px;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-xs);
+    background: var(--surface-elevated);
+    color: var(--text-muted);
+    font: inherit;
+    font-size: 12px;
+    line-height: 19px;
+    text-align: center;
+    pointer-events: none;
+  }
+
+  @media (max-width: 600px) {
+    .search {
+      padding-left: 10px;
+    }
+
+    .input {
+      padding-inline: 35px 30px;
+    }
+
+    .shortcut {
+      display: none;
+    }
+  }
 }

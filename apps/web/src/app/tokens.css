@@ -1,0 +1,93 @@
+:root {
+  color-scheme: dark;
+
+  /* Surfaces */
+  --surface-canvas: #101113;
+  --surface-input: #121316;
+  --surface-subtle: #18191c;
+  --surface-panel: #191a1e;
+  --surface-card: #1c1d21;
+  --surface-elevated: #202126;
+  --surface-hover: #24252b;
+  --surface-active: #313239;
+  --surface-segment-active: #34353c;
+  --surface-drop: #17171d;
+  --surface-drop-active: #211d2c;
+  --surface-scrim: #000a;
+  --surface-overlay: #0c0c10a6;
+  --surface-badge: #09090cce;
+
+  /* Borders */
+  --border-subtle: #28292e;
+  --border: #303136;
+  --border-strong: #37383f;
+  --border-hover: #45464d;
+  --border-dashed: #464351;
+  --border-hairline: #ffffff0e;
+
+  /* Text */
+  --text: #f6f6f8;
+  --text-strong: #ffffff;
+  --text-secondary: #e2e2e7;
+  --text-soft: #c9cbd2;
+  --text-muted: #9c9fa9;
+  --text-placeholder: #8e909a;
+  --text-on-accent: #21173a;
+
+  /* Brand & Semantic */
+  --accent: #b6a1ff;
+  --accent-hover: #c5b4ff;
+  --accent-active: #a48afd;
+  --accent-focus: #aa93f9;
+  --accent-surface: #2a243e;
+  --selection-bg: #6747bd;
+  --error: #ff9a94;
+  --error-soft: #ffb7af;
+  --danger: #be4448;
+  --danger-hover: #d34b50;
+  --danger-text: #ff9696;
+  --success: #72d9b2;
+  --status-public: #69d6ad;
+  --status-unlisted: #9eb4ff;
+  --status-private: #e9b579;
+
+  /* Radii */
+  --radius-xs: 5px;
+  --radius-sm: 7px;
+  --radius-md: 9px;
+  --radius-lg: 12px;
+  --radius-xl: 17px;
+  --radius-pill: 999px;
+
+  /* Layout */
+  --width: min(1192px, 88%);
+  --header-height: 76px;
+  --control-height: 40px;
+
+  /* Shadows */
+  --shadow-button: inset 0 1px 0 #ffffff35, 0 2px 6px #0002;
+  --shadow-segment: inset 0 1px 0 #ffffff0f, 0 1px 3px #0003;
+  --shadow-menu: 0 12px 35px #0006;
+
+  /* Layering */
+  --z-modal: 10;
+  --z-menu: 20;
+  --z-toast: 30;
+
+  /* Motion */
+  --duration-fast: 150ms;
+  --duration-base: 200ms;
+  --duration-slow: 300ms;
+}
+
+@media (max-width: 1050px) {
+  :root {
+    --width: 92%;
+  }
+}
+
+@media (max-width: 600px) {
+  :root {
+    --width: calc(100% - 36px);
+  }
+}

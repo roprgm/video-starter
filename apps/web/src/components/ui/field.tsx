@@ -7,29 +7,34 @@ import styles from './field.module.css'
 
 export { Form } from '@base-ui/react/form'
 
-type TextFieldProps = ComponentProps<'input'> & { label: string; validationMessage?: string }
+type FieldValidator = ComponentProps<typeof Field.Root>['validate']
 
-export function TextField({ label, name, validationMessage, ...input }: TextFieldProps) {
+type TextFieldProps = ComponentProps<'input'> & {
+  label: string
+  validate?: FieldValidator
+}
+
+export function TextField({ label, name, validate, ...input }: TextFieldProps) {
   return (
-    <Field.Root name={name} className={styles.field}>
+    <Field.Root name={name} validate={validate} className={styles.field}>
       <Field.Label>{label}</Field.Label>
       <Field.Control className={styles.control} {...input} />
-      {validationMessage && (
-        <Field.Error role="alert" className={feedback.alert}>
-          {validationMessage}
-        </Field.Error>
-      )}
+      <Field.Error role="alert" className={feedback.alert} />
     </Field.Root>
   )
 }
 
-type TextAreaProps = ComponentProps<'textarea'> & { label: string }
+type TextAreaProps = ComponentProps<'textarea'> & {
+  label: string
+  validate?: FieldValidator
+}
 
-export function TextArea({ label, name, ...textarea }: TextAreaProps) {
+export function TextArea({ label, name, validate, ...textarea }: TextAreaProps) {
   return (
-    <Field.Root name={name} className={styles.field}>
+    <Field.Root name={name} validate={validate} className={styles.field}>
       <Field.Label>{label}</Field.Label>
       <Field.Control className={styles.control} render={<textarea {...textarea} />} />
+      <Field.Error role="alert" className={feedback.alert} />
     </Field.Root>
   )
 }
@@ -71,7 +76,9 @@ export function ChoiceField<T extends string>({
           </>
         }
       />
-      <small id={hintId}>{hint}</small>
+      <small id={hintId} className={styles.hint}>
+        {hint}
+      </small>
     </div>
   )
 }

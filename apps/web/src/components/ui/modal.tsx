@@ -1,8 +1,13 @@
 import { Dialog } from '@base-ui/react/dialog'
 import { X } from 'lucide-react'
-import { useLayoutEffect, useRef, type ReactNode } from 'react'
+import { useRef, type ReactNode } from 'react'
 import { buttonClass } from './button'
+import { useFocusFallback, useRegisterModal } from './modal-state'
 import styles from './modal.module.css'
+
+export function ModalFooter({ children }: { children: ReactNode }) {
+  return <footer className={styles.footer}>{children}</footer>
+}
 
 type ModalProps = {
   title: string
@@ -16,12 +21,8 @@ export function Modal({ title, busy, loading = false, close, children }: ModalPr
   const heading = useRef<HTMLHeadingElement>(null)
   const pending = busy || loading
 
-  // Disabling or replacing the action button can leave focus outside the dialog.
-  useLayoutEffect(() => {
-    if (document.activeElement === document.body) {
-      heading.current?.focus()
-    }
-  }, [pending])
+  useRegisterModal()
+  useFocusFallback(heading, pending)
 
   function handleOpenChange(open: boolean, details: Dialog.Root.ChangeEventDetails) {
     if (busy) {

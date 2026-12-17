@@ -1,23 +1,13 @@
-import {
-  ArrowDownWideNarrow,
-  ChevronDown,
-  Film,
-  LayoutGrid,
-  List,
-  Upload,
-} from 'lucide-react'
-import { useState } from 'react'
-import { Link, useLocation } from 'react-router'
+import { ArrowDownWideNarrow, ChevronDown, Film, LayoutGrid, List } from 'lucide-react'
+import { useState, type ReactNode } from 'react'
+import { useLocation } from 'react-router'
 import type { Video } from '@app/video'
 import { useVideos } from '@app/video/react'
 import { invalidateVideos } from '@app/video/upload'
-import { Button, buttonClass } from '@/components/ui/button'
+import { Button } from '@/components/ui/button'
 import { ChoiceMenu } from '@/components/ui/menu'
 import { SearchField } from '@/components/ui/search-field'
 import { SegmentedControl } from '@/components/ui/segmented-control'
-import { paths } from '@/paths'
-import { useVideoDialog } from './actions'
-import { VisibilityFilter, type Filter } from './filters'
 import { saveLibraryLayout, type Layout } from './library-layout'
 import { useVideoOptions } from './use-video-options'
 import { VideoCard } from './video-card'
@@ -66,7 +56,6 @@ function ViewOptions({ sort, onSort, layout, onLayout }: ViewOptionsProps) {
       />
 
       <SegmentedControl
-        className={styles.layout}
         label="Video layout"
         options={layouts}
         value={layout}
@@ -89,29 +78,50 @@ function useLibrary(admin: boolean, initial?: Video[]) {
   })
 }
 
-type LibraryProps = { admin: boolean; initial?: Video[]; initialLayout: Layout }
+export type LibraryProps = {
+  admin?: boolean
+  initial?: Video[]
+  initialLayout: Layout
+  headerAction?: ReactNode
+  filterControl?: ReactNode
+  hasExtraFilter?: boolean
+  matchesFilter?: (video: Video) => boolean
+  onClearExtraFilter?: () => void
+  renderCardActions?: (video: Video) => ReactNode
+  emptyAction?: ReactNode
+  dialog?: ReactNode
+}
 
-export function Library({ admin, initial, initialLayout }: LibraryProps) {
+export function Library({
+  admin = false,
+  initial,
+  initialLayout,
+  headerAction,
+  filterControl,
+  hasExtraFilter = false,
+  matchesFilter,
+  onClearExtraFilter,
+  renderCardActions,
+  emptyAction,
+  dialog,
+}: LibraryProps) {
   const { videos: data, error, loading } = useLibrary(admin, initial)
   const [search, setSearch] = useState('')
-  const [filter, setFilter] = useState<Filter>('all')
   const [sort, setSort] = useState<Sort>('Newest first')
   const [layout, setLayout] = useState(initialLayout)
 
-  const { openDialog, dialog } = useVideoDialog(invalidateVideos)
   const heading = admin ? 'Video library' : 'Public channel'
-
   const query = search.trim().toLowerCase()
   const videos = data
     ?.filter(video => {
-      const matchesVisibility = filter === 'all' || filter === video.visibility
-      return matchesVisibility && video.title.toLowerCase().includes(query)
+      const allowed = matchesFilter ? matchesFilter(video) : true
+      return allowed && video.title.toLowerCase().includes(query)
     })
     .sort(sorts[sort])
 
   function clearFilters() {
     setSearch('')
-    setFilter('all')
+    onClearExtraFilter?.()
   }
 
   function changeLayout(mode: Layout) {
@@ -126,44 +136,41 @@ export function Library({ admin, initial, initialLayout }: LibraryProps) {
           {heading}
           {data && <span className="count">{videos?.length}</span>}
         </h1>
-        {admin && (
-          <Link className={buttonClass('primary')} to={paths.uploads}>
-            <Upload size={17} />
-            Upload video
-          </Link>
-        )}
+        {headerAction}
       </div>
 
       <div className={styles.controls}>
         <div className={styles.search}>
           <SearchField label="Search videos" value={search} onChange={setSearch} />
         </div>
-        {admin && <VisibilityFilter filter={filter} onChange={setFilter} />}
+        {filterControl}
         <ViewOptions sort={sort} onSort={setSort} layout={layout} onLayout={changeLayout} />
       </div>
 
       {error && (
         <div className={videoStyles.refreshError} role="alert">
           <p>{error}</p>
-          <Button variant="secondary" disabled={loading} onClick={invalidateVideos}>
+          <Button variant="secondary" pending={loading} onClick={invalidateVideos}>
             Try again
           </Button>
         </div>
       )}
 
       <div className={styles[layout]}>
-        {!data && !error && [1, 2, 3].map(key => (
-          <div key={key} className={styles.card}>
-            <div className={styles.cover} />
-          </div>
-        ))}
+        {!data &&
+          !error &&
+          [1, 2, 3].map(key => (
+            <div key={key} className={styles.card}>
+              <div className={styles.cover} />
+            </div>
+          ))}
         {videos?.map((video, i) => (
           <VideoCard
             key={video.id}
             video={video}
             admin={admin}
             eager={i < 6}
-            openDialog={openDialog}
+            actions={renderCardActions?.(video)}
           />
         ))}
       </div>
@@ -172,16 +179,12 @@ export function Library({ admin, initial, initialLayout }: LibraryProps) {
         <section className="empty">
           <Film size={34} />
           <h2>No videos found</h2>
-          {(search || filter !== 'all') && (
+          {(search || hasExtraFilter) && (
             <Button variant="secondary" onClick={clearFilters}>
               Clear filters
             </Button>
           )}
-          {admin && !data?.length && (
-            <Link to={paths.uploads} className={buttonClass('primary')}>
-              Upload your first video
-            </Link>
-          )}
+          {!data?.length && emptyAction}
         </section>
       )}
       {dialog}

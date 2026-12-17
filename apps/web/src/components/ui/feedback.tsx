@@ -22,13 +22,17 @@ export function notify(message: string) {
 function Notices() {
   const { toasts } = Toast.useToastManager()
   return (
-    <Toast.Viewport>
-      {toasts.map(toast => (
-        <Toast.Root key={toast.id} toast={toast} className={styles.toast}>
-          <Toast.Title />
-        </Toast.Root>
-      ))}
-    </Toast.Viewport>
+    <Toast.Portal>
+      <Toast.Viewport className={styles.viewport}>
+        {toasts.map(toast => (
+          <Toast.Root key={toast.id} toast={toast} className={styles.toast}>
+            <Toast.Content>
+              <Toast.Title />
+            </Toast.Content>
+          </Toast.Root>
+        ))}
+      </Toast.Viewport>
+    </Toast.Portal>
   )
 }
 

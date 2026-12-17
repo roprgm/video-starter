@@ -1,8 +1,20 @@
-import { Input } from '@base-ui/react/input'
 import { Search, X } from 'lucide-react'
 import { useEffect, useRef } from 'react'
 import { Button } from './button'
+import { hasOpenModal } from './modal-state'
 import styles from './search-field.module.css'
+
+function isEditableTarget(target: EventTarget | null) {
+  if (!(target instanceof HTMLElement)) {
+    return false
+  }
+  return (
+    target.isContentEditable ||
+    target instanceof HTMLInputElement ||
+    target instanceof HTMLTextAreaElement ||
+    target instanceof HTMLSelectElement
+  )
+}
 
 type SearchFieldProps = {
   label: string
@@ -19,8 +31,7 @@ export function SearchField({ label, value, onChange }: SearchFieldProps) {
       if (event.key !== '/' || modified || event.defaultPrevented) {
         return
       }
-      const editing = document.activeElement?.closest('input, textarea, [contenteditable]')
-      if (editing || document.querySelector(':modal, [role=dialog]')) {
+      if (isEditableTarget(event.target) || hasOpenModal()) {
         return
       }
       event.preventDefault()
@@ -39,17 +50,23 @@ export function SearchField({ label, value, onChange }: SearchFieldProps) {
   return (
     <div className={styles.search}>
       <Search size={18} />
-      <Input
+      <input
         ref={input}
+        className={styles.input}
         placeholder={label}
         aria-label={label}
         aria-keyshortcuts="/"
         value={value}
         onChange={event => onChange(event.target.value)}
       />
-      {!value && <kbd>/</kbd>}
+      {!value && <kbd className={styles.shortcut}>/</kbd>}
       {value && (
-        <Button variant="plain" aria-label="Clear search" onClick={clear}>
+        <Button
+          variant="plain"
+          className={styles.clear}
+          aria-label="Clear search"
+          onClick={clear}
+        >
           <X size={15} />
         </Button>
       )}

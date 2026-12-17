@@ -1,15 +1,12 @@
 import { LockKeyhole } from 'lucide-react'
-import { useRef } from 'react'
-import { useNavigate } from 'react-router'
+import type { ReactNode, RefObject } from 'react'
 import type { Video } from '@app/video'
 import { VideoPlayer } from '@app/video/player'
 import { useVideo } from '@app/video/react'
 import { invalidateVideos } from '@app/video/upload'
 import { Button } from '@/components/ui/button'
-import { VisibilityLabel } from '@/components/visibility'
+import { VisibilityLabel } from '@/components/visibility-label'
 import { dateLabel, durationLabel, fileSize } from '@/lib/format'
-import { paths } from '@/paths'
-import { Actions, useVideoDialog } from './actions'
 import { useVideoOptions } from './use-video-options'
 import { BackLink, WatchSkeleton } from './watch-skeleton'
 import videoStyles from './video.module.css'
@@ -41,38 +38,31 @@ function VideoMetadata({ video, admin }: { video: Video; admin: boolean }) {
   )
 }
 
-type WatchProps = { admin: boolean; initial: Video }
+type WatchProps = {
+  admin: boolean
+  initial: Video
+  pageRef?: RefObject<HTMLElement | null>
+  renderActions?: (video: Video) => ReactNode
+  dialog?: ReactNode
+}
 
-export function Watch({ admin, initial }: WatchProps) {
-  const page = useRef<HTMLElement>(null)
-  const navigate = useNavigate()
+export function Watch({ admin, initial, pageRef, renderActions, dialog }: WatchProps) {
   const options = useVideoOptions(admin, initial)
   const { video, error, loading } = useVideo(initial.id, options)
-
-  function refresh(deleted?: boolean) {
-    // A delete response can arrive after the visitor has left this video.
-    if (deleted && page.current) {
-      navigate(paths.library, { replace: true })
-      return
-    }
-    invalidateVideos()
-  }
-
-  const { openDialog, dialog } = useVideoDialog(refresh)
 
   if (!video && !error) {
     return <WatchSkeleton admin={admin} />
   }
 
   return (
-    <main ref={page} className={styles.watch} tabIndex={-1}>
+    <main ref={pageRef} className={styles.watch} tabIndex={-1}>
       <BackLink admin={admin} />
 
       {error && !video && (
         <div className="empty" role="alert">
           <LockKeyhole />
           <h2>{error}</h2>
-          <Button variant="secondary" disabled={loading} onClick={invalidateVideos}>
+          <Button variant="secondary" pending={loading} onClick={invalidateVideos}>
             Try again
           </Button>
         </div>
@@ -92,7 +82,7 @@ export function Watch({ admin, initial }: WatchProps) {
           {error && (
             <div className={videoStyles.refreshError} role="alert">
               <p>Could not refresh video details. Playback can continue.</p>
-              <Button variant="secondary" disabled={loading} onClick={invalidateVideos}>
+              <Button variant="secondary" pending={loading} onClick={invalidateVideos}>
                 Try again
               </Button>
             </div>
@@ -100,7 +90,7 @@ export function Watch({ admin, initial }: WatchProps) {
 
           <div className={`row ${styles.heading}`}>
             <h1>{video.title}</h1>
-            {admin && <Actions video={video} openDialog={openDialog} />}
+            {renderActions?.(video)}
           </div>
           <VideoMetadata video={video} admin={admin} />
           {video.description && <p className={styles.description}>{video.description}</p>}

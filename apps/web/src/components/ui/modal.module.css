@@ -1,25 +1,58 @@
-.backdrop { position: fixed; inset: 0; z-index: 10; background: #000a; backdrop-filter: blur(4px) }
-.modal {
-  position: fixed;
-  inset: 0;
-  z-index: 10;
-  margin: auto;
-  width: min(92vw, 478px);
-  height: fit-content;
-  max-height: 92dvh;
-  overflow: auto;
-  border: 1px solid #37383f;
-  border-radius: 17px;
-  background: var(--panel);
-  display: grid;
-  gap: 24px;
-  padding: 24px 26px;
-  overflow-wrap: anywhere;
-}
-.heading { display: flex; align-items: center; justify-content: space-between; gap: 16px }
-.modal footer { display: flex; flex-wrap: wrap; justify-content: end; gap: 10px }
-.modal footer button:last-child { min-width: 10em }
+@layer controls {
+  .backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: var(--z-modal);
+    background: var(--surface-scrim);
+    backdrop-filter: blur(4px);
+  }
 
-@media (max-width: 600px) {
-  .modal { padding: 20px }
+  @supports (-webkit-touch-callout: none) {
+    .backdrop {
+      position: absolute;
+    }
+  }
+
+  .modal {
+    position: fixed;
+    inset: 0;
+    z-index: var(--z-modal);
+    display: grid;
+    gap: 24px;
+    width: min(92vw, 478px);
+    height: fit-content;
+    max-height: 92dvh;
+    margin: auto;
+    padding: 24px 26px;
+    overflow: auto;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-xl);
+    background: var(--surface-panel);
+    overflow-wrap: anywhere;
+  }
+
+  .heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+
+  .footer {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: end;
+    gap: 10px;
+  }
+
+  .footer > :last-child,
+  .primaryAction {
+    min-width: 10em;
+  }
+
+  @media (max-width: 600px) {
+    .modal {
+      padding: 20px;
+    }
+  }
 }

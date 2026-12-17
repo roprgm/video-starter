@@ -10,9 +10,16 @@ import {
 import { Button } from '@/components/ui/button'
 import { Alert } from '@/components/ui/feedback'
 import { Form, TextArea, TextField } from '@/components/ui/field'
-import { Modal } from '@/components/ui/modal'
+import { Modal, ModalFooter } from '@/components/ui/modal'
 import { VisibilityField } from '@/components/visibility'
 import styles from './video.module.css'
+
+function validateTitle(value: unknown) {
+  if (typeof value !== 'string' || !value.trim()) {
+    return 'Enter a title with at least one non-space character.'
+  }
+  return null
+}
 
 type EditorProps = {
   video: Video
@@ -32,11 +39,10 @@ function Editor({ video, busy, onSave }: EditorProps) {
       <TextField
         name="title"
         label="Title"
-        required
-        pattern=".*\S.*"
+        aria-required="true"
         maxLength={150}
         defaultValue={video.title}
-        validationMessage="Enter a title with at least one non-space character."
+        validate={validateTitle}
       />
       <TextArea
         name="description"
@@ -129,7 +135,7 @@ export function EditDialog({ id, onSave, close }: EditDialogProps) {
       )}
       <Alert>{failure}</Alert>
 
-      <footer>
+      <ModalFooter>
         <Button variant="secondary" disabled={saving} onClick={close}>
           Cancel
         </Button>
@@ -143,7 +149,7 @@ export function EditDialog({ id, onSave, close }: EditDialogProps) {
             {saveLabel}
           </Button>
         )}
-      </footer>
+      </ModalFooter>
     </Modal>
   )
 }

@@ -13,7 +13,6 @@ import { getPublicationRevision } from '@app/video/upload'
 import { icon } from '@/app/icon'
 import '@/app/styles.css'
 import { Button, buttonClass } from '@/components/ui/button'
-import { Notifications } from '@/components/ui/feedback'
 
 export function loader() {
   return { revision: 0 }
@@ -43,7 +42,7 @@ export function Layout({ children }: { children: ReactNode }) {
         <Links />
       </head>
       <body>
-        {children}
+        <div className="appRoot">{children}</div>
         <ScrollRestoration />
         <Scripts />
       </body>
@@ -64,7 +63,7 @@ export function ErrorBoundary() {
     <main className="empty">
       <h1>{heading}</h1>
       {retryable && (
-        <Button variant="secondary" disabled={state !== 'idle'} onClick={() => revalidate()}>
+        <Button variant="secondary" pending={state !== 'idle'} onClick={() => revalidate()}>
           Try again
         </Button>
       )}
@@ -76,10 +75,5 @@ export function ErrorBoundary() {
 }
 
 export default function App() {
-  return (
-    <>
-      <Outlet />
-      <Notifications />
-    </>
-  )
+  return <Outlet />
 }

@@ -1,8 +1,8 @@
 import { Activity } from 'react'
 import { matchPath, useMatch } from 'react-router'
 import { Uploads } from '@/features/upload/uploads'
-import { Library } from '@/features/videos/library'
 import { libraryLayout } from '@/features/videos/library-layout'
+import { StudioLibrary } from '@/features/videos/studio-library'
 import { paths } from '@/paths'
 import { runtime } from '#runtime'
 import type { Route } from './+types/workspace'
@@ -25,7 +25,7 @@ export default function Workspace({ loaderData }: Route.ComponentProps) {
   return (
     <>
       <Activity mode={mode}>
-        <Library admin {...loaderData} />
+        <StudioLibrary {...loaderData} />
       </Activity>
       {uploading && <Uploads />}
     </>

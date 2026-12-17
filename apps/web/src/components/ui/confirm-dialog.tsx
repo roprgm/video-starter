@@ -1,7 +1,8 @@
 import { AlertDialog } from '@base-ui/react/alert-dialog'
-import { useActionState, useLayoutEffect, useRef } from 'react'
+import { useActionState, useRef } from 'react'
 import { Button, buttonClass } from './button'
 import { Alert } from './feedback'
+import { useFocusFallback, useRegisterModal } from './modal-state'
 import styles from './modal.module.css'
 
 type ConfirmDialogProps = {
@@ -32,11 +33,8 @@ export function ConfirmDialog({
     }
   }, '')
 
-  useLayoutEffect(() => {
-    if (!pending && failure && document.activeElement === document.body) {
-      cancel.current?.focus()
-    }
-  }, [failure, pending])
+  useRegisterModal()
+  useFocusFallback(cancel, failure, !pending && Boolean(failure))
 
   function handleOpenChange(open: boolean, details: AlertDialog.Root.ChangeEventDetails) {
     if (pending) {
@@ -56,7 +54,7 @@ export function ConfirmDialog({
           <AlertDialog.Description>{description}</AlertDialog.Description>
           {!pending && <Alert>{failure}</Alert>}
           <form action={submit}>
-            <footer>
+            <footer className={styles.footer}>
               <AlertDialog.Close
                 ref={cancel}
                 className={buttonClass('secondary')}
@@ -64,7 +62,12 @@ export function ConfirmDialog({
               >
                 Cancel
               </AlertDialog.Close>
-              <Button variant="danger" type="submit" pending={pending}>
+              <Button
+                variant="danger"
+                type="submit"
+                className={styles.primaryAction}
+                pending={pending}
+              >
                 {text}
               </Button>
             </footer>
