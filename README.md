@@ -13,7 +13,7 @@ bun install
 bun run dev:local
 ```
 
-Open [Uploads](http://localhost:5173/uploads) in Chrome. Drop in a short MP4. Keep the automatic thumbnail or [choose a frame](docs/development.md#uploads). Click **Upload 1 video**. Keep the tab open until **View video** appears.
+Open [Uploads](http://localhost:5173/uploads) in Chrome. Drop in a short MP4. Click its thumbnail to [trim, crop, rotate or choose a cover](docs/development.md#edit-a-clip). Click **Upload 1 video**. Keep the tab open until **View video** appears.
 
 Play the video and hover over the timeline to preview each second. Videos start private. Choose **Public** to share one on [your channel](http://localhost:5173/channel).
 

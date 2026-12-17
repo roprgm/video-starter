@@ -159,3 +159,64 @@ test('manual preview saves the latest frame after rapid seeks', async ({ page })
   await edit.click()
   await expect(slider).toHaveValue('10')
 })
+
+test('trim, rotate and reframe a clip before publishing both qualities with audio', async ({
+  page,
+  request,
+}) => {
+  await page.goto('/uploads')
+  const clip = await videoFile(page)
+  await page.locator('input[type=file]').setInputFiles(clip)
+  const button = (name: string) => page.getByRole('button', { name, exact: true })
+  const slider = (name: string) => page.getByRole('slider', { name, exact: true })
+  await button('Edit video fixture.mp4').click()
+  await expect(slider('Trim start')).toBeEnabled()
+  await button('Rotate clockwise').click()
+  await button('4:5').click()
+  await slider('Vertical position').fill('0')
+  for (let i = 0; i < 3; i++) {
+    await slider('Trim start').press('Shift+ArrowRight')
+    await slider('Trim end').press('Shift+ArrowLeft')
+  }
+  await expect(slider('Trim start')).toHaveAttribute('aria-valuenow', '3')
+  await expect(button('Save changes')).toBeEnabled()
+  await expect(page.getByRole('img', { name: 'Selected thumbnail' })).toBeVisible()
+  await slider('Thumbnail time').fill('4')
+  await button('Use frame').click()
+  await button('Save changes').click()
+  await expect(page.getByText('720 × 900')).toBeVisible()
+  await button('Edit video fixture.mp4').click()
+  await expect(slider('Thumbnail time')).toHaveValue('4')
+  await button('Reset').click()
+  await expect(button('Original')).toHaveAttribute('aria-pressed', 'true')
+  await button('Cancel').click()
+
+  const first = Promise.withResolvers<void>()
+  const release = Promise.withResolvers<void>()
+  await page.route('**/sign', async route => {
+    first.resolve()
+    await release.promise
+    await route.abort()
+  }, { times: 1 })
+  await button('Upload 1 video').click()
+  await first.promise
+  await button('Pause').click()
+  release.resolve()
+  await page.reload()
+  await page.locator('li input[type=file]').setInputFiles(clip)
+  const link = page.getByRole('link', { name: 'View video' })
+  await expect(link).toBeVisible({ timeout: 35000 })
+  const path = await link.getAttribute('href')
+  const base = '/api/admin' + path
+  const result = await request.get(base)
+  expect(await result.json()).toMatchObject({ duration: 6, heights: [480, 720] })
+  const manifest = await (await request.get(base + '/master.m3u8')).text()
+  expect(manifest).toContain('RESOLUTION=720x900')
+  expect(manifest).toContain('RESOLUTION=480x600')
+  expect(manifest).toContain('TYPE=AUDIO')
+  const timeline = await (await request.get(base + '/timeline.vtt')).text()
+  expect(timeline.match(/-->/g)).toHaveLength(6)
+  // At 4s the moving bar is centered after clockwise rotation and top-aligned crop.
+  expect(await posterRed(page, path, 50)).toBeGreaterThan(140)
+  expect(await posterRed(page, path, 80)).toBeLessThan(80)
+})

@@ -1,7 +1,7 @@
 @layer features {
   .body {
     display: grid;
-    grid-template-columns: minmax(0, 2fr) minmax(260px, 1fr);
+    grid-template-columns: minmax(0, 2fr) minmax(296px, 1fr);
     gap: 22px;
     min-height: 0;
     overflow: auto;
@@ -11,10 +11,10 @@
   .details {
     display: grid;
     align-content: start;
-    gap: 16px;
+    gap: 12px;
     min-width: 0;
   }
-  .details :is(input, textarea, button) {
+  .details > div:not(:first-child) :is(input, textarea, button) {
     padding: 9px 11px;
     font-size: 14px;
   }
@@ -28,10 +28,14 @@
     gap: 14px;
     font-size: 14px;
   }
-  .poster img {
+  .thumbnail {
+    container-type: size;
+    overflow: hidden;
+    display: grid;
+    place-items: center;
     width: 116px;
     aspect-ratio: 16 / 9;
-    object-fit: cover;
+
     border-radius: var(--radius-item);
     background: var(--surface-input);
   }

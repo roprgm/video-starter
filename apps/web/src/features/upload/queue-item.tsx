@@ -14,7 +14,8 @@ import { Button } from '@/components/ui/button'
 import { durationLabel, fileSize } from '@/lib/format'
 import { watchPath } from '@/paths'
 import { VisibilityLabel } from '@/components/visibility'
-import { ClipEditor } from './clip-editor'
+import { framing } from '@app/video/editor'
+import { EditUpload } from './edit-upload'
 import { Review } from './review'
 import styles from './queue-item.module.css'
 
@@ -163,7 +164,9 @@ export function QueueItem({ item }: { item: Item }) {
   const stopping = state === 'stopping' || state === 'stop-failed'
   const checking = draft && !draft.info && !draft.error
   const missing = draft?.info && !draft.heights.length
-  const duration = draft?.info?.duration
+  const trim = draft?.edits?.trim
+  const duration = trim ? trim.end - trim.start : draft?.info?.duration
+  const sizeAfterCrop = draft?.info && framing(draft.info, draft.edits).crop
   let action = 'Cancel'
   if (draft) {
     action = 'Remove'
@@ -190,12 +193,12 @@ export function QueueItem({ item }: { item: Item }) {
           </Button>
         )}
       </div>
-      {draft && choosing && <ClipEditor draft={draft} close={() => setChoosing(false)} />}
+      {draft && choosing && <EditUpload draft={draft} close={() => setChoosing(false)} />}
       <strong className={styles.name} title={tooltip}>{displayName}</strong>
       <div className={styles.meta}>
         <span>{fileSize(size)}</span>
-        {draft?.info && !missing && (
-          <span>{draft.info.width} × {draft.info.height}</span>
+        {sizeAfterCrop && !missing && (
+          <span>{sizeAfterCrop.width} × {sizeAfterCrop.height}</span>
         )}
         {missing && <span role="alert">Select a resolution</span>}
         {entry && <VisibilityLabel value={entry.visibility} />}
