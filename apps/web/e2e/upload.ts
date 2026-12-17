@@ -1,13 +1,13 @@
 import { expect, type Page } from '@playwright/test'
 
-export async function videoFile(page: Page, name = 'fixture.mp4', fps?: number) {
+export async function videoFile(page: Page, name = 'fixture.mp4', fps?: number, start?: number) {
   // Load the generator through Vite so WebCodecs runs in the same Chrome session as the test.
   const bytes = await page.evaluate(
-    async ({ path, fps }) => {
+    async ({ path, fps, start }) => {
       const { createClip }: typeof import('./clip') = await import(path)
-      return createClip(fps)
+      return createClip(fps, start)
     },
-    { path: '/e2e/clip.ts', fps },
+    { path: '/e2e/clip.ts', fps, start },
   )
 
   return { name, mimeType: 'video/mp4', buffer: Buffer.from(bytes) }

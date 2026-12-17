@@ -82,6 +82,9 @@ test('drop files locally and publish only the chosen high resolution', async ({
   expect(await timeline.text()).toContain('00:00:11.000 --> 00:00:12.000')
   await expect(page.getByText('1 of 1 ready')).toBeVisible()
   await expect(review).toContainText('invalid.mp4')
+  expect(await page.evaluate(() => window.dispatchEvent(new Event('beforeunload', {
+    cancelable: true,
+  })))).toBe(true)
   await review.getByRole('button', { name: 'Remove invalid.mp4' }).click()
   await expect(review.getByRole('listitem')).toHaveCount(1)
 })
@@ -102,11 +105,14 @@ test('pause and resume a low-only upload without adding another quality', async 
     },
     { times: 1 },
   )
-  await page.locator('input[type=file]').setInputFiles(await videoFile(page, 'cut.mp4', 25))
+  await page.locator('input[type=file]').setInputFiles(await videoFile(page, 'cut.mp4', 25, 2))
   await page.getByRole('button', { name: 'Edit video cut.mp4' }).click()
   const slider = page.getByRole('slider', { name: 'Thumbnail time' })
   await expect(slider).toBeEnabled()
+  await page.getByRole('button', { name: 'Play preview' }).click()
+  await page.getByRole('button', { name: 'Pause preview' }).click()
   await slider.fill('0.25')
+  await expect(page.locator('video')).toHaveJSProperty('currentTime', 2.25)
   await page.getByRole('button', { name: 'Use frame' }).click()
   await expect(page.getByText('0:00.24', { exact: true })).toBeVisible()
   await page.getByRole('button', { name: 'Save changes' }).click()
@@ -122,4 +128,25 @@ test('pause and resume a low-only upload without adding another quality', async 
   expect((await result.json()).heights).toEqual([480])
   // At 25 fps the first dark frame starts at 0.24 s, exactly where the intro ends.
   expect(await posterRed(page, path, 50)).toBeLessThan(80)
+})
+
+test('manual preview saves the latest frame after rapid seeks', async ({ page }) => {
+  await page.goto('/uploads')
+  await page.locator('input[type=file]').setInputFiles(await videoFile(page))
+  const edit = page.getByRole('button', { name: 'Edit video fixture.mp4' })
+  await edit.click()
+  await page.locator('video').evaluate((video: HTMLVideoElement) => {
+    video.src = 'data:video/mp4,unsupported'
+  })
+  await expect(page.getByText('Playback unavailable.', { exact: false })).toBeVisible()
+  const slider = page.getByRole('slider', { name: 'Thumbnail time' })
+  const choose = page.getByRole('button', { name: 'Use frame' })
+  await expect(choose).toBeEnabled()
+  for (const time of ['5', '1', '8', '2', '10']) {
+    await slider.fill(time)
+  }
+  await choose.click()
+  await page.getByRole('button', { name: 'Save changes' }).click()
+  await edit.click()
+  await expect(slider).toHaveValue('10')
 })

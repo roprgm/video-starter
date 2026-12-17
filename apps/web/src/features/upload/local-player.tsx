@@ -10,6 +10,8 @@ type Frames = Awaited<ReturnType<typeof openFrames>>
 
 type PlayerProps = {
   file: File
+  start: number
+  durationHint?: number
   initialTime: number
   reading: boolean
   setReading: (reading: boolean) => void
@@ -22,7 +24,15 @@ export function frameTime(seconds: number) {
   return `${durationLabel(Math.floor(ticks / 100))}.${fraction}`
 }
 
-export function LocalPlayer({ file, initialTime, reading, setReading, choose }: PlayerProps) {
+export function LocalPlayer({
+  file,
+  start,
+  durationHint,
+  initialTime,
+  reading,
+  setReading,
+  choose,
+}: PlayerProps) {
   const video = useRef<HTMLVideoElement>(null)
   const strip = useRef<HTMLCanvasElement>(null)
   const fallback = useRef<HTMLCanvasElement>(null)
@@ -35,21 +45,16 @@ export function LocalPlayer({ file, initialTime, reading, setReading, choose }: 
   const [loaded, setLoaded] = useState(false)
   const [manual, setManual] = useState(false)
   const [error, setError] = useState('')
-  const duration = frames?.duration ?? 0
+  const duration = frames?.duration ?? durationHint ?? 0
 
   useEffect(() => {
     const media = video.current!
     const url = URL.createObjectURL(file)
     const controller = new AbortController()
     const { signal } = controller
+    media.src = url
     openFrames(file, signal).then(source => {
       if (!signal.aborted && strip.current) {
-        // Native playback can expose absolute timestamps. The encoder uses a zero-based clock.
-        if (source.start > 0) {
-          setManual(true)
-        } else {
-          media.src = url
-        }
         setFrames(source)
         // The filmstrip is optional. Seeking still works when a sample cannot be decoded.
         void source.drawStrip(strip.current).catch(() => {})
@@ -107,7 +112,7 @@ export function LocalPlayer({ file, initialTime, reading, setReading, choose }: 
     const media = video.current!
     media.pause()
     if (!manual) {
-      media.currentTime = value
+      media.currentTime = value + start
     }
     setTime(value)
   }
@@ -118,6 +123,9 @@ export function LocalPlayer({ file, initialTime, reading, setReading, choose }: 
     }
     const media = video.current!
     if (media.paused) {
+      if (media.ended) {
+        media.currentTime = start
+      }
       void media.play().catch(reason => {
         if (reason.name !== 'AbortError') {
           setManual(true)
@@ -142,7 +150,7 @@ export function LocalPlayer({ file, initialTime, reading, setReading, choose }: 
     }
     setReading(true)
     try {
-      const { image, timestamp } = await frames.read(media.currentTime)
+      const { image, timestamp } = await frames.read(media.currentTime - start)
       const canvas = document.createElement('canvas')
       canvas.width = image.width
       canvas.height = image.height
@@ -170,12 +178,13 @@ export function LocalPlayer({ file, initialTime, reading, setReading, choose }: 
           muted={muted}
           aria-label="Local video preview"
           onLoadedMetadata={event => {
-            event.currentTarget.currentTime = initialTime
+            // The editor and encoder use elapsed time from the first source timestamp.
+            event.currentTarget.currentTime = initialTime + start
             setLoaded(true)
           }}
           onTimeUpdate={event => {
             if (!manual) {
-              setTime(event.currentTarget.currentTime)
+              setTime(Math.max(0, event.currentTarget.currentTime - start))
             }
           }}
           onPlay={() => setPlaying(true)}
@@ -188,7 +197,12 @@ export function LocalPlayer({ file, initialTime, reading, setReading, choose }: 
       <div className={styles.transport}>
         {!manual && (
           <>
-            <Button variant="icon" aria-label={playLabel} disabled={!available} onClick={toggle}>
+            <Button
+              variant="icon"
+              aria-label={playLabel}
+              disabled={!loaded || reading}
+              onClick={toggle}
+            >
               {playing && <Pause size={17} />}
               {!playing && <Play size={17} />}
             </Button>

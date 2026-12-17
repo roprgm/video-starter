@@ -33,7 +33,7 @@ export async function analyze(file: File, signal: AbortSignal) {
     canvas.getContext('2d')!.drawImage(frame.canvas, 0, 0)
     const preview = canvas.toDataURL('image/jpeg', 0.8)
     const duration = end == null ? undefined : end - start
-    return { width, height, duration, heights, preview }
+    return { width, height, start, duration, heights, preview }
   } finally {
     signal.removeEventListener('abort', dispose)
     dispose()
@@ -59,7 +59,6 @@ export async function openFrames(file: File, signal: AbortSignal) {
       poolSize: 1,
     })
     return {
-      start,
       duration: end - start,
       async drawStrip(canvas: HTMLCanvasElement) {
         const tiles = 10

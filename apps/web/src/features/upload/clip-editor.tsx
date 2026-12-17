@@ -30,6 +30,8 @@ export function ClipEditor({ draft, close }: { draft: Draft; close: () => void }
       <div className={styles.body}>
         <LocalPlayer
           file={draft.file}
+          start={draft.info?.start ?? 0}
+          durationHint={draft.info?.duration}
           initialTime={draft.posterTime ?? 0}
           reading={reading}
           setReading={setReading}

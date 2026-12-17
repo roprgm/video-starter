@@ -86,7 +86,9 @@ export function invalidateVideos() {
 }
 
 function protectUpload(event: BeforeUnloadEvent) {
-  event.preventDefault()
+  if (queue.some(item => isDraft(item) ? !item.error : inProgress(item))) {
+    event.preventDefault()
+  }
 }
 
 function publish(items: QueueItem[]) {
