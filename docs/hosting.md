@@ -1,5 +1,7 @@
 # Hosting Video Starter
 
+## Before hosting
+
 **There are no user accounts.** Keep the dev server on localhost. The [Worker](../wrangler.jsonc) enables administration for branch previews. Production uses its own settings. Protect the entire deployment, including its `workers.dev` hostname, before setting `ENABLE_ADMIN=true`. Verify that signed-out requests cannot reach the studio or its API.
 
 For direct S3 transfers only, keep credentials in Worker secrets and allow the deployed origin in bucket CORS. The Worker runs [cleanup](../packages/video/server/cleanup.ts) hourly. Schedule the same job on other hosts, including when using a bucket with Vite. Abandoned uploads expire after 24 hours and published qualities are retained.

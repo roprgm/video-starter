@@ -4,7 +4,9 @@ Follow the [local setup](../README.md#try-it-locally) first. Run commands from t
 
 ## Uploads
 
-Drop two short 720p MP4s on the Uploads page. Each file gets a queue row. Select resolutions, visibility and a thumbnail for each video. Changes stay local until you confirm the upload. Reloading discards unsubmitted drafts.
+Drop two short 720p MP4s on the Uploads page. Use **+** to add more files. Choose resolutions and visibility in each video’s queue row.
+
+Click a thumbnail to open **Edit video**. Play the clip or drag along the filmstrip, then click **Use frame**. If the browser can’t play the file, you can still preview individual frames on the timeline. Edit the title and description if needed. **Save changes** updates the row. **Cancel** discards your edits. Reloading discards unsubmitted drafts.
 
 Click **Upload 2 videos**. No video data is sent before confirmation. Invalid files stay in the queue for removal. Confirmed rows lock their settings and process one at a time. The rows should keep their positions and heights through publication. Keep the tab open. You can browse the library while it processes. Check both videos for the selected visibility and poster. Hover over the timeline of a newly uploaded video with motion. The preview should change every second as you move along the timeline.
 
