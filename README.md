@@ -54,16 +54,18 @@ bun run wrangler deploy
 
 Create the private bucket once. To use another name, change both the create command and `bucket_name` in [wrangler.jsonc](wrangler.jsonc). Use a dedicated bucket for each library. The Worker reads and writes media and catalog records through the `STORAGE` binding. Uploads and playback go through the Worker, so no S3 credentials, public bucket or CORS rules are needed.
 
-Open `/channel` to see the public library. Administration is disabled by default. Read [Before hosting](#before-hosting) before enabling uploads. To test the studio locally after building, run `bun run wrangler dev --local --var ENABLE_ADMIN:true` and upload a clip at `http://localhost:8787/uploads`. Wrangler uses local R2 storage.
+Open `/channel` to see the public library. Production administration is disabled unless you set `ENABLE_ADMIN=true`. Read [Before hosting](#before-hosting) before enabling uploads. To test the studio locally after building, run `bun run wrangler dev --local --var ENABLE_ADMIN:true` and upload a clip at `http://localhost:8787/uploads`. Wrangler uses local R2 storage.
 
 ### Branch previews with Workers Builds
+
+**Protect previews before deploying.** This project sets `previews.vars.ENABLE_ADMIN` to `"true"` so authorized testers can use the studio. Require Cloudflare Access on every branch and deployment URL, including custom domains, or set the variable to `"false"` before creating previews. Anyone who can reach the studio can manage the shared preview library.
 
 1. Set the root directory to the repository root and the build command to `bun run build`. Cloudflare sets `WORKERS_CI=1`, so the build generates the Worker in `apps/web/build/cloudflare`. Locally, use `bun run build:worker` to target the same directory. The default production deploy command is `npx wrangler deploy`.
 2. Create the shared preview bucket once with `bun run wrangler r2 bucket create video-starter-preview`. The `previews.r2_buckets` entry in [wrangler.jsonc](wrangler.jsonc) binds it as `STORAGE`. Previews have separate settings. Define any extra preview variables and bindings under `previews` and configure shared secrets in the Previews Base configuration.
 3. If **Settings > Builds** shows **Set up Worker Previews**, select **Set up**. Review the preview settings and confirm the Preview command is `npx wrangler preview` before selecting **Switch to Worker Previews**. This [one-time switch](https://developers.cloudflare.com/workers/ci-cd/builds/build-branches/) is irreversible.
 4. Under **Settings > Build > Branch control**, select **Enable Preview Builds**. Confirm the Preview command is `npx wrangler preview`. Push a branch to trigger a build or run `bun run build:worker` and `npx wrangler preview` from the root to deploy manually.
 
-The Worker's Domains tab controls [Preview URLs](https://developers.cloudflare.com/workers/previews/custom-domains/). The repository leaves this setting unchanged on existing Workers. Before enabling URLs, check all existing previews and protect any with administration enabled using Cloudflare Access. Open `/channel` on the preview URL to verify the library loads.
+The Worker's Domains tab controls [Preview URLs](https://developers.cloudflare.com/workers/previews/custom-domains/). The repository leaves this setting unchanged on existing Workers. Verify that signed-out requests to `/uploads` and `/api/admin/videos` redirect to Access. After signing in, open `/uploads` to check the studio.
 
 ## Optional direct S3 transfers
 
@@ -120,7 +122,7 @@ Shared colors and sizes live in [tokens.css](apps/web/src/app/tokens.css). Keep 
 
 ## Before hosting
 
-**There are no user accounts.** Keep the dev server on localhost. The [Worker](wrangler.jsonc) disables administration by default. Protect the entire deployment, including its `workers.dev` hostname, before setting `ENABLE_ADMIN=true`. Verify that signed-out requests cannot reach the studio or its API.
+**There are no user accounts.** Keep the dev server on localhost. The [Worker](wrangler.jsonc) enables administration for branch previews. Production uses its own settings. Protect the entire deployment, including its `workers.dev` hostname, before setting `ENABLE_ADMIN=true`. Verify that signed-out requests cannot reach the studio or its API.
 
 For direct S3 transfers only, keep credentials in Worker secrets and allow the deployed origin in bucket CORS. The Worker runs [cleanup](packages/video/server/cleanup.ts) hourly. Schedule the same job on other hosts, including when using a bucket with Vite. Abandoned uploads expire after 24 hours and published qualities are retained.
 

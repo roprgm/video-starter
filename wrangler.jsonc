@@ -21,6 +21,8 @@
   },
   "r2_buckets": [{ "binding": "STORAGE", "bucket_name": "video-starter" }],
   "previews": {
+    // Protect all preview hostnames with Cloudflare Access while the studio has no sign-in.
+    "vars": { "ENABLE_ADMIN": "true" },
     "r2_buckets": [{ "binding": "STORAGE", "bucket_name": "video-starter-preview" }]
   },
   "triggers": { "crons": ["12 * * * *"] }
