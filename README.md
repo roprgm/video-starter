@@ -50,11 +50,13 @@ bun run build:worker
 bun run wrangler deploy
 ```
 
-Create the private bucket once. To use another name, change both the create command and `bucket_name` in [wrangler.jsonc](apps/web/wrangler.jsonc). Use a dedicated bucket for each library. The Worker reads and writes media and catalog records through the `STORAGE` binding. Uploads and playback go through the Worker, so no S3 credentials, public bucket or CORS rules are needed.
+Create the private bucket once. To use another name, change both the create command and `bucket_name` in [wrangler.jsonc](wrangler.jsonc). Use a dedicated bucket for each library. The Worker reads and writes media and catalog records through the `STORAGE` binding. Uploads and playback go through the Worker, so no S3 credentials, public bucket or CORS rules are needed.
 
 Open `/channel` to see the public library. Administration is disabled by default. Read [Before hosting](#before-hosting) before enabling uploads. To test the studio locally after building, run `bun run wrangler dev --local --var ENABLE_ADMIN:true` and upload a clip at `http://localhost:8787/uploads`. Wrangler uses local R2 storage.
 
-For branch previews, create a separate bucket once with `bun run wrangler r2 bucket create video-starter-preview`. Run `bun run build:worker` and `bun run wrangler preview` from the branch. All branches share the preview bucket. Enable the Preview URL in the Worker's Domains tab and protect it with Cloudflare Access before enabling administration.
+For Workers Builds, set the root directory to the repository root, the build command to `bun run build:worker` and the Preview command to `npx wrangler preview`. The default production deploy command is `npx wrangler deploy`. Wrangler and its configuration live at the root alongside the Bun lockfile.
+
+For branch previews, create a separate bucket once with `bun run wrangler r2 bucket create video-starter-preview`. The `previews.r2_buckets` entry binds it as `STORAGE` for all branches. To test a branch manually, run `bun run build:worker` and `npx wrangler preview` from the root. The Worker's Domains tab controls [Preview URLs](https://developers.cloudflare.com/workers/previews/custom-domains/). The repository leaves this setting unchanged on existing Workers. Before enabling URLs, check all existing previews and protect any with administration enabled using Cloudflare Access. Open `/channel` on the preview URL to verify the library loads.
 
 ## Optional direct S3 transfers
 
@@ -68,7 +70,7 @@ For AWS S3, set `S3_BUCKET`, `S3_ENDPOINT` and `S3_REGION` for the bucket and st
 
 ```sh
 bun run wrangler login
-bun run wrangler r2 bucket cors set my-bucket --file cloudflare/cors.json
+bun run wrangler r2 bucket cors set my-bucket --file apps/web/cloudflare/cors.json
 ```
 
 Restart the dev server. During upload and playback, Chrome's Network panel should show media going directly to R2. The server checks visibility and issues [signed URLs](https://developers.cloudflare.com/r2/api/s3/presigned-urls/) valid for five minutes. Anyone with a signed URL can use it until it expires.
@@ -111,7 +113,7 @@ Shared colors and sizes live in [tokens.css](apps/web/src/app/tokens.css). Keep 
 
 ## Before hosting
 
-**There are no user accounts.** Keep the dev server on localhost. The [Worker](apps/web/wrangler.jsonc) disables administration by default. Protect the entire deployment, including its `workers.dev` hostname, before setting `ENABLE_ADMIN=true`. Verify that signed-out requests cannot reach the studio or its API.
+**There are no user accounts.** Keep the dev server on localhost. The [Worker](wrangler.jsonc) disables administration by default. Protect the entire deployment, including its `workers.dev` hostname, before setting `ENABLE_ADMIN=true`. Verify that signed-out requests cannot reach the studio or its API.
 
 For direct S3 transfers only, keep credentials in Worker secrets and allow the deployed origin in bucket CORS. The Worker runs [cleanup](packages/video/server/cleanup.ts) hourly. Schedule the same job on other hosts, including when using a bucket with Vite. Abandoned uploads expire after 24 hours and published qualities are retained.
 

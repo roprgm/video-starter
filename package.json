@@ -11,7 +11,10 @@
     "build": "bun run --cwd apps/web build",
     "preview": "bun run --cwd apps/web preview",
     "test": "bun run --cwd apps/web test",
-    "build:worker": "bun run --cwd apps/web build:worker",
-    "wrangler": "bun run --cwd apps/web wrangler"
+    "build:worker": "bun run --cwd apps/web build:worker"
+  },
+  "devDependencies": {
+    "@aws-sdk/xml-builder": "^3.972.45",
+    "wrangler": "^4.175.0"
   }
 }
