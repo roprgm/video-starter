@@ -9,7 +9,11 @@ export function Review({ draft }: { draft: Draft }) {
     const next = heights.includes(height)
       ? heights.filter(value => value !== height)
       : [...heights, height]
-    editDraft(key, { heights: next })
+    let singleQuality: Draft['singleQuality']
+    if (info && next.length === 1) {
+      singleQuality = next[0] === info.heights[0] ? 'low' : 'high'
+    }
+    editDraft(key, { heights: next, singleQuality })
   }
 
   if (error) {

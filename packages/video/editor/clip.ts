@@ -14,8 +14,13 @@ export const original: Edits = { rotate: 0, aspect: 'Original', position: 0.5 }
 
 // Coordinates are in display pixels, after both intrinsic and user rotation.
 export function framing(source: Size, { rotate, aspect, position } = original) {
-  if (!aspects.includes(aspect) || ![0, 90, 180, 270].includes(rotate) ||
-      !Number.isFinite(position) || position < 0 || position > 1) {
+  if (
+    !aspects.includes(aspect) ||
+    ![0, 90, 180, 270].includes(rotate) ||
+    !Number.isFinite(position) ||
+    position < 0 ||
+    position > 1
+  ) {
     throw new Error('Invalid video framing.')
   }
   const sideways = rotate % 180 !== 0
@@ -23,8 +28,9 @@ export function framing(source: Size, { rotate, aspect, position } = original) {
   const h = sideways ? source.width : source.height
   const [x, y] = aspect.split(':').map(Number)
   const ratio = aspect === 'Original' ? w / h : x / y
-  const width = Math.min(w, Math.round(h * ratio))
-  const height = Math.min(h, Math.round(w / ratio))
+  // Match the even pixel dimensions required by our AVC encoder.
+  const width = aspect === 'Original' ? w : Math.max(2, 2 * Math.floor(Math.min(w, h * ratio) / 2))
+  const height = aspect === 'Original' ? h : Math.max(2, 2 * Math.floor(Math.min(h, w / ratio) / 2))
   const left = Math.round((w - width) * position)
   const top = Math.round((h - height) * position)
   const crop = { left, top, width, height }

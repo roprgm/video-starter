@@ -220,3 +220,37 @@ test('trim, rotate and reframe a clip before publishing both qualities with audi
   expect(await posterRed(page, path, 50)).toBeGreaterThan(140)
   expect(await posterRed(page, path, 80)).toBeLessThan(80)
 })
+
+test('trim grips follow pointer movement from the grab point on narrow screens', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 })
+  await page.goto('/uploads')
+  await page.locator('input[type=file]').setInputFiles(await videoFile(page))
+  await page.getByRole('checkbox', { name: '480p' }).uncheck()
+  const edit = page.getByRole('button', { name: 'Edit video fixture.mp4' })
+  await edit.click()
+  const track = page.getByRole('slider', { name: 'Thumbnail time' })
+  await expect(track).toBeEnabled()
+  const { width } = (await track.boundingBox())!
+  for (const [label, direction] of [['Trim start', 1], ['Trim end', -1]] as const) {
+    const handle = page.getByRole('slider', { name: label })
+    const bounds = (await handle.boundingBox())!
+    const x = Math.round(bounds.x + bounds.width / 2)
+    const y = Math.round(bounds.y + bounds.height / 2)
+    const initial = Number(await handle.getAttribute('aria-valuenow'))
+    await page.mouse.move(x, y)
+    await page.mouse.down()
+    await page.mouse.move(x + direction * 30, y, { steps: 4 })
+    await page.mouse.up()
+    const value = Number(await handle.getAttribute('aria-valuenow'))
+    expect(value).toBeCloseTo(initial + direction * 30 / width * 12, 2)
+  }
+  const save = page.getByRole('button', { name: 'Save changes' })
+  await page.getByRole('button', { name: '9:16' }).click()
+  await save.click()
+  await expect(page.getByText('404 × 720')).toBeVisible()
+  await edit.click()
+  await page.getByRole('button', { name: 'Original' }).click()
+  await save.click()
+  await expect(page.getByRole('checkbox', { name: '480p' })).not.toBeChecked()
+  await expect(page.getByRole('checkbox', { name: '720p' })).toBeChecked()
+})

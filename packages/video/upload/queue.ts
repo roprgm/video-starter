@@ -32,6 +32,7 @@ export type Draft = {
   preview?: string
   edits?: Edits
   posterTime?: number
+  singleQuality?: 'low' | 'high'
   info?: Analysis
   error?: string
 }
@@ -275,9 +276,17 @@ function patchDraft(key: string, patch: Partial<Draft>) {
   notify()
 }
 
-type DraftEdit = Partial<
-  Pick<Draft, 'title' | 'description' | 'visibility' | 'heights' | 'edits' | 'info' | 'posterTime' | 'preview'>
->
+type DraftEdit = Partial<Pick<Draft,
+  | 'title'
+  | 'description'
+  | 'visibility'
+  | 'heights'
+  | 'singleQuality'
+  | 'edits'
+  | 'info'
+  | 'posterTime'
+  | 'preview'
+>>
 
 export function editDraft(key: string, patch: DraftEdit) {
   patchDraft(key, patch)
@@ -330,7 +339,7 @@ export function enqueue() {
     if (!isDraft(item) || !item.info || !item.heights.length) {
       return item
     }
-    const { info, error, ...selection } = item
+    const { info, error, singleQuality, ...selection } = item
     return {
       ...selection,
       sourceSample: info.sourceSample,

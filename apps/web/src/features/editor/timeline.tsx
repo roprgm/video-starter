@@ -1,5 +1,5 @@
 import { Scissors } from 'lucide-react'
-import type { PointerEvent, KeyboardEvent, RefObject } from 'react'
+import { useRef, type PointerEvent, type KeyboardEvent, type RefObject } from 'react'
 import type { Trim } from '@app/video/editor'
 import { durationLabel } from '@/lib/format'
 import styles from './timeline.module.css'
@@ -21,6 +21,7 @@ type TimelineProps = {
 }
 
 export function Timeline({ strip, duration, time, range, disabled, seek, trim }: TimelineProps) {
+  const grab = useRef({ x: 0, time: 0 })
   const minimum = Math.min(duration, 0.1)
   const percent = (value: number) => `${duration ? Math.min(value / duration, 1) * 100 : 0}%`
 
@@ -35,12 +36,19 @@ export function Timeline({ strip, duration, time, range, disabled, seek, trim }:
       trim({ ...range, [edge]: next }, first ? next : next - 0.001)
     }
 
+    function begin(event: PointerEvent<HTMLButtonElement>) {
+      if (event.isPrimary && event.button === 0) {
+        grab.current = { x: event.clientX, time: range[edge] }
+        event.currentTarget.setPointerCapture(event.pointerId)
+      }
+    }
+
     function drag(event: PointerEvent<HTMLButtonElement>) {
-      if (!event.currentTarget.hasPointerCapture(event.pointerId)) {
+      if (!event.isPrimary || !event.currentTarget.hasPointerCapture(event.pointerId)) {
         return
       }
-      const rect = strip.current!.getBoundingClientRect()
-      move((event.clientX - rect.left) / rect.width * duration)
+      const { width } = strip.current!.getBoundingClientRect()
+      move(grab.current.time + (event.clientX - grab.current.x) / width * duration)
     }
 
     function keyDown(event: KeyboardEvent) {
@@ -73,7 +81,7 @@ export function Timeline({ strip, duration, time, range, disabled, seek, trim }:
         aria-valuenow={range[edge]}
         disabled={disabled || duration <= minimum}
         style={{ left: percent(range[edge]) }}
-        onPointerDown={event => event.currentTarget.setPointerCapture(event.pointerId)}
+        onPointerDown={begin}
         onPointerMove={drag}
         onKeyDown={keyDown}
       />

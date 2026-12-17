@@ -1,6 +1,17 @@
 import { CanvasSink, EncodedPacketSink } from 'mediabunny'
 import { inspect, openSource } from './source'
 
+function matchesFrame(media: HTMLVideoElement, timestamp: number) {
+  try {
+    const displayed = new VideoFrame(media)
+    const matches = Math.abs(displayed.timestamp - timestamp * 1e6) <= 1
+    displayed.close()
+    return matches
+  } catch {
+    return false
+  }
+}
+
 export async function openFrames(file: File, signal: AbortSignal) {
   const input = openSource(file)
   signal.addEventListener('abort', () => input.dispose(), { once: true })
@@ -43,14 +54,8 @@ export async function openFrames(file: File, signal: AbortSignal) {
           return this.read(time)
         }
         const packet = await packets.getPacket(time + start, { metadataOnly: true })
-        if (!packet || typeof VideoFrame === 'undefined') {
-          return this.read(time)
-        }
         // At a cut, currentTime can advance before the browser paints the new frame.
-        const displayed = new VideoFrame(media)
-        const matches = Math.abs(displayed.timestamp - packet.timestamp * 1e6) <= 1
-        displayed.close()
-        if (!matches) {
+        if (!packet || !matchesFrame(media, packet.timestamp)) {
           return this.read(time)
         }
         const image = document.createElement('canvas')

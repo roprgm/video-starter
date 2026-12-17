@@ -8,16 +8,17 @@ export function EditUpload({ draft, close }: { draft: Draft; close: () => void }
     return null
   }
   const source = info
+
   async function commit(clip: Clip & { edits: Edits }, frame: string) {
     const heights = await availableHeights(source, clip.edits)
     const preview = await queuePreview(source, clip.edits, frame)
-    // Keep low-only and high-only choices when cropping changes their pixel sizes.
-    const selected = heights.filter((_, index) => {
-      if (heights.length !== source.heights.length) {
-        return true
-      }
-      return draft.heights.includes(source.heights[index])
-    })
+    // Keep the user's preference even through a crop with only one available quality.
+    let selected = heights
+    if (draft.singleQuality) {
+      selected = draft.singleQuality === 'low' ? heights.slice(0, 1) : heights.slice(-1)
+    } else if (!draft.heights.length && heights.length > 1) {
+      selected = []
+    }
     editDraft(key, {
       ...clip,
       preview,

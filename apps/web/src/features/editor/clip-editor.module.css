@@ -35,7 +35,6 @@
     place-items: center;
     width: 116px;
     aspect-ratio: 16 / 9;
-
     border-radius: var(--radius-item);
     background: var(--surface-input);
   }

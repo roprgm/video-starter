@@ -4,7 +4,7 @@ import { aspects, framing, type Edits, type Size } from '@app/video/editor'
 import { Button } from '@/components/ui/button'
 import styles from './framing.module.css'
 
-export type Composition = { source: Size; edits: Edits }
+type Composition = { source: Size; edits: Edits }
 
 export function FramedMedia({ source, edits, children }: Composition & { children: ReactNode }) {
   const { crop, rotate, centerX, centerY } = framing(source, edits)

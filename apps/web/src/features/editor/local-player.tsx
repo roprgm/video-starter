@@ -1,20 +1,20 @@
 import { Camera, Pause, Play, Volume2, VolumeX } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { message } from '@app/video/client'
-import type { Trim } from '@app/video/editor'
+import type { Trim, Size, Edits } from '@app/video/editor'
 import { jpeg, useFrames } from './use-frames'
-import { FramedMedia, type Composition } from './framing'
+import { FramedMedia } from './framing'
 import { Timeline, frameTime } from './timeline'
 import { Button } from '@/components/ui/button'
 import { durationLabel } from '@/lib/format'
 import styles from './local-player.module.css'
 
-type PlayerProps = Composition & {
+type PlayerProps = {
+  edits: Edits
+  source: Size & { start: number; duration?: number }
   changeTrim: (trim: Trim) => void
   missingPoster: boolean
   file: File
-  start: number
-  durationHint?: number
   initialTime: number
   reading: boolean
   setReading: (reading: boolean) => void
@@ -27,13 +27,12 @@ export function LocalPlayer({
   changeTrim,
   missingPoster,
   file,
-  start,
-  durationHint,
   initialTime,
   reading,
   setReading,
   choose,
 }: PlayerProps) {
+  const { start } = source
   const video = useRef<HTMLVideoElement>(null)
   const clamped = useRef<number | null>(null)
   const [time, setTime] = useState(initialTime)
@@ -52,7 +51,7 @@ export function LocalPlayer({
     choose,
     setError,
   })
-  const duration = frames?.duration ?? durationHint ?? 0
+  const duration = frames?.duration ?? source.duration ?? 0
   const range = edits.trim ?? { start: 0, end: duration }
 
   useEffect(() => {

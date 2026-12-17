@@ -1,6 +1,7 @@
 import { ArrowUpRight, CheckCircle2, FileVideo, LoaderCircle, Pencil, RotateCw, X } from 'lucide-react'
 import { useRef, useState, type ChangeEvent } from 'react'
 import { Link } from 'react-router'
+import { framing } from '@app/video/editor'
 import {
   defaultTitle,
   isDraft,
@@ -14,7 +15,6 @@ import { Button } from '@/components/ui/button'
 import { durationLabel, fileSize } from '@/lib/format'
 import { watchPath } from '@/paths'
 import { VisibilityLabel } from '@/components/visibility'
-import { framing } from '@app/video/editor'
 import { EditUpload } from './edit-upload'
 import { Review } from './review'
 import styles from './queue-item.module.css'
