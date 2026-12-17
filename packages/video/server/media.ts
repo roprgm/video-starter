@@ -3,12 +3,12 @@ import { problem } from './problem.ts'
 import type { Library, RecordData } from './catalog.ts'
 import type { Storage } from './storage.ts'
 
+function isPoster(name: string) {
+  return name === 'poster.jpg' || /^cover-[a-f0-9-]{36}\.jpg$/.test(name)
+}
+
 export function mediaType(name: string) {
-  if (
-    /^cover-[a-f0-9-]{36}\.jpg$/.test(name) ||
-    name === 'poster.jpg' ||
-    /^sheet-\d{1,5}\.jpg$/.test(name)
-  ) {
+  if (isPoster(name) || /^sheet-\d{1,5}\.jpg$/.test(name)) {
     return 'image/jpeg'
   }
   if (name === 'timeline.vtt') {
@@ -106,5 +106,9 @@ export async function serveMedia(storage: Storage, video: RecordData, name: stri
   }
   object.headers.set('Content-Type', type)
   object.headers.set('X-Content-Type-Options', 'nosniff')
+  if (isPoster(name) && object.status === 200) {
+    object.headers.set('Cache-Control', 'private, max-age=300, immutable')
+    object.headers.append('Vary', 'Cookie, Authorization')
+  }
   return object
 }

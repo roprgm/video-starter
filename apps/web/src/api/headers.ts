@@ -1,20 +1,11 @@
 import type { Route } from './+types/headers'
 
 export const middleware: Route.MiddlewareFunction[] = [
-  async ({ params, request }, next) => {
+  async (_, next) => {
     const response = await next()
-    const name = params.name
-    if (
-      request.method === 'GET' &&
-      response.status === 200 &&
-      response.headers.get('Content-Type') === 'image/jpeg' &&
-      (name === 'poster.jpg' || name?.startsWith('cover-'))
-    ) {
-      response.headers.set('Cache-Control', 'private, max-age=300, immutable')
-      response.headers.append('Vary', 'Cookie, Authorization')
-      return response
+    if (!response.headers.has('Cache-Control')) {
+      response.headers.set('Cache-Control', 'private, no-store')
     }
-    response.headers.set('Cache-Control', 'private, no-store')
     return response
   },
 ]
