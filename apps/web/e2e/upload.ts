@@ -15,6 +15,7 @@ export async function uploadPublicVideo(page: Page, name: string) {
   await page.getByRole('combobox', { name: 'Visibility' }).click()
   await page.getByRole('option', { name: 'Public', exact: true }).click()
   await page.locator('input[type=file]').setInputFiles(await videoFile(page, name))
+  await page.getByRole('button', { name: 'Upload 1 video', exact: true }).click()
   await expect(page.getByText('Ready', { exact: true })).toBeVisible({ timeout: 35000 })
 
   const href = await page.getByRole('link', { name: 'View video' }).getAttribute('href')

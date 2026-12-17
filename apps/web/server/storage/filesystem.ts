@@ -48,6 +48,13 @@ export function fileStorage(root: string): Storage {
         throw error
       }
     },
+    async putImage(key, data) {
+      await stage(key, async (temp, target) => {
+        await writeFile(temp, data)
+        await rename(temp, target)
+        return true
+      })
+    },
     async putJson(key, value, etag) {
       return stage(key, async (temp, target) => {
         await writeFile(temp, value)

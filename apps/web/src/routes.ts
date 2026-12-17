@@ -17,6 +17,7 @@ export default [
     route(`${publicVideos}/:id`, 'api/videos/details.ts'),
     route(`${publicVideos}/:id/:name`, 'api/videos/media.ts'),
     layout('api/admin.ts', [
+      route('/api/admin/storage', 'api/videos/storage.ts'),
       route(adminVideos, 'api/videos/manage.ts'),
       route(`${adminVideos}/:id`, 'api/videos/edit.ts'),
       route(`${adminVideos}/:id/pending`, 'api/videos/pending.ts'),

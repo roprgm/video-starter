@@ -2,7 +2,7 @@
 
 A self-hosted video platform starter with browser-based encoding, adaptive HLS streaming and S3-compatible storage.
 
-Upload a video in desktop Chrome. [Mediabunny](https://mediabunny.dev/) and WebCodecs generate a poster, timeline previews and up to two video qualities in a browser worker. The 480p version becomes playable first, followed by up to 1080p without upscaling. Video.js handles adaptive playback and manual quality selection.
+Upload a video in desktop Chrome. [Mediabunny](https://mediabunny.dev/) and WebCodecs generate a poster, timeline previews and up to two video qualities in a browser worker. By default the 480p version becomes playable first, followed by up to 1080p without upscaling. Video.js handles adaptive playback and manual quality selection.
 
 ## Quick start
 
@@ -13,7 +13,7 @@ bun install
 bun run dev
 ```
 
-Open [Uploads](http://localhost:5173/uploads) and drop a short 720p MP4 with audio. Keep the tab open. You can browse the library while it processes. Expect a poster, then 480p and 720p. Hover over the timeline to preview a frame.
+Open [Uploads](http://localhost:5173/uploads) and drop a short 720p MP4 with audio. The browser checks the video and audio tracks locally and decodes a preview frame. Review the size, dimensions and duration (when present in metadata). All compatible resolutions are selected by default. Choose either 480p, 720p or both, set visibility and click **Upload 1 video**. No video data is sent before confirmation. Invalid files stay in review. Keep the tab open. You can browse the library while it processes. Hover over the timeline to preview a frame.
 
 By default, videos and metadata stay in `apps/web/.video-starter/`. Use `bun run dev:local` to ignore bucket settings. Both the local library and the optional `examples/` folder are ignored by Git.
 
@@ -21,11 +21,44 @@ By default, videos and metadata stay in `apps/web/.video-starter/`. Use `bun run
 - **Unlisted** videos are available to anyone with the link.
 - **Private** videos are only available in the studio.
 
+Each video has one progress bar. It estimates work by the pixel count of each quality, reserves the end of each pass for transfers and publication, and reaches 100% after the server confirms the final playlist.
+
+**Pause** leaves the upload available for **Resume**. A failed transfer can be retried on the same video. Reload the same tab and choose **Select original** to reconnect a paused upload. The browser keeps the selected resolutions, queue metadata, three 128-byte source samples and checksums of encoded outputs in session storage when available. The file name, size and samples help catch accidental substitutions on reload. They do not prove file identity or detect duplicates. It never saves a copy of the source. Closing the tab can lose this queue. Resume within 24 hours of starting the upload, before scheduled cleanup. Published qualities are reused. An interrupted quality may need to be encoded again. Only matching confirmed objects are skipped.
+
 **Cancel** removes the entire upload, including any published quality. Wait for confirmation before closing the tab. **Keep lower quality** stops processing and leaves the published video available.
+
+Use **Edit details** in the library to choose a JPG, PNG or WebP up to 10 MB. Save to replace the thumbnail on cards and in the player. The browser converts it to JPEG up to 1280 pixels on the longest side and 512 KiB. **Use automatic** restores the original poster. Timeline previews stay unchanged.
 
 If two tabs edit the same video, the second save keeps the draft and reports a conflict. API clients must send the editor's `ETag` as `If-Match` when saving. Missing versions return 428 and stale versions return 412.
 
-## Connect Cloudflare R2
+## Storage budget
+
+Set `STORAGE_LIMIT_BYTES` in `apps/web/.env.local` or the Worker environment to limit the library's media in bytes. Leave it empty for unlimited storage. Use the same setting for all servers sharing a library. The Uploads page shows published bytes plus outstanding reservations when enabled. The limit covers encoded media and thumbnails, excluding catalog metadata, temporary files and bucket history. Each new reservation checks the catalog and conditionally updates a shared record. This adds storage requests when enabled.
+
+Run `STORAGE_LIMIT_BYTES=100000 bun run dev:local` and upload a 720p MP4 larger than the budget after encoding. Expect a storage error and no further transfers. Cancel to free the reservation or make room and retry. Restart without the variable to remove the test limit.
+
+## Deploy to Cloudflare Workers
+
+Enable R2 in your Cloudflare account. From the repository root, run:
+
+```sh
+bun run wrangler login
+bun run wrangler r2 bucket create video-starter
+bun run build:worker
+bun run wrangler deploy
+```
+
+Create the private bucket once. To use another name, change both the create command and `bucket_name` in [wrangler.jsonc](apps/web/wrangler.jsonc). Use a dedicated bucket for each library. The Worker reads and writes media and catalog records through the `STORAGE` binding. Uploads and playback go through the Worker, so no S3 credentials, public bucket or CORS rules are needed.
+
+Open `/channel` to see the public library. Administration is disabled by default. Read [Before hosting](#before-hosting) before enabling uploads. To test the studio locally after building, run `bun run wrangler dev --local --var ENABLE_ADMIN:true` and upload a clip at `http://localhost:8787/uploads`. Wrangler uses local R2 storage.
+
+For branch previews, create a separate bucket once with `bun run wrangler r2 bucket create video-starter-preview`. Run `bun run build:worker` and `bun run wrangler preview` from the branch. All branches share the preview bucket. Enable the Preview URL in the Worker's Domains tab and protect it with Cloudflare Access before enabling administration.
+
+## Optional direct S3 transfers
+
+Use this setup for direct browser transfers with signed URLs. On Workers, set `STORAGE_PROVIDER=s3` or `STORAGE_PROVIDER=r2` to switch without removing credentials. When unset, the Worker uses S3 if any S3 setting is populated and R2 otherwise. An incomplete S3 configuration fails instead of writing to another bucket. Switching providers does not copy data. For an S3-only deployment, remove the `r2_buckets` entry.
+
+For AWS S3, set `S3_BUCKET`, `S3_ENDPOINT` and `S3_REGION` for the bucket and store `S3_ACCESS_KEY_ID` and `S3_SECRET_ACCESS_KEY` as Worker secrets. For R2 over the S3 API, follow these steps:
 
 1. Create a private bucket and [an R2 token](https://developers.cloudflare.com/r2/api/tokens/) with **Object Read & Write** access to that bucket.
 2. Copy [`apps/web/.env.example`](apps/web/.env.example) to `apps/web/.env.local`. Enter the bucket name, S3 access key ID, secret access key, account endpoint and region `auto`. An optional `S3_PREFIX` isolates a library under one folder. It does not restrict credential permissions.
@@ -46,7 +79,7 @@ Other S3-compatible stores need path-style requests, SigV4 and conditional write
 - [`components/ui`](apps/web/src/components/ui) owns reusable controls and their styles. Replace the menu implementation there without changing routes, video features or the player.
 - [`packages/video`](packages/video) contains the upload queue, [encoding profiles](packages/video/shared/profiles.ts), player and catalog. Use the player on any page that can reach the video API.
 
-Library and Uploads share one [workspace route](apps/web/src/pages/workspace.tsx). Opening the library directly renders the catalog on the server. Switching to Uploads needs no network request. Returning to the library shows the last list while it refreshes. Publishing, editing and deleting also invalidate the list.
+Library and Uploads share one [workspace route](apps/web/src/pages/workspace.tsx). Opening the library directly renders the catalog on the server. Switching to Uploads needs no network request unless a storage budget is enabled. Returning to the library shows the last list while it refreshes. Publishing, editing and deleting also invalidate the list.
 
 ```tsx
 import { VideoEmbed } from '@app/video/player'
@@ -60,7 +93,7 @@ The [storage contract](packages/video/server/storage.ts) separates the video ser
 
 ## Verify
 
-Run `bun run dev:local` and upload a short MP4 in Chrome. In the library, edit the title and open Visibility. Escape should close the selector and keep the draft. Press Escape again to dismiss the editor. Open Delete video and press `/`. Focus should stay on Cancel. Dismiss the confirmation and press `/` to focus search. On a public video, choose Copy link from its actions menu and check that the Link copied notification appears briefly.
+Run `bun run dev:local` and drop a short 720p MP4 in Chrome. Verify that the queue stays empty while reviewing it. Uncheck 480p and start the upload. Check that only 720p is published. In the library, edit the title and open Visibility. Escape should close the selector and keep the draft. Press Escape again to dismiss the editor. Open Delete video and press `/`. Focus should stay on Cancel. Dismiss the confirmation and press `/` to focus search. On a public video, choose Copy link from its actions menu and check that the Link copied notification appears briefly.
 
 Check the grid, list, uploads and public channel at desktop and mobile widths. The player should reach both edges at 600px and below.
 
@@ -78,7 +111,7 @@ Shared colors and sizes live in [tokens.css](apps/web/src/app/tokens.css). Keep 
 
 **There are no user accounts.** Keep the dev server on localhost. The [Worker](apps/web/wrangler.jsonc) disables administration by default. Protect the entire deployment, including its `workers.dev` hostname, before setting `ENABLE_ADMIN=true`. Verify that signed-out requests cannot reach the studio or its API.
 
-Keep S3 credentials in Worker secrets and allow the deployed origin in bucket CORS. The Worker runs [cleanup](packages/video/server/cleanup.ts) hourly. Schedule the same job on other hosts, including when using a bucket with Vite. Abandoned uploads expire after 24 hours and published qualities are retained.
+For direct S3 transfers only, keep credentials in Worker secrets and allow the deployed origin in bucket CORS. The Worker runs [cleanup](packages/video/server/cleanup.ts) hourly. Schedule the same job on other hosts, including when using a bucket with Vite. Abandoned uploads expire after 24 hours and published qualities are retained.
 
 ## License
 

@@ -42,7 +42,15 @@ function restore(media: HlsJsAdapter, position: Position) {
   }
 }
 
-export default function Playback({ base, qualities }: { base: string; qualities: number }) {
+export default function Playback({
+  base,
+  qualities,
+  poster,
+}: {
+  base: string
+  qualities: number
+  poster: string
+}) {
   const adapter = useRef<HlsJsAdapter>(null)
   const resume = useRef<Position | null>(null)
   const [state, setState] = useState<PlaybackState>('initial')
@@ -99,7 +107,7 @@ export default function Playback({ base, qualities }: { base: string; qualities:
   }
 
   return (
-    <VideoPlayer key={state} poster={`${base}/poster.jpg`}>
+    <VideoPlayer key={state} poster={poster}>
       <VideoSkin>
         <HlsJsVideo mediaRef={adapter} preload="none" playsInline>
           <track default kind="metadata" label="thumbnails" src={`${base}/timeline.vtt`} />

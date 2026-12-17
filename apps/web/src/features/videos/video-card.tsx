@@ -2,7 +2,7 @@ import { Play } from 'lucide-react'
 import type { Ref } from 'react'
 import { Link } from 'react-router'
 import type { Video } from '@app/video'
-import { previewBackground, videoPath } from '@app/video/client'
+import { previewBackground, posterPath } from '@app/video/client'
 import { VisibilityLabel } from '@/components/visibility'
 import { dateLabel, durationLabel } from '@/lib/format'
 import { watchPath } from '@/paths'
@@ -40,12 +40,7 @@ export function VideoCard({ video, layout, ref, actions, eager }: VideoCardProps
         style={{ backgroundImage: previewBackground(video.preview) }}
         aria-label={`Play ${video.title}`}
       >
-        <img
-          src={`${videoPath(video.id, admin)}/poster.jpg`}
-          alt=""
-          loading={loading}
-          decoding="async"
-        />
+        <img src={posterPath(video, admin)} alt="" loading={loading} decoding="async" />
         <span className={styles.playIndicator}>
           <Play size={19} fill="currentColor" />
         </span>

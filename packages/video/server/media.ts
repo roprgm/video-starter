@@ -1,10 +1,14 @@
 import type { UploadTarget } from '#video/shared/api.ts'
 import { problem } from './problem.ts'
-import type { RecordData } from './catalog.ts'
+import type { Library, RecordData } from './catalog.ts'
 import type { Storage } from './storage.ts'
 
 export function mediaType(name: string) {
-  if (name === 'poster.jpg' || /^sheet-\d{1,5}\.jpg$/.test(name)) {
+  if (
+    /^cover-[a-f0-9-]{36}\.jpg$/.test(name) ||
+    name === 'poster.jpg' ||
+    /^sheet-\d{1,5}\.jpg$/.test(name)
+  ) {
     return 'image/jpeg'
   }
   if (name === 'timeline.vtt') {
@@ -25,26 +29,31 @@ export function objectLayer(name: string) {
 }
 
 export async function uploadTarget(
-  storage: Storage,
+  { storage, quota }: Library,
   video: RecordData,
-  body: { name?: unknown },
+  body: { name?: unknown; size?: number },
   url: string,
 ): Promise<UploadTarget> {
   const name = typeof body?.name === 'string' ? body.name : ''
   const type = mediaType(name)
-  if (!type || objectLayer(name) !== video.pending) {
+  if (!type || name.startsWith('cover-') || objectLayer(name) !== video.pending) {
     throw problem(400, 'Invalid object name or upload state.')
   }
+  const size = body.size
+  if (!size || !Number.isSafeInteger(size) || size < 1) {
+    throw problem(400, 'Invalid upload size.')
+  }
+  await quota.reserve(video.id, name, size)
   const target =
     'sign' in storage
-      ? await storage.sign(`${video.id}/${name}`, 'PUT', type)
+      ? await storage.sign(`${video.id}/${name}`, 'PUT', type, size)
       : new URL(name, url).pathname
   return { url: target, type }
 }
 
 export async function localUpload(
   request: Request,
-  storage: Storage,
+  { storage, quota }: Library,
   video: RecordData,
   name: string,
 ) {
@@ -54,17 +63,26 @@ export async function localUpload(
   }
   if (
     !type ||
+    name.startsWith('cover-') ||
     !request.body ||
     objectLayer(name) !== video.pending ||
     request.headers.get('Content-Type') !== type
   ) {
     throw problem(400, 'Unexpected upload.')
   }
+  const size = Number(request.headers.get('Content-Length'))
+  if (!Number.isSafeInteger(size) || size < 1) {
+    throw problem(400, 'Missing upload size.')
+  }
+  await quota.reserve(video.id, name, size)
   await storage.upload(`${video.id}/${name}`, request.body)
   return new Response(null, { status: 204 })
 }
 
 export async function serveMedia(storage: Storage, video: RecordData, name: string) {
+  if (name.startsWith('cover-') && name !== video.thumbnail?.name) {
+    return new Response(null, { status: 404 })
+  }
   if (name === 'master.m3u8') {
     name = `master-${video.heights.length}.m3u8`
   }

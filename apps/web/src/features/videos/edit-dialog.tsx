@@ -12,6 +12,7 @@ import { Alert } from '@/components/ui/feedback'
 import { Form, TextArea, TextField } from '@/components/ui/field'
 import { Modal, ModalAction, ModalActions } from '@/components/ui/modal'
 import { VisibilityField } from '@/components/visibility-field'
+import { Thumbnail, thumbnailData } from './thumbnail'
 import styles from './video.module.css'
 
 function validateTitle(value: unknown) {
@@ -24,14 +25,20 @@ function validateTitle(value: unknown) {
 type EditorProps = {
   video: Video
   busy: boolean
-  onSave: (details: Details) => void
+  onSave: (details: Details, thumbnail?: File | null) => void
 }
 
 function Editor({ video, busy, onSave }: EditorProps) {
+  const [thumbnail, setThumbnail] = useState<File | null>()
   const [visibility, setVisibility] = useState(video.visibility)
 
   return (
-    <Form id="edit" className={styles.form} inert={busy} onFormSubmit={onSave}>
+    <Form
+      id="edit"
+      className={styles.form}
+      inert={busy}
+      onFormSubmit={(details: Details) => onSave(details, thumbnail)}
+    >
       <TextField
         name="title"
         label="Title"
@@ -48,6 +55,7 @@ function Editor({ video, busy, onSave }: EditorProps) {
         defaultValue={video.description}
         placeholder="Add a description"
       />
+      <Thumbnail video={video} value={thumbnail} onChange={setThumbnail} />
       <VisibilityField value={visibility} onChange={setVisibility} />
     </Form>
   )
@@ -95,7 +103,7 @@ export function EditDialog({ id, onSave, close }: EditDialogProps) {
     }
   }, [id, attempt])
 
-  async function save(details: Details) {
+  async function save(details: Details, file?: File | null) {
     if (!loaded || busy || conflict) {
       return
     }
@@ -104,7 +112,8 @@ export function EditDialog({ id, onSave, close }: EditDialogProps) {
     setFailure('')
 
     try {
-      await updateVideo(id, details, loaded.etag)
+      const thumbnail = file ? await thumbnailData(file) : file
+      await updateVideo(id, { ...details, thumbnail }, loaded.etag)
       onSave()
       close()
     } catch (reason) {

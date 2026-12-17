@@ -1,3 +1,4 @@
+import { storageQuota } from './quota.ts'
 import type { Removal } from '#video/shared/api.ts'
 import { problem } from './problem.ts'
 import { Catalog } from './catalog.ts'
@@ -40,11 +41,15 @@ async function playable(catalog: Catalog, id: string, admin: boolean) {
   return current
 }
 
-export function createVideos(storage: Storage) {
+export function createVideos(storage: Storage, limit?: string) {
   const catalog = new Catalog(storage)
-  const library = { storage, catalog }
+  const quota = storageQuota(storage, catalog, limit)
+  const library = { storage, catalog, quota }
 
   return {
+    usage: quota.status,
+    capacity: quota.capacity,
+
     async list(admin = false) {
       return (await catalog.list()).filter(
         video =>
@@ -72,8 +77,12 @@ export function createVideos(storage: Storage) {
 
     async edit(id: string, request: Request) {
       const current = await playable(catalog, id, true)
-      const fields = videoDetails(await body(request))
-      return editVideo(catalog, current, fields, request.headers.get('If-Match') ?? undefined)
+      return editVideo(
+        library,
+        current,
+        await body(request),
+        request.headers.get('If-Match') ?? undefined,
+      )
     },
 
     async remove(id: string, keepPublished = false): Promise<Removal> {
@@ -84,14 +93,38 @@ export function createVideos(storage: Storage) {
       return discard(library, current, keepPublished)
     },
 
+    async pending(id: string) {
+      const { video } = await currentVideo(catalog, id)
+      if (!video.pending) {
+        return { video, master: '', objects: {} }
+      }
+      const prefix = `${id}/`
+      const objects = await storage.list(prefix)
+      let master = ''
+      if (video.heights.length) {
+        const previous = await storage.get(`${prefix}master-${video.heights.length}.m3u8`)
+        if (!previous) {
+          throw problem(409, 'Published playlist missing.')
+        }
+        master = await previous.text()
+      }
+      return {
+        video,
+        master,
+        objects: Object.fromEntries(
+          objects.map(({ key, size }) => [key.slice(prefix.length), size]),
+        ),
+      }
+    },
+
     async sign(id: string, request: Request) {
       const { video } = await currentVideo(catalog, id)
-      return uploadTarget(storage, video, await body(request), request.url)
+      return uploadTarget(library, video, await body(request), request.url)
     },
 
     async upload(id: string, name: string, request: Request) {
       const { video } = await currentVideo(catalog, id)
-      return localUpload(request, storage, video, name)
+      return localUpload(request, library, video, name)
     },
 
     async complete(id: string, request: Request) {

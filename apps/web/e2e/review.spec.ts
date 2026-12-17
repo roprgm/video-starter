@@ -1,0 +1,79 @@
+import { expect, test } from '@playwright/test'
+import { videoFile } from './upload'
+
+test('drop files locally and publish only the chosen high resolution', async ({
+  page,
+  request,
+}) => {
+  await page.goto('/uploads')
+  await expect(page.getByRole('button', { name: 'Select videos' })).toBeEnabled()
+  const clip = await videoFile(page)
+  const writes: string[] = []
+  page.context().on('request', request => {
+    if (request.method() !== 'GET') {
+      writes.push(request.url())
+    }
+  })
+  const transfer = await page.evaluateHandle(
+    bytes => {
+      const data = new DataTransfer()
+      data.items.add(new File([new Uint8Array(bytes)], 'coast.mp4', { type: 'video/mp4' }))
+      data.items.add(new File(['broken'], 'invalid.mp4', { type: 'video/mp4' }))
+      return data
+    },
+    [...clip.buffer],
+  )
+  await page.getByText('Drop videos here').dispatchEvent('drop', { dataTransfer: transfer })
+  const review = page.getByRole('region', { name: 'Review uploads' })
+  await expect(review).toContainText('1280 × 720')
+  await expect(review).toContainText('0:12')
+  await expect(review.getByRole('alert')).toBeVisible()
+  const low = review.getByRole('checkbox', { name: '480p' })
+  const high = review.getByRole('checkbox', { name: '720p' })
+  await expect(low).toBeChecked()
+  await expect(high).toBeChecked()
+  await high.uncheck()
+  await low.uncheck()
+  await expect(
+    review.getByRole('alert').filter({ hasText: 'Select a resolution' }),
+  ).toBeVisible()
+  await high.check()
+  expect(writes).toEqual([])
+  await page.getByRole('button', { name: 'Upload 1 video' }).click()
+  await expect(page.getByText('Ready', { exact: true })).toBeVisible({ timeout: 35000 })
+  const path = await page.getByRole('link', { name: 'View video' }).getAttribute('href')
+  const result = await request.get('/api/admin' + path)
+  expect((await result.json()).heights).toEqual([720])
+  await expect(review).toContainText('invalid.mp4')
+  await review.getByRole('button', { name: 'Remove invalid.mp4' }).click()
+  await expect(review).toHaveCount(0)
+})
+
+test('pause and resume a low-only upload without adding another quality', async ({
+  page,
+  request,
+}) => {
+  await page.goto('/uploads')
+  const blocked = Promise.withResolvers<void>()
+  const release = Promise.withResolvers<void>()
+  await page.context().route(
+    '**/sign',
+    async route => {
+      blocked.resolve()
+      await release.promise
+      await route.abort()
+    },
+    { times: 1 },
+  )
+  await page.locator('input[type=file]').setInputFiles(await videoFile(page))
+  await page.getByRole('checkbox', { name: '720p' }).uncheck()
+  await page.getByRole('button', { name: 'Upload 1 video' }).click()
+  await blocked.promise
+  await page.getByRole('button', { name: 'Pause' }).click()
+  release.resolve()
+  await page.getByRole('button', { name: 'Resume' }).click()
+  await expect(page.getByText('Ready', { exact: true })).toBeVisible({ timeout: 35000 })
+  const path = await page.getByRole('link', { name: 'View video' }).getAttribute('href')
+  const result = await request.get('/api/admin' + path)
+  expect((await result.json()).heights).toEqual([480])
+})

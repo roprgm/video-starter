@@ -36,7 +36,45 @@
   }
   .drop p {
     margin: 7px 0 23px;
+    text-align: center;
   }
+  .drop[data-compact] {
+    padding: 1rem;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    justify-items: start;
+  }
+
+  .drop[data-compact] :is(.cloud, p) {
+    display: none;
+  }
+
+  .drop[data-compact] h2 {
+    font-size: 15px;
+  }
+
+  .review ul {
+    padding: 0;
+    max-height: max(10rem, 40dvh);
+    overflow-y: auto;
+    margin-block: 0.5rem 1.25rem;
+  }
+
+  .confirm {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+
+  @media (max-width: 600px) {
+    .confirm > button {
+      width: 100%;
+    }
+  }
+
+  .review > p,
   .queue > p {
     margin: 9px 0 20px;
   }

@@ -12,13 +12,14 @@ function connect() {
   const mode = import.meta.env.MODE
   const test = mode === 'test' || process.env.NODE_ENV === 'test'
   const env = test || mode === 'offline' ? {} : loadEnv(mode, process.cwd(), 'S3_')
+  const limit = test ? undefined : loadEnv(mode, process.cwd(), 'STORAGE_').STORAGE_LIMIT_BYTES
   if (hasS3Settings(env)) {
     console.info('Video storage:', env.S3_BUCKET)
-    return createVideos(s3Storage(env))
+    return createVideos(s3Storage(env), limit)
   }
 
   const root = test ? mkdtempSync(join(tmpdir(), 'video-test-')) : '.video-starter'
-  const videos = createVideos(fileStorage(root))
+  const videos = createVideos(fileStorage(root), limit)
   console.info('Video storage:', root)
 
   function sweep() {

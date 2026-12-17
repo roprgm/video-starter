@@ -1,3 +1,5 @@
+import { digest } from '#video/upload/checkpoint.ts'
+import type { Update } from '#video/upload/messages.ts'
 import { ConcurrentRunner } from 'mediabunny'
 import type { UploadTarget } from '#video/shared/api.ts'
 import { api, ApiError, retry } from '#video/client/http.ts'
@@ -5,7 +7,7 @@ import { api, ApiError, retry } from '#video/client/http.ts'
 async function upload(base: string, name: string, body: ArrayBuffer | Blob) {
   const { url, type } = await api<UploadTarget>(`${base}/sign`, {
     method: 'POST',
-    body: { name },
+    body: { name, size: body instanceof Blob ? body.size : body.byteLength },
   })
   const response = await fetch(url, {
     method: 'PUT',
@@ -18,7 +20,12 @@ async function upload(base: string, name: string, body: ArrayBuffer | Blob) {
   }
 }
 
-export function transfers(base: string, preview: (blob: Blob) => void) {
+export function transfers(
+  base: string,
+  send: (update: Update) => void,
+  confirmed: Record<string, string>,
+  objects: Record<string, number>,
+) {
   const runner = new ConcurrentRunner(3)
   let uploaded = 0
 
@@ -28,13 +35,18 @@ export function transfers(base: string, preview: (blob: Blob) => void) {
       if (content instanceof OffscreenCanvas) {
         body = await content.convertToBlob({ type: 'image/jpeg', quality: 0.85 })
         if (name === 'poster.jpg') {
-          preview(body)
+          send({ type: 'poster', blob: body })
         }
       } else {
         body = content
       }
-      await retry(() => upload(base, name, body))
-      uploaded += body instanceof Blob ? body.size : body.byteLength
+      const bytes = body instanceof Blob ? await body.arrayBuffer() : body
+      const hash = await digest(bytes)
+      if (objects[name] !== bytes.byteLength || confirmed[name] !== hash) {
+        await retry(() => upload(base, name, body))
+        send({ type: 'confirmed', name, hash })
+      }
+      uploaded += bytes.byteLength
     })
   }
   return { save, flush: () => runner.flush(), bytes: () => uploaded }
