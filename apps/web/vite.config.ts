@@ -1,7 +1,13 @@
 import { fileURLToPath } from 'node:url'
 import { reactRouter } from '@react-router/dev/vite'
 import { defineConfig } from 'vite'
-import { workerBuild } from './build-target'
+import { target } from './build-target.ts'
+
+const runtime = {
+  local: './server/entrypoints/local.ts',
+  node: './server/entrypoints/node.ts',
+  cloudflare: './server/runtime.server.ts',
+}
 
 export default defineConfig(({ mode }) => {
   const test = mode === 'test'
@@ -49,14 +55,14 @@ export default defineConfig(({ mode }) => {
       alias: {
         '@': fileURLToPath(new URL('./src', import.meta.url)),
         'hls.js': 'hls.js/light',
-        ...(workerBuild && {
-          '#runtime': fileURLToPath(new URL('./server/runtime.server.ts', import.meta.url)),
-        }),
+        '#runtime': fileURLToPath(new URL(runtime[target], import.meta.url)),
       },
     },
     environments: {
       ssr: {
-        build: workerBuild ? { rolldownOptions: { input: 'server/entrypoints/cloudflare.ts' } } : {},
+        build: target === 'cloudflare'
+          ? { rolldownOptions: { input: 'server/entrypoints/cloudflare.ts' } }
+          : {},
       },
       client: {
         build: {

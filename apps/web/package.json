@@ -13,6 +13,8 @@
     "build": "bun run check && react-router build",
     "preview": "vite preview --port 5173 --strictPort",
     "test": "playwright test",
+    "build:node": "BUILD_TARGET=node react-router build",
+    "start": "react-router-serve build/node/server/index.js",
     "build:worker": "BUILD_TARGET=cloudflare react-router build"
   },
   "dependencies": {
@@ -21,6 +23,7 @@
     "@aws-sdk/s3-request-presigner": "^3.1192.0",
     "@base-ui/react": "^1.9.0",
     "@dnd-kit/react": "^0.5.4",
+    "@react-router/serve": "^8.5.5",
     "isbot": "^5.2.6",
     "lucide-react": "^1.93.0",
     "react": "^19.3.1",

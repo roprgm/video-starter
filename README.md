@@ -1,30 +1,39 @@
 # Video Starter
 
-A self-hosted video platform with a publishing studio, a public channel and an adaptive HLS player.
+A starting point for building a self-hosted video platform.
 
-**Your browser does the encoding.** Chrome can encode 480p and 1080p streams in parallel, uploading segments as they’re ready. Smaller videos are never upscaled. The original stays on your device.
+Videos are encoded locally in the browser using [Mediabunny](https://mediabunny.dev/) and WebCodecs. HLS segments are uploaded directly to S3-compatible storage during encoding and streamed from the same bucket.
 
-## Try it locally
+## Features
 
-Install [Bun](https://bun.sh/), Node.js 22.22+ and desktop Chrome. Run these commands from the repository root.
+- **In-browser encoding** at multiple resolutions (e.g. 480p, 720p, 1080p).
+- **Adaptive HLS playback** with automatic quality switching based on available bandwidth.
+- **Automatic thumbnail generation** and timeline previews.
+- **Pre-upload adjustments** including trimming, cropping, rotation and thumbnail selection.
+- **Resumable uploads** with support for batch processing.
+- **Video library** with playlists and visibility controls.
+- **Embeddable React player** with manual quality selection.
+
+## Getting started
+
+Requires [Bun](https://bun.sh/), Node.js 22.22+ and desktop Chrome.
 
 ```sh
 bun install
 bun run dev:local
 ```
 
-Open [Uploads](http://localhost:5173/uploads) in Chrome. Drop in a short MP4. Click its thumbnail to [trim, crop, rotate or choose a cover](docs/development.md#edit-a-clip). Click **Upload 1 video**. Keep the tab open until **View video** appears.
+The [Uploads page](http://localhost:5173/uploads) uses local disk storage in this mode. A short 720p MP4 produces 480p and 720p playback options.
 
-Play the video and hover over the timeline to preview each second. Videos start private. Choose **Public** to share one on [your channel](http://localhost:5173/channel).
+For S3, `bun run dev` reads [bucket settings](apps/web/.env.example) from `apps/web/.env.local`. Bucket CORS must allow `GET`, `HEAD` and `PUT` from the app origin.
 
-Upload a second clip, select both in the [library](http://localhost:5173/) and choose **Add to playlist**. Name the playlist, reorder the videos and reload to check the saved order. [Playlists](docs/development.md#playlists) are only visible in the studio.
+## Hosting
 
-## Make it yours
+| Runtime | Build | Storage |
+| --- | --- | --- |
+| Node.js | `bun run build:node` then `bun run start` | S3 settings from the process environment |
+| Cloudflare Workers | `bun run build:worker` | Native R2 binding or S3 |
 
-- [Customize the player and encoding](docs/development.md#customize)
-- [Run the tests and verify playback](docs/development.md#verification)
-- [Deploy to Cloudflare Workers with R2 or S3](docs/hosting.md)
-
-[Protect the studio](docs/hosting.md#before-hosting) before deploying. It has no built-in sign-in.
+Administration is disabled by default on Node.js and enabled on [Worker previews](wrangler.jsonc). With `ENABLE_ADMIN=true`, the studio and admin API require external authentication. Behind a TLS proxy, Node.js requires the public origin for writes (e.g. `APP_ORIGIN=https://studio.example.com`).
 
 [MIT License](LICENSE)
