@@ -4,20 +4,23 @@
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     gap: 9px;
-    color: #dfdfe4;
+    color: var(--text-secondary);
     font-weight: 500;
     font-size: 14px;
   }
   .control,
   .trigger {
-    border: 1px solid var(--border-strong);
+    border: 1px solid var(--border-dark);
     border-radius: var(--radius-compact);
-    padding: 11px 13px;
+    padding: 9px 11px;
     width: 100%;
-    background: var(--surface-input);
-    color: #eeeeef;
+    color: var(--text);
     font-size: 14px;
     font-weight: 430;
+  }
+  .control {
+    background: var(--surface-input);
+    box-shadow: var(--shadow-field);
   }
   textarea.control {
     resize: vertical;
@@ -41,16 +44,26 @@
     clip-path: inset(50%);
   }
   .compact .trigger {
-    background: var(--surface-input);
-    padding: 0 8px;
-    height: 34px;
+    padding: 0 7px;
+    gap: 4px;
+    height: var(--control-height-compact);
     font-size: 13px;
+    background-clip: border-box;
+    border-color: #ffffff14;
+    box-shadow: none;
   }
   .trigger {
+    background: var(--control-shade) var(--surface-control) padding-box;
+    border-color: #0003;
+    box-shadow: inset 0 1px 0 var(--border-hairline);
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 8px;
+  }
+  .trigger:hover,
+  .trigger[aria-expanded='true'] {
+    background-color: var(--surface-control-hover);
   }
   .value {
     min-width: 0;

@@ -9,23 +9,24 @@
     align-items: center;
   }
   .toolbar {
-    min-height: 44px;
+    min-height: 40px;
     justify-content: space-between;
     gap: 12px;
     margin-bottom: 24px;
   }
   .controls {
-    min-height: 44px;
-    gap: 10px;
+    gap: 8px;
+  }
+  .controls > button {
+    min-height: 36px;
   }
   .controls > button:first-child {
-    width: 42px;
+    width: 36px;
     padding: 0;
-    height: 42px;
   }
   .controls > button:last-child,
   .summary {
-    width: 174px;
+    width: 166px;
     justify-content: center;
   }
   .summary {
@@ -40,10 +41,10 @@
   .drop {
     display: grid;
     justify-items: center;
-    background: var(--surface-drop);
+    background: var(--surface-subtle);
     border: 1.5px dashed var(--border-dashed);
     border-radius: var(--radius-xl);
-    padding: 54px 16px;
+    padding: 52px 14px;
     margin-top: 24px;
   }
   .cloud {
@@ -52,8 +53,9 @@
     width: 58px;
     height: 58px;
     color: var(--accent);
-    background: var(--accent-surface);
-    border-radius: 18px;
+    background: var(--surface-control);
+    border-radius: var(--radius-xl);
+    box-shadow: var(--shadow-control);
     margin-bottom: 20px;
   }
   .drop p {
@@ -80,12 +82,18 @@
     place-content: center;
     justify-items: center;
     gap: 14px;
-    background: color-mix(in srgb, var(--surface-drop-active) 92%, transparent);
+    background: color-mix(in srgb, var(--surface-panel) 92%, transparent);
     border: 2px dashed var(--accent);
     border-radius: var(--radius-xl);
     color: var(--accent-hover);
     font-size: 22px;
     font-weight: 600;
+  }
+  @media (max-width: 600px) {
+    .controls > button:last-child,
+    .summary {
+      width: 156px;
+    }
   }
   @media (max-width: 480px) {
     .toolbar {
@@ -94,7 +102,7 @@
     }
     .controls {
       width: 100%;
-      justify-content: space-between;
+      justify-content: end;
     }
     .queue {
       margin-top: 16px;

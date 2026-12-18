@@ -1,7 +1,7 @@
 @layer features {
   .options {
     display: grid;
-    grid-template-columns: 1fr 140px;
+    grid-template-columns: 1fr 136px;
     gap: 12px;
     align-items: center;
   }
@@ -12,13 +12,19 @@
     gap: 6px;
   }
   .choices label {
-    height: 34px;
+    height: var(--control-height-compact);
     border: 1px solid var(--border-strong);
     border-radius: var(--radius-item);
-    padding-inline: 10px;
+    padding-inline: 7px 9px;
     color: var(--text-soft);
     cursor: pointer;
     accent-color: var(--accent);
+  }
+  .choices input {
+    margin: 0;
+    width: 14px;
+    height: 14px;
+    cursor: inherit;
   }
   .choices label:has(:disabled) {
     cursor: default;
@@ -45,8 +51,13 @@
       gap: 3px;
     }
     .choices label {
-      padding-inline: 3px;
+      padding-inline: 7px;
       font-size: 12px;
+    }
+  }
+  @media (max-width: 340px) {
+    .choices label {
+      padding-right: 4px;
     }
   }
 }

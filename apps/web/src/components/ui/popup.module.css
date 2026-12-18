@@ -7,7 +7,7 @@
     max-width: calc(100vw - 24px);
     color: var(--text);
     background: var(--surface-elevated);
-    border: 1px solid #393a43;
+    border: 1px solid var(--border-dark);
     border-radius: var(--radius-lg);
     box-shadow: var(--shadow-menu);
     overscroll-behavior: contain;
@@ -36,7 +36,7 @@
   }
 
   .item {
-    color: #e3e3e9;
+    color: var(--text-secondary);
   }
   .danger {
     color: var(--danger-text);

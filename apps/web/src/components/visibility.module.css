@@ -1,6 +1,6 @@
 @layer controls {
   .visibility {
-    display: inline-flex;
+    display: flex;
     gap: 6px;
     align-items: center;
   }

@@ -31,7 +31,7 @@
     box-shadow: inset 0 0 0 1px #fffd, 0 0 0 100vmax #030306b8;
   }
   .crop:focus-visible {
-    outline: 2px solid var(--accent);
+    outline: 2px solid var(--accent-focus);
     outline-offset: -3px;
   }
   .crop[data-dragging=true], .crop:focus-visible {
