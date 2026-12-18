@@ -16,6 +16,7 @@
         "@aws-sdk/client-s3": "^3.1192.0",
         "@aws-sdk/s3-request-presigner": "^3.1192.0",
         "@base-ui/react": "^1.9.0",
+        "@dnd-kit/react": "^0.5.4",
         "isbot": "^5.2.6",
         "lucide-react": "^1.93.0",
         "react": "^19.3.1",
@@ -151,6 +152,18 @@
     "@cloudflare/workers-utils": ["@cloudflare/workers-utils@0.66.0", "", { "dependencies": { "@cspotcode/source-map-support": "0.8.1", "chalk": "5.3.0", "dotenv": "16.3.1", "undici": "8.13.1" }, "peerDependencies": { "vitest": "^4.1.0 || ^5.0.0" }, "optionalPeers": ["vitest"] }, "sha512-2klezv/NMCoPS1wwHNhBFigKkp/ChoYrUIYZZrcZl4nvfTYIBmlkzTWuCeKYjgpdhJ9+Rc9S93Zk1ikqN2BRwg=="],
 
     "@cspotcode/source-map-support": ["@cspotcode/source-map-support@0.8.1", "", { "dependencies": { "@jridgewell/trace-mapping": "0.3.9" } }, "sha512-IchNf6dN4tHoMFIn/7OE8LWZ19Y6q/67Bmf6vnGREv8RSbBVb9LPJxEcnwrcwX6ixSvaiGoomAUvu4YSxXrVgw=="],
+
+    "@dnd-kit/abstract": ["@dnd-kit/abstract@0.5.4", "", { "dependencies": { "@dnd-kit/geometry": "^0.5.4", "@dnd-kit/state": "^0.5.4", "tslib": "^2.6.2" } }, "sha512-5lrYqX/AI86jI2xoSdWET2fmGNkOpS7h59fRNSE8QxL4r1b0dFHkDpvgOZSY1hz66haBJHr/2QClWcGhdy8euA=="],
+
+    "@dnd-kit/collision": ["@dnd-kit/collision@0.5.4", "", { "dependencies": { "@dnd-kit/abstract": "^0.5.4", "@dnd-kit/geometry": "^0.5.4", "tslib": "^2.6.2" } }, "sha512-NTMdGhB80JYwqztebIOm1O6Yq1s2JPzK5dxFJDxh+A8Y4etgS4jFM5TUhW2m0bKCqwHdio6+143ngJ426fd++w=="],
+
+    "@dnd-kit/dom": ["@dnd-kit/dom@0.5.4", "", { "dependencies": { "@dnd-kit/abstract": "^0.5.4", "@dnd-kit/collision": "^0.5.4", "@dnd-kit/geometry": "^0.5.4", "@dnd-kit/state": "^0.5.4", "tslib": "^2.6.2" } }, "sha512-bfEh8xIj205oI3ZOvBw2/v4ufJOr77dFLI3GbDZ4ldJLPVefmxQnCy4jiNmzFJr6Q7rYy7eLdls5L6Aub6VKPg=="],
+
+    "@dnd-kit/geometry": ["@dnd-kit/geometry@0.5.4", "", { "dependencies": { "@dnd-kit/state": "^0.5.4", "tslib": "^2.6.2" } }, "sha512-nGRKETydN5FdbgEDakMf0SpVf79bb5zECR/iLXd7D0D9kdJPs7rUe/XLqn6I8J1j3YneZkV2P9bhtQH6Ny+FZw=="],
+
+    "@dnd-kit/react": ["@dnd-kit/react@0.5.4", "", { "dependencies": { "@dnd-kit/abstract": "^0.5.4", "@dnd-kit/dom": "^0.5.4", "@dnd-kit/state": "^0.5.4", "tslib": "^2.6.2" }, "peerDependencies": { "react": "^18.0.0 || ^19.0.0", "react-dom": "^18.0.0 || ^19.0.0" } }, "sha512-0HtjmqZ7EHJTgO2658/+SXuaB+2eXHmD03g6MOcsSAEuXFpXfRD4kQRLcZDpd0b3bXYU2OZmuGCeeKglY95egg=="],
+
+    "@dnd-kit/state": ["@dnd-kit/state@0.5.4", "", { "dependencies": { "@preact/signals-core": "^1.10.0", "tslib": "^2.6.2" } }, "sha512-nf8A6NnJIj1rYnnpkkGIeRL2bZrXUE7qmqavUIjJekw7W2f1xc1ikKzzwppDD4CtEyPP76Z4RxEq9QgGfFMliA=="],
 
     "@emnapi/runtime": ["@emnapi/runtime@1.11.3", "", { "dependencies": { "tslib": "^2.4.0" } }, "sha512-Xz4Tpyki7XyrpbUK1jR1AhdAdaXyhhY4lZ3neLodmhpuWfy2PAQN5B46sAiU4liOXGLkHypn/qU+jvfWSCYYLA=="],
 
@@ -289,6 +302,8 @@
     "@poppinss/dumper": ["@poppinss/dumper@0.6.5", "", { "dependencies": { "@poppinss/colors": "^4.1.5", "@sindresorhus/is": "^7.0.2", "supports-color": "^10.0.0" } }, "sha512-NBdYIb90J7LfOI32dOewKI1r7wnkiH6m920puQ3qHUeZkxNkQiFnXVWoE6YtFSv6QOiPPf7ys6i+HWWecDz7sw=="],
 
     "@poppinss/exception": ["@poppinss/exception@1.2.3", "", {}, "sha512-dCED+QRChTVatE9ibtoaxc+WkdzOSjYTKi/+uacHWIsfodVfpsueo3+DKpgU5Px8qXjgmXkSvhXvSCz3fnP9lw=="],
+
+    "@preact/signals-core": ["@preact/signals-core@1.15.0", "", {}, "sha512-iYhZ8rLdxFjzrBhQol4fKeSgYUJzjVEqeYeIJdT6EbcFSOpbMtA6org/SdJ2mBxVqvRJVdRD67SH+kKGpNTlMg=="],
 
     "@react-router/dev": ["@react-router/dev@8.5.5", "", { "dependencies": { "@babel/core": "^7.29.7", "@babel/generator": "^7.29.7", "@babel/parser": "^7.29.7", "@babel/traverse": "^7.29.7", "@babel/types": "^7.29.7", "@react-router/node": "8.5.5", "@remix-run/node-fetch-server": "^1.1.0", "babel-dead-code-elimination": "^1.0.12", "chokidar": "^5.0.0", "dedent": "^1.7.2", "es-module-lexer": "^2.1.0", "exit-hook": "5.1.0", "isbot": "^5.1.40", "jsesc": "3.1.0", "lodash": "^4.18.1", "p-map": "^7.0.4", "pathe": "^2.0.3", "picocolors": "^1.1.1", "pkg-types": "^2.3.1", "react-refresh": "^0.18.0", "semver": "^7.8.1", "signal-exit": "^4.1.0", "tinyglobby": "^0.2.16", "valibot": "^1.4.1" }, "peerDependencies": { "@react-router/serve": "^8.5.5", "@vitejs/plugin-rsc": "~0.5.38", "react-router": "^8.5.5", "react-server-dom-webpack": "^19.2.7", "typescript": "^5.1.0 || ^6.0.0 || ^7.0.0", "vite": "^7.0.0 || ^8.0.0", "wrangler": "^4.0.0" }, "optionalPeers": ["@react-router/serve", "@vitejs/plugin-rsc", "react-server-dom-webpack", "typescript", "wrangler"], "bin": { "react-router": "bin.cjs" } }, "sha512-GrTzvkX3Zyj3WA9GlrM7U+dlWJ7A0rUmntkEVtogPydVInqKiEOY0d+zD0Uo58mw8JBlcGwN3FPnsYVzFa6q7w=="],
 

@@ -1,5 +1,5 @@
-import { Search, X } from 'lucide-react'
-import { useEffect, useRef } from 'react'
+import { ArrowLeft, Search, X } from 'lucide-react'
+import { useEffect, useRef, type KeyboardEvent as ReactKeyboardEvent } from 'react'
 import { Button } from './button'
 import styles from './search-field.module.css'
 
@@ -45,13 +45,29 @@ export function SearchField({ shortcutEnabled, label, value, onChange }: SearchF
     input.current?.focus()
   }
 
+  function finish(event: ReactKeyboardEvent<HTMLInputElement>) {
+    if (event.key === 'Enter' || event.key === 'Escape') {
+      event.currentTarget.blur()
+    }
+  }
+
   return (
     <div className={styles.search}>
-      <Search size={18} />
+      <Search className={styles.icon} size={18} />
+      <Button
+        className={styles.back}
+        variant="plain"
+        aria-label="Close search"
+        onClick={event => event.currentTarget.blur()}
+      >
+        <ArrowLeft size={18} />
+      </Button>
       <input
         className={styles.input}
         ref={input}
-        placeholder={label}
+        placeholder="Search"
+        enterKeyHint="search"
+        onKeyDown={finish}
         aria-label={label}
         aria-keyshortcuts="/"
         value={value}

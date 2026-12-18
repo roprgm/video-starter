@@ -19,3 +19,18 @@ export type Video = Details & {
   preview?: string
   thumbnail?: { name: string; size: number }
 }
+
+export type Playlist = {
+  id: string
+  name: string
+  videoIds: string[]
+  version: string
+}
+
+export type PlaylistChange =
+  | { type: 'create'; name: string; videoIds: string[] }
+  | (Pick<Playlist, 'id' | 'version'> & (
+      | { type: 'rename'; name: string }
+      | { type: 'delete' }
+      | { type: 'add' | 'remove' | 'order'; videoIds: string[] }
+    ))

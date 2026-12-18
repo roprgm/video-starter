@@ -2,6 +2,7 @@
   .field,
   .compact {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 9px;
     color: #dfdfe4;
     font-weight: 500;
@@ -51,7 +52,12 @@
     justify-content: space-between;
     gap: 8px;
   }
-  .value,
+  .value {
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
   .indicator {
     display: flex;
   }

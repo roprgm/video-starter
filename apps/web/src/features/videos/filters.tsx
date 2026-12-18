@@ -23,11 +23,12 @@ function renderFilter(value: Filter) {
 export function VisibilityFilter({ filter, onChange }: VisibilityFilterProps) {
   const filterName = filter === 'all' ? 'Visibility' : access[filter].name
   const selection = filter === 'all' ? 'All videos' : filterName
+  const classes = filter === 'all' ? styles.filter : `${styles.filter} ${styles.filterActive}`
 
   return (
     <ChoiceMenu
       variant="secondary"
-      className={styles.filter}
+      className={classes}
       options={filters}
       value={filter}
       onChange={onChange}

@@ -75,11 +75,16 @@
     }
     .filter,
     .sort {
-      width: 40px;
+      flex: none;
+      width: var(--control-height);
+      height: var(--control-height);
       padding: 0;
     }
+    .filterActive {
+      color: var(--accent);
+      background: var(--accent-surface);
+    }
     .sort {
-      height: var(--control-height);
       background: var(--surface-panel);
       border: 1px solid var(--border);
       border-radius: var(--radius-md);
@@ -105,6 +110,12 @@
     }
     .controls {
       margin: 22px 0;
+    }
+  }
+
+  @media (max-width: 480px) {
+    .search:focus-within ~ * {
+      display: none;
     }
   }
 

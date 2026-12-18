@@ -5,6 +5,7 @@ import { Catalog } from './catalog.ts'
 import { cleanup, discard } from './cleanup.ts'
 import { createVideo, editVideo, videoDetails } from './details.ts'
 import { localUpload, serveMedia, uploadTarget } from './media.ts'
+import { changePlaylist, listPlaylists } from './playlists.ts'
 import { publication, publish } from './publish.ts'
 import type { Storage } from './storage.ts'
 
@@ -46,15 +47,23 @@ export function createVideos(storage: Storage, limit?: string) {
   const quota = storageQuota(storage, catalog, limit)
   const library = { storage, catalog, quota }
 
+  async function list(admin = false) {
+    return (await catalog.list()).filter(
+      video =>
+        !video.deleted && video.heights.length && (admin || video.visibility === 'public'),
+    )
+  }
+
   return {
     usage: quota.status,
     capacity: quota.capacity,
 
-    async list(admin = false) {
-      return (await catalog.list()).filter(
-        video =>
-          !video.deleted && video.heights.length && (admin || video.visibility === 'public'),
-      )
+    list,
+    playlists: () => listPlaylists(storage),
+
+    async changePlaylist(request: Request) {
+      const change = await body(request)
+      return changePlaylist(storage, () => list(true), change)
     },
 
     async get(id: string, admin = false) {

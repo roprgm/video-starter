@@ -1,0 +1,88 @@
+@layer features {
+  .bar {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    background: var(--surface-canvas);
+    height: 54px;
+    margin: -15px 0 10px;
+    color: var(--text-muted);
+    font-size: 13px;
+    font-weight: 500;
+    white-space: nowrap;
+  }
+  .bar button {
+    flex: none;
+    min-width: 40px;
+    height: 40px;
+    gap: 6px;
+  }
+  .bar button[aria-haspopup='menu']:not(.picker) {
+    width: 40px;
+  }
+  .all[data-disabled] {
+    visibility: hidden;
+  }
+  .bar button:hover {
+    color: var(--text);
+  }
+  .bar .picker {
+    flex: 0 1 auto;
+    max-width: 40%;
+    font-size: 14px;
+    color: var(--text);
+  }
+  .picker span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .all {
+    margin-left: auto;
+  }
+  .count {
+    color: var(--accent);
+    min-width: 82px;
+    font-variant-numeric: tabular-nums;
+  }
+  @media (max-width: 600px) {
+    .bar {
+      gap: 4px;
+      margin-bottom: 6px;
+    }
+    .label,
+    .count ~ .all span {
+      display: none;
+    }
+    .bar .picker {
+      max-width: none;
+    }
+    .count {
+      min-width: 0;
+      margin-right: auto;
+    }
+    .count ~ .all {
+      margin-left: 0;
+    }
+  }
+  @media (max-width: 430px) {
+    .detail,
+    .count ~ button:not(.all) svg {
+      display: none;
+    }
+    .count ~ button:not(.all) {
+      color: var(--text-secondary);
+      padding-inline: 5px;
+    }
+  }
+  @media (max-width: 359px) {
+    .all span {
+      display: none;
+    }
+    .bar {
+      gap: 2px;
+    }
+  }
+}

@@ -1,6 +1,7 @@
 import type { Video } from './video.ts'
 
 export const publicVideos = '/api/videos'
+export const adminPlaylists = '/api/admin/playlists'
 export const adminVideos = '/api/admin/videos'
 
 export type Publication = {

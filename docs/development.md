@@ -16,6 +16,16 @@ Click **Upload 2 videos**. No video data is sent before confirmation. Invalid fi
 - **Unlisted** videos are available to anyone with the link.
 - **Private** videos are only available in the studio.
 
+## Playlists
+
+Select videos in the library and choose **Add to playlist**. New videos are appended in the order shown. Adding a video twice keeps its original position. Use **All videos** to switch playlists. Searching by title or changing visibility filters clears the selection. **Select all** applies to the visible results.
+
+**Reorder** always opens the entire playlist in manual order. Drag a handle or use the arrow buttons, then **Save order**. Reload to verify. Other sorts only change the view. Removing videos from a playlist or deleting the playlist keeps the videos and their links intact.
+
+The studio stores names and ordered IDs in `library/playlists.json`. Deleted videos disappear from every list immediately. The next playlist write drops their IDs. The public channel reads only public catalog entries, regardless of playlist membership.
+
+Run `bun run test playlists.spec.ts` for a local check with three generated clips, one at each visibility level.
+
 ## Encoding and playback
 
 [Mediabunny](https://mediabunny.dev/) and WebCodecs encode up to two qualities in parallel, capped at 480p and 1080p without upscaling. Both share one audio track when present. Video.js handles adaptive playback and manual quality selection.
