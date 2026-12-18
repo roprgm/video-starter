@@ -17,11 +17,11 @@
     width: min(330px, 35%);
   }
   .filter {
-    width: 142px;
-    padding-inline: 14px;
-    gap: 9px;
+    width: 136px;
+    padding-inline: 10px;
+    gap: 8px;
     font-size: 13.5px;
-    color: #dcdce1;
+    color: var(--text-secondary);
     font-weight: 480;
   }
   .label {
@@ -32,7 +32,7 @@
     text-overflow: ellipsis;
   }
   .indicator {
-    color: #a7a9b0;
+    color: var(--text-muted);
     margin-left: 3px;
   }
   .sort {
@@ -40,7 +40,7 @@
     color: var(--text-soft);
     font-size: 13.5px;
     font-weight: 470;
-    height: 38px;
+    height: var(--control-height);
     letter-spacing: -0.008em;
   }
   .sort:hover {
@@ -82,11 +82,12 @@
     }
     .filterActive {
       color: var(--accent);
-      background: var(--accent-surface);
+      border-color: var(--accent);
     }
     .sort {
-      background: var(--surface-panel);
-      border: 1px solid var(--border);
+      background: var(--control-shade) var(--surface-control);
+      box-shadow: var(--shadow-control);
+      border: 1px solid var(--border-dark);
       border-radius: var(--radius-md);
     }
     .search {

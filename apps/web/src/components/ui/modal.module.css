@@ -19,7 +19,8 @@
     height: fit-content;
     max-height: 92dvh;
     overflow: auto;
-    border: 1px solid var(--border-strong);
+    border: 1px solid var(--border-dark);
+    box-shadow: var(--shadow-menu);
     border-radius: var(--radius-xl);
     background: var(--surface-panel);
     display: grid;

@@ -33,7 +33,7 @@
     padding: 0;
   }
   :focus-visible {
-    outline: 2px solid var(--accent);
+    outline: 2px solid var(--accent-focus);
     outline-offset: 3px;
   }
   ::selection {
@@ -106,9 +106,9 @@
     min-width: 28px;
     padding: 0 8px;
     text-align: center;
-    background: #242529;
-    color: #b8bac3;
-    border-radius: var(--radius-compact);
+    background: var(--surface-card);
+    color: var(--text-soft);
+    border-radius: var(--radius-sm);
   }
 
   .empty {
@@ -141,7 +141,6 @@
       line-height: 22px;
       min-width: 23px;
       padding-inline: 6px;
-      border-radius: var(--radius-sm);
     }
     main {
       padding-top: 29px;

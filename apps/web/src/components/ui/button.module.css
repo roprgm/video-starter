@@ -29,46 +29,48 @@
   .secondary,
   .danger {
     min-height: var(--control-height);
-    padding-inline: 16px;
+    padding-inline: 14px;
     border-radius: var(--radius-md);
     white-space: nowrap;
     font-size: 14px;
     font-weight: 520;
     letter-spacing: -0.012em;
+    background-image: var(--control-shade);
+    box-shadow: var(--shadow-control);
   }
   .primary {
-    min-height: 43px;
-    padding-inline: 18px;
+    min-height: 40px;
+    gap: 7px;
     color: var(--text-on-accent);
     background-color: var(--accent);
-    background-image: linear-gradient(180deg, #ffffff15, transparent);
-    font-weight: 620;
-    box-shadow: var(--shadow-button);
+    font-weight: 550;
   }
   .primary svg {
     stroke-width: 2.2;
   }
+  .primary:has(> svg:first-child) {
+    padding-inline-start: 11px;
+  }
   .primary:hover {
     background-color: var(--accent-hover);
   }
-  .primary:active {
-    background-color: var(--accent-active);
+  :is(.primary, .secondary, .danger):active {
+    box-shadow: inset 0 1px 3px #0005;
   }
   .secondary {
-    background: var(--surface-panel);
-    border: 1px solid var(--border);
+    background-color: var(--surface-control);
+    border: 1px solid var(--border-dark);
     color: var(--text-secondary);
   }
   .secondary:hover,
   .secondary[aria-expanded='true'] {
-    border-color: var(--border-hover);
-    background: #212227;
+    background-color: var(--surface-control-hover);
   }
   .danger {
-    background: var(--danger);
+    background-color: var(--danger);
   }
   .danger:hover {
-    background: var(--danger-hover);
+    background-color: var(--danger-hover);
   }
   .icon {
     width: 32px;
@@ -86,8 +88,7 @@
     .primary {
       min-height: var(--control-height);
       font-size: 13px;
-      padding-inline: 14px;
-      gap: 7px;
+      padding-inline: 12px;
     }
   }
 

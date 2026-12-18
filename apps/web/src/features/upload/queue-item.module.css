@@ -1,18 +1,18 @@
 @layer features {
   .item {
     display: grid;
-    grid-template-columns: 164px minmax(0, 1fr) auto 32px;
+    grid-template-columns: 160px minmax(0, 1fr) auto 32px;
     grid-template-areas:
       'preview name actions dismiss'
       'preview meta actions dismiss'
       'preview controls controls controls';
-    grid-template-rows: 22px 20px 42px;
-    gap: 5px 18px;
+    grid-template-rows: 22px 20px 38px;
+    gap: 5px 16px;
     align-items: center;
     border-radius: var(--radius-lg);
     background: var(--surface-panel);
     border: 1px solid var(--border);
-    padding: 18px;
+    padding: 16px;
     color: var(--text-muted);
     font-size: 13px;
     font-variant-numeric: tabular-nums;
@@ -97,11 +97,16 @@
   }
   .dismiss {
     grid-area: dismiss;
-    align-self: start;
+    place-self: start end;
+    /* Let the hover extend past the title while keeping the icon centered on it. */
+    margin: -5px;
+    padding: 2px;
+    border-radius: var(--radius-lg);
+    background-clip: content-box;
   }
   .actions {
     grid-area: actions;
-    min-height: 32px;
+    min-height: 22px;
     align-self: start;
     color: var(--accent);
     max-width: 20rem;
@@ -120,7 +125,7 @@
     align-self: stretch;
     display: grid;
     grid-template-rows: 100%;
-    align-items: center;
+    align-items: end;
     min-width: 0;
   }
   .transfer {
@@ -188,9 +193,9 @@
         'preview name dismiss'
         'preview meta dismiss'
         'controls controls controls';
-      grid-template-rows: 22px 20px 44px;
+      grid-template-rows: 22px 20px 34px;
       gap: 6px 10px;
-      padding: 12px;
+      padding: 10px;
       position: relative;
       font-size: 12px;
     }

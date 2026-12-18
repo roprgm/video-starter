@@ -118,7 +118,8 @@
     letter-spacing: -0.02em;
   }
   .title:hover {
-    color: var(--accent);
+    text-decoration: underline;
+    text-underline-offset: 3px;
   }
   .card[data-layout='list'] {
     grid-template-columns: 145px minmax(0, 1fr) auto;

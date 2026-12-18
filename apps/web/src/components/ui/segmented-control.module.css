@@ -5,8 +5,9 @@
     flex: none;
     padding: 3px;
     gap: 1px;
-    background: var(--surface-subtle);
-    border: 1px solid var(--border);
+    background: var(--surface-input);
+    border: 1px solid var(--border-dark);
+    box-shadow: var(--shadow-field);
     border-radius: var(--radius-md);
     height: var(--control-height);
   }
@@ -19,14 +20,14 @@
     aspect-ratio: 1;
     flex: none;
     border-radius: var(--radius-sm);
-    color: #92949e;
+    color: var(--text-muted);
   }
   .item:hover {
     color: var(--text-strong);
   }
   .item[data-checked] {
-    background: var(--surface-segment-active);
+    background: var(--control-shade) var(--surface-active);
     color: var(--text-strong);
-    box-shadow: var(--shadow-segment);
+    box-shadow: var(--shadow-control);
   }
 }
