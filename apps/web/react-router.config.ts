@@ -1,9 +1,9 @@
 import type { Config } from '@react-router/dev/config'
-import { workerBuild } from './build-target'
+import { target } from './build-target.ts'
 
 export default {
   appDirectory: 'src',
-  buildDirectory: workerBuild ? 'build/cloudflare' : 'build/local',
+  buildDirectory: `build/${target}`,
   ssr: true,
   routeDiscovery: { mode: 'initial' },
 } satisfies Config

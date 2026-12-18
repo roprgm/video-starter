@@ -1,11 +1,14 @@
 import type { Route } from './+types/admin'
 import { requireAdmin } from '#server/admin.server.ts'
+import { runtime } from '#runtime'
 
 export const middleware: Route.MiddlewareFunction[] = [
   requireAdmin,
-  async ({ request }, next) => {
+  async (args, next) => {
+    const { request } = args
     const read = request.method === 'GET' || request.method === 'HEAD'
-    if (!read && request.headers.get('Origin') !== new URL(request.url).origin) {
+    const origin = runtime(args).origin ?? new URL(request.url).origin
+    if (!read && request.headers.get('Origin') !== origin) {
       return Response.json({ error: 'Forbidden.' }, { status: 403 })
     }
     const response = await next()

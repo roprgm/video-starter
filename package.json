@@ -11,6 +11,8 @@
     "build": "bun run --cwd apps/web build",
     "preview": "bun run --cwd apps/web preview",
     "test": "bun run --cwd apps/web test",
+    "build:node": "bun run --cwd apps/web build:node",
+    "start": "bun run --no-env-file --cwd apps/web start",
     "build:worker": "bun run --cwd apps/web build:worker"
   },
   "devDependencies": {
