@@ -4,7 +4,8 @@ import type { Video } from '#video/shared/video.ts'
 import type { Publication, UploadState } from '#video/shared/api.ts'
 import { encodeHls } from './hls'
 import type { Job, Update } from '#video/upload/messages.ts'
-import { inspect, openSource } from './source'
+import { inspect, openSource } from '#video/editor/source.ts'
+import { clipSizes, clipTiming, framing } from '#video/editor/clip.ts'
 import { thumbnails } from './thumbnails'
 import { transfers } from './transfer'
 
@@ -16,7 +17,7 @@ function complete(base: string, body: Publication) {
   return retry(() => api<Video>(`${base}/complete`, { method: 'POST', body }))
 }
 
-async function encode({ base, resume, confirmed, publication, heights, posterTime }: Job, input: Input) {
+async function encode({ base, resume, confirmed, publication, heights, edits, posterTime }: Job, input: Input) {
   const state = resume ? await retry(() => api<UploadState>(`${base}/pending`)) : undefined
   if (state && !state.video.pending) {
     send({ type: 'done', video: state.video })
@@ -35,7 +36,7 @@ async function encode({ base, resume, confirmed, publication, heights, posterTim
   }
 
   const source = await inspect(input)
-  const sizes = source.sizes.filter(size => heights.includes(Math.min(size.width, size.height)))
+  const sizes = clipSizes(source, edits).filter(size => heights.includes(Math.min(size.width, size.height)))
   if (!sizes.length || sizes.length !== heights.length) {
     throw new Error('The selected resolutions do not match this file.')
   }
@@ -43,10 +44,12 @@ async function encode({ base, resume, confirmed, publication, heights, posterTim
     const { registerAacEncoder } = await import('@mediabunny/aac-encoder')
     registerAacEncoder()
   }
-  const duration = (source.end ?? (await input.computeDuration(source.tracks))) - source.start
-  if (!Number.isFinite(duration) || duration <= 0) {
+  const length = (source.end ?? (await input.computeDuration(source.tracks))) - source.start
+  if (!Number.isFinite(length) || length <= 0) {
     throw new Error('Could not read the duration of this video.')
   }
+  const { duration, trim, poster } = clipTiming(source.start, length, posterTime, edits?.trim)
+  const { rotate, crop, movable } = framing(source, edits)
   const objects = state?.objects ?? {}
   const uploads = transfers(base, send, confirmed, objects)
   const completed = state?.video.heights.length ?? 0
@@ -58,12 +61,15 @@ async function encode({ base, resume, confirmed, publication, heights, posterTim
   // Audio padding can extend the container past the last video frame.
   const videoEnd = await source.video.getDurationFromMetadata()
   const previewDuration = videoEnd != null && videoEnd > source.start
-    ? Math.min(duration, videoEnd - source.start)
+    ? Math.min(duration, videoEnd - (trim?.start ?? source.start))
     : duration
-  const previews = thumbnails(sizes[0].width, sizes[0].height, previewDuration, uploads.save, posterTime)
+  const previews = thumbnails(sizes[0].width, sizes[0].height, previewDuration, uploads.save, poster)
   const segments = await encodeHls({
     input,
     sizes: sizes.slice(completed),
+    trim,
+    rotate,
+    crop: movable ? crop : undefined,
     previousMaster: state?.master,
     save: uploads.save,
     process: completed ? undefined : previews.process,

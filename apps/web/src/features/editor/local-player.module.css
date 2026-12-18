@@ -4,6 +4,7 @@
     align-self: start;
   }
   .stage {
+    container-type: size;
     display: grid;
     place-items: center;
     aspect-ratio: 16 / 9;
@@ -12,14 +13,6 @@
     overflow: hidden;
     background: #070709;
     border-radius: var(--radius-md);
-  }
-  .stage video,
-  .stage canvas {
-    width: 100%;
-    height: 100%;
-    min-height: 0;
-    min-width: 0;
-    object-fit: contain;
   }
   .stage video {
     cursor: pointer;
@@ -47,39 +40,6 @@
     font-size: 13px;
     min-height: 34px;
     padding-inline: 11px;
-  }
-  .strip {
-    position: relative;
-    border-radius: var(--radius-sm);
-    background: var(--surface-input);
-    height: clamp(42px, 6vw, 58px);
-    box-shadow: inset 0 0 0 1px var(--border);
-  }
-  .strip canvas,
-  .strip input {
-    width: 100%;
-    height: 100%;
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-  }
-  .strip input {
-    opacity: 0;
-    cursor: ew-resize;
-    margin: 0;
-  }
-  .strip:focus-within {
-    outline: 2px solid var(--accent-focus);
-    outline-offset: 4px;
-  }
-  .cursor {
-    position: absolute;
-    inset-block: -3px;
-    width: 3px;
-    transform: translateX(-50%);
-    border-radius: 2px;
-    background: white;
-    box-shadow: 0 0 2px #000b;
   }
   .player p {
     margin-top: 8px;

@@ -1,3 +1,4 @@
+import type { Edits } from '#video/editor/clip.ts'
 import { createVideo, deleteVideo, stopProcessing, videoPath } from '#video/client/videos.ts'
 import { message, retry } from '#video/client/http.ts'
 import { sourceSample, persist, restore, type Checkpoint } from './checkpoint'
@@ -29,7 +30,9 @@ export type Draft = {
   visibility: Visibility
   heights: number[]
   preview?: string
+  edits?: Edits
   posterTime?: number
+  singleQuality?: 'low' | 'high'
   info?: Analysis
   error?: string
 }
@@ -236,6 +239,7 @@ async function startNext() {
       base: videoPath(id, true),
       file,
       heights: entry.heights,
+      edits: entry.edits,
       posterTime: entry.posterTime,
       resume,
       confirmed: entry.confirmed,
@@ -272,9 +276,17 @@ function patchDraft(key: string, patch: Partial<Draft>) {
   notify()
 }
 
-type DraftEdit = Partial<
-  Pick<Draft, 'title' | 'description' | 'visibility' | 'heights' | 'posterTime' | 'preview'>
->
+type DraftEdit = Partial<Pick<Draft,
+  | 'title'
+  | 'description'
+  | 'visibility'
+  | 'heights'
+  | 'singleQuality'
+  | 'edits'
+  | 'info'
+  | 'posterTime'
+  | 'preview'
+>>
 
 export function editDraft(key: string, patch: DraftEdit) {
   patchDraft(key, patch)
@@ -327,7 +339,7 @@ export function enqueue() {
     if (!isDraft(item) || !item.info || !item.heights.length) {
       return item
     }
-    const { info, error, ...selection } = item
+    const { info, error, singleQuality, ...selection } = item
     return {
       ...selection,
       sourceSample: info.sourceSample,

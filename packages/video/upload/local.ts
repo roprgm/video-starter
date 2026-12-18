@@ -13,8 +13,3 @@ export async function analyzeVideo(file: File, signal: AbortSignal) {
 }
 
 export type Analysis = Awaited<ReturnType<typeof analyzeVideo>>
-
-export async function openFrames(file: File, signal: AbortSignal) {
-  const frames = await import('./processing/analyze')
-  return frames.openFrames(file, signal)
-}

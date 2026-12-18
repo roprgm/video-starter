@@ -13,6 +13,9 @@ import {
 import { audioBitrate, segmentDuration, type Rendition } from '#video/shared/profiles.ts'
 
 type Options = {
+  trim?: { start: number; end: number }
+  rotate?: ConversionVideoOptions['rotate']
+  crop?: ConversionVideoOptions['crop']
   input: Input
   sizes: Rendition[]
   save: (name: string, body: ArrayBuffer | Blob) => Promise<void>
@@ -21,7 +24,8 @@ type Options = {
   previousMaster?: string
 }
 
-export async function encodeHls({ input, sizes, save, process, progress, previousMaster }: Options) {
+export async function encodeHls(options: Options) {
+  const { input, sizes, save, process, progress, previousMaster } = options
   // Only uploads started before parallel encoding can have a published first quality.
   const offset = previousMaster ? 1 : 0
   const segments: number[] = []
@@ -61,9 +65,12 @@ export async function encodeHls({ input, sizes, save, process, progress, previou
   const conversion = await Conversion.init({
     input,
     output,
+    trim: options.trim,
     tracks: 'primary',
     tags: {},
     video: sizes.map((size, index): ConversionVideoOptions => ({
+      rotate: options.rotate,
+      crop: options.crop,
       codec: 'avc',
       forceTranscode: true,
       quality: new Quality({ bitrate: size.bitrate }),

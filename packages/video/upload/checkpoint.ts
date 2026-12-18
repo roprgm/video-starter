@@ -1,3 +1,4 @@
+import type { Edits } from '#video/editor/clip.ts'
 import type { Publication } from '#video/shared/api.ts'
 import type { Visibility } from '#video/shared/video.ts'
 
@@ -10,6 +11,7 @@ export type Checkpoint = {
   name: string
   size: number
   percent: number
+  edits?: Edits
   posterTime?: number
   heights: number[]
   sourceSample: string

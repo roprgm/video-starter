@@ -1,6 +1,6 @@
 import { lazy, Suspense, useState, useEffect } from 'react'
 import type { Video } from '#video/shared/video.ts'
-import { previewBackground, videoPath, posterPath } from '#video/client/videos.ts'
+import { videoPath, posterPath } from '#video/client/videos.ts'
 import { useVideo } from './use-video'
 import './player.css'
 
@@ -23,11 +23,7 @@ export function VideoPlayer({ video, admin = false }: { video: Video; admin?: bo
   }
 
   return (
-    <section
-      className="video-player"
-      aria-label={video.title}
-      style={{ backgroundImage: previewBackground(video.preview) }}
-    >
+    <section className="video-player" aria-label={video.title}>
       {content}
     </section>
   )
