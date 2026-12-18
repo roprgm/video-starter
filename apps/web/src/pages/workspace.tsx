@@ -11,10 +11,15 @@ import type { Route } from './+types/workspace'
 
 export async function loader(args: Route.LoaderArgs) {
   const uploading = matchPath(paths.uploads, new URL(args.request.url).pathname)
-  const initial = uploading ? undefined : await runtime(args).videos.list(true)
+  const { videos } = runtime(args)
+  const [initial, initialPlaylists] = await Promise.all([
+    uploading ? undefined : videos.list(true),
+    videos.playlists(),
+  ])
   return {
     initial,
-    capacity: runtime(args).videos.capacity,
+    initialPlaylists,
+    capacity: videos.capacity,
     initialLayout: libraryLayout(args.request),
   }
 }

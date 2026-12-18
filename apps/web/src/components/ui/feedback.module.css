@@ -13,7 +13,14 @@
     display: grid;
     justify-items: center;
     gap: 8px;
+    width: max-content;
     max-width: 90vw;
+  }
+
+  .toast h2 {
+    font-size: inherit;
+    font-weight: 500;
+    letter-spacing: normal;
   }
 
   .toast {

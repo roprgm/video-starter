@@ -17,6 +17,8 @@ Open [Uploads](http://localhost:5173/uploads) in Chrome. Drop in a short MP4. Cl
 
 Play the video and hover over the timeline to preview each second. Videos start private. Choose **Public** to share one on [your channel](http://localhost:5173/channel).
 
+Upload a second clip, select both in the [library](http://localhost:5173/) and choose **Add to playlist**. Name the playlist, reorder the videos and reload to check the saved order. [Playlists](docs/development.md#playlists) are only visible in the studio.
+
 ## Make it yours
 
 - [Customize the player and encoding](docs/development.md#customize)

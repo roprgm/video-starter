@@ -23,6 +23,7 @@
     border-radius: var(--radius-xl);
     background: var(--surface-panel);
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 24px;
     padding: 24px 26px;
     overflow-wrap: anywhere;
@@ -31,7 +32,6 @@
     width: min(94%, 1040px);
     padding: clamp(14px, 2vw, 22px);
     gap: 16px;
-    grid-template-columns: minmax(0, 1fr);
     grid-template-rows: auto minmax(0, 1fr) auto;
     max-height: 94dvh;
   }
@@ -52,6 +52,11 @@
     align-items: center;
     justify-content: space-between;
     gap: 16px;
+  }
+  .modal:not([data-wide]) .heading button {
+    flex: none;
+    width: 40px;
+    height: 40px;
   }
   .actions {
     display: flex;

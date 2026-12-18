@@ -35,6 +35,8 @@ export default defineConfig(({ mode }) => {
         '@base-ui/react/dialog',
         '@base-ui/react/field',
         '@base-ui/react/menu',
+        '@dnd-kit/react',
+        '@dnd-kit/react/sortable',
         'lucide-react',
         'mediabunny',
         '@app/video > @mediabunny/aac-encoder',

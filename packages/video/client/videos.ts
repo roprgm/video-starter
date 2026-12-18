@@ -1,5 +1,5 @@
-import type { Details, Video, VideoEdit } from '#video/shared/video.ts'
-import { adminVideos, publicVideos, type Removal } from '#video/shared/api.ts'
+import type { Details, Playlist, PlaylistChange, Video, VideoEdit } from '#video/shared/video.ts'
+import { adminPlaylists, adminVideos, publicVideos, type Removal } from '#video/shared/api.ts'
 import { api, request } from './http'
 
 export { previewBackground } from '#video/shared/preview.ts'
@@ -53,4 +53,8 @@ export function stopProcessing(id: string) {
 
 export function createVideo(fields: Details) {
   return api<{ id: string }>(adminVideos, { method: 'POST', body: fields })
+}
+
+export function changePlaylist(change: PlaylistChange) {
+  return api<Playlist[]>(adminPlaylists, { method: 'PATCH', body: change })
 }

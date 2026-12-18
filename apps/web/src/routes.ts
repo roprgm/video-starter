@@ -1,5 +1,5 @@
 import { layout, route, type RouteConfig } from '@react-router/dev/routes'
-import { adminVideos, publicVideos } from '@app/video/api'
+import { adminPlaylists, adminVideos, publicVideos } from '@app/video/api'
 import { paths } from './paths'
 
 export default [
@@ -18,6 +18,7 @@ export default [
     route(`${publicVideos}/:id/:name`, 'api/videos/media.ts'),
     layout('api/admin.ts', [
       route('/api/admin/storage', 'api/videos/storage.ts'),
+      route(adminPlaylists, 'api/videos/playlists.ts'),
       route(adminVideos, 'api/videos/manage.ts'),
       route(`${adminVideos}/:id`, 'api/videos/edit.ts'),
       route(`${adminVideos}/:id/pending`, 'api/videos/pending.ts'),

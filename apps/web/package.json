@@ -20,6 +20,7 @@
     "@aws-sdk/client-s3": "^3.1192.0",
     "@aws-sdk/s3-request-presigner": "^3.1192.0",
     "@base-ui/react": "^1.9.0",
+    "@dnd-kit/react": "^0.5.4",
     "isbot": "^5.2.6",
     "lucide-react": "^1.93.0",
     "react": "^19.3.1",

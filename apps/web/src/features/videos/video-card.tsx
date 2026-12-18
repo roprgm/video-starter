@@ -17,6 +17,8 @@ type VideoCardProps = {
   ref: Ref<HTMLElement>
   actions?: VideoActions
   eager: boolean
+  selected: boolean
+  toggle: (id: string) => void
 }
 
 export function VideoCardSkeleton({ layout }: { layout: Layout }) {
@@ -27,13 +29,25 @@ export function VideoCardSkeleton({ layout }: { layout: Layout }) {
   )
 }
 
-export function VideoCard({ video, layout, ref, actions, eager }: VideoCardProps) {
+export function VideoCard({
+  video, layout, ref, actions, eager, selected, toggle,
+}: VideoCardProps) {
   const admin = Boolean(actions)
   const path = watchPath(video.id, admin)
   const loading = eager ? 'eager' : 'lazy'
 
   return (
     <article data-layout={layout} ref={ref} className={styles.card}>
+      {admin && (
+        <label className={styles.select}>
+          <input
+            type="checkbox"
+            aria-label={`Select ${video.title}`}
+            checked={selected}
+            onChange={() => toggle(video.id)}
+          />
+        </label>
+      )}
       <Link
         to={path}
         className={styles.cover}

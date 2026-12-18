@@ -12,6 +12,9 @@
     height: var(--control-height);
   }
 
+  .back {
+    display: none;
+  }
   .input {
     position: absolute;
     inset: 0;
@@ -58,6 +61,33 @@
     }
     .key {
       display: none;
+    }
+  }
+
+  @media (max-width: 480px) {
+    .search:not(:focus-within) .input {
+      padding-inline: 34px 6px;
+    }
+    .search:not(:focus-within) .clear,
+    .search:focus-within .icon {
+      display: none;
+    }
+    .search:focus-within .back {
+      display: inline-flex;
+      position: relative;
+      z-index: 1;
+      margin-left: -10px;
+      width: 40px;
+      height: 100%;
+    }
+    .search:focus-within .input {
+      padding-inline: 42px;
+      font-size: 16px;
+    }
+    .clear {
+      width: 40px;
+      height: 100%;
+      margin-right: -10px;
     }
   }
 }
