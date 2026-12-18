@@ -43,9 +43,12 @@
     overflow-wrap: anywhere;
   }
 
+  .player {
+    --video-player-radius: var(--radius-lg);
+  }
   .placeholder {
     aspect-ratio: 16 / 9;
-    background: var(--surface-card);
+    background: #000;
     border-radius: var(--radius-lg);
   }
 

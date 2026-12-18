@@ -6,7 +6,20 @@ Follow the [local setup](../README.md#try-it-locally) first. Run commands from t
 
 Drop two short 720p MP4s on the Uploads page. Use **+** to add more files. Choose resolutions and visibility in each video’s queue row.
 
-Click a thumbnail to open **Edit video**. Play the clip or drag along the filmstrip, then click **Use frame**. If the browser can’t play the file, you can still preview individual frames on the timeline. Edit the title and description if needed. **Save changes** updates the row. **Cancel** discards your edits. Reloading discards unsubmitted drafts.
+### Edit a clip
+
+Click a thumbnail to open **Edit video**. Try a 12-second landscape MP4 with sound.
+
+1. Drag the chevrons at the edges of the filmstrip to keep seconds 3 through 9. Use the arrow keys for 0.01-second adjustments or Shift with an arrow for a full second. Playback stays inside the selection.
+2. Rotate clockwise, choose **4:5** and drag the video inside the frame to adjust the crop. You can also focus the frame and use the arrow keys. A 1280 × 720 source now shows a 720 × 900 frame. **Reset** clears the trim, rotation and crop.
+3. Scrub to second 4 and click **Use frame**. The labels use source time. If you trim away the thumbnail, the first frame of the selection replaces it.
+4. Save, reopen and check the framing. After uploading, expect six seconds of video with the original sound, the selected poster and six timeline previews. The queue recalculates available resolutions after cropping.
+
+Edits run locally during HLS conversion. The [editor package](../packages/video/editor) shares the timing and framing calculations between the studio and encoder. Only the resulting stream and images are uploaded.
+
+If the browser can’t play the file, you can still preview individual frames on the timeline. Edit the title and description if needed. **Save changes** updates the row. **Cancel** discards your edits. Reloading discards unsubmitted drafts.
+
+### Publish the batch
 
 Click **Upload 2 videos**. No video data is sent before confirmation. Invalid files stay in the queue for removal. Confirmed rows lock their settings and process one at a time. The rows should keep their positions and heights through publication. Keep the tab open. You can browse the library while it processes. Check both videos for the selected visibility and poster. Hover over the timeline of a newly uploaded video with motion. The preview should change every second as you move along the timeline.
 

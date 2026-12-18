@@ -1,5 +1,4 @@
 import { BlobSource, Input, MATROSKA, MP4, QTFF, WEBM } from 'mediabunny'
-import { renditions } from '#video/shared/profiles.ts'
 
 export function openSource(file: File) {
   return new Input({
@@ -25,5 +24,5 @@ export async function inspect(input: Input) {
   if (end != null && (!Number.isFinite(end) || end <= start)) {
     throw new Error('Invalid video duration.')
   }
-  return { video, audio, tracks, start, end, width, height, sizes: renditions(width, height) }
+  return { video, audio, tracks, start, end, width, height }
 }
