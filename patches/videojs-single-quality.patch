@@ -1,0 +1,12 @@
+diff --git a/dist/default/core/ui/quality-radio-group/core.js b/dist/default/core/ui/quality-radio-group/core.js
+--- a/dist/default/core/ui/quality-radio-group/core.js
++++ b/dist/default/core/ui/quality-radio-group/core.js
+@@ -113 +113 @@
+-		const availability = media.videoRenditionList.length > 1 ? "available" : "unavailable";
++		const availability = media.videoRenditionList.length > 0 ? "available" : "unavailable";
+diff --git a/dist/dev/core/ui/quality-radio-group/core.js b/dist/dev/core/ui/quality-radio-group/core.js
+--- a/dist/dev/core/ui/quality-radio-group/core.js
++++ b/dist/dev/core/ui/quality-radio-group/core.js
+@@ -113 +113 @@
+-		const availability = media.videoRenditionList.length > 1 ? "available" : "unavailable";
++		const availability = media.videoRenditionList.length > 0 ? "available" : "unavailable";

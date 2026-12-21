@@ -53,6 +53,9 @@
       },
     },
   },
+  "patchedDependencies": {
+    "@videojs/core@10.9.0": "patches/videojs-single-quality.patch",
+  },
   "packages": {
     "@app/video": ["@app/video@workspace:packages/video"],
 

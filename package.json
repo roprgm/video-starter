@@ -15,6 +15,9 @@
     "start": "bun run --no-env-file --cwd apps/web start",
     "build:worker": "bun run --cwd apps/web build:worker"
   },
+  "patchedDependencies": {
+    "@videojs/core@10.9.0": "patches/videojs-single-quality.patch"
+  },
   "devDependencies": {
     "@aws-sdk/xml-builder": "^3.972.45",
     "wrangler": "^4.175.0"
