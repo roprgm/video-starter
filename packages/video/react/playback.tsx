@@ -3,6 +3,7 @@ import { HlsJsVideo } from '@videojs/react/media/hlsjs-video'
 import { VideoPlayer, VideoSkin } from '@videojs/react/video'
 import '@videojs/react/video/skin.css'
 import { useLayoutEffect, useRef, useState } from 'react'
+import { QualityPicker } from './quality-picker'
 
 type Position = {
   time: number
@@ -112,6 +113,7 @@ export default function Playback({
         <HlsJsVideo mediaRef={adapter} preload="none" playsInline>
           <track default kind="metadata" label="thumbnails" src={`${base}/timeline.vtt`} />
         </HlsJsVideo>
+        <QualityPicker />
       </VideoSkin>
     </VideoPlayer>
   )

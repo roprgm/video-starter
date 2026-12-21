@@ -35,3 +35,50 @@
   object-fit: contain;
   border-radius: inherit;
 }
+
+.video-quality {
+  position: absolute;
+  z-index: 31;
+  top: 12px;
+  left: 12px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 10px 0 14px;
+  border: 1px solid #ffffff30;
+  border-radius: 999px;
+  background: #101014cc;
+  color: #fff;
+  color-scheme: dark;
+  font: 500 13px/1.2 system-ui, sans-serif;
+}
+
+.video-quality[data-visible='false']:not(:has(:focus-visible, :open)) {
+  visibility: hidden;
+}
+
+.video-quality span {
+  color: #ffffffbf;
+}
+
+.video-quality select {
+  width: 110px;
+  height: 36px;
+  cursor: pointer;
+  color: inherit;
+  font: inherit;
+  background: transparent;
+  border: 0;
+}
+
+@container media-root (width < 32rem) {
+  .video-quality {
+    top: 8px;
+    left: 8px;
+    padding: 0 8px;
+  }
+
+  .video-quality span {
+    display: none;
+  }
+}

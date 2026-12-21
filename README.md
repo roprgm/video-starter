@@ -25,6 +25,8 @@ bun run dev:local
 
 The [Uploads page](http://localhost:5173/uploads) uses local disk storage in this mode. A short 720p MP4 produces 480p and 720p playback options.
 
+Open the uploaded video and choose **480p** in the top-left quality selector. Reload the page to verify the selection persists. **Auto** adapts to the connection and shows the current resolution during playback. If a video lacks your preferred resolution, it plays on Auto without replacing your saved choice. The selector requires a browser that supports manual HLS quality selection, such as desktop Chrome.
+
 For S3, `bun run dev` reads [bucket settings](apps/web/.env.example) from `apps/web/.env.local`. Bucket CORS must allow `GET`, `HEAD` and `PUT` from the app origin.
 
 ## Hosting
@@ -35,5 +37,7 @@ For S3, `bun run dev` reads [bucket settings](apps/web/.env.example) from `apps/
 | Cloudflare Workers | `bun run build:worker` | Native R2 binding or S3 |
 
 Administration is disabled by default on Node.js and enabled on [Worker previews](wrangler.jsonc). With `ENABLE_ADMIN=true`, the studio and admin API require external authentication. Behind a TLS proxy, Node.js requires the public origin for writes (e.g. `APP_ORIGIN=https://studio.example.com`).
+
+`bun run build:worker` starts the compiled Worker locally with isolated R2 storage and checks that `/`, `/uploads` and `/channel` return HTTP 200 with the expected HTML. No browser or Cloudflare credentials are needed. Set the Cloudflare Workers Builds command to `bun run build` to run these checks before deployment. Run `WORKERS_CI=1 bun run build` to reproduce the CI build locally.
 
 [MIT License](LICENSE)

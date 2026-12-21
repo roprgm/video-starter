@@ -87,6 +87,13 @@ test('drop files locally and publish only the chosen high resolution', async ({
   })))).toBe(true)
   await review.getByRole('button', { name: 'Remove invalid.mp4' }).click()
   await expect(review.getByRole('listitem')).toHaveCount(1)
+
+  await page.getByRole('link', { name: 'View video' }).click()
+  const quality = page.getByRole('combobox', { name: 'Quality' })
+  await expect(quality.locator('option')).toHaveText(['Auto (720p)', '720p'])
+  await quality.selectOption({ label: '720p' })
+  await page.reload()
+  await expect(quality.locator('option:checked')).toHaveText('720p')
 })
 
 test('pause and resume a low-only upload without adding another quality', async ({
