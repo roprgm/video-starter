@@ -1,4 +1,5 @@
 import { expect, test, type Route } from '@playwright/test'
+import { playAndOpenQuality } from './playback'
 import { uploadPublicVideo, videoFile } from './upload'
 
 test('the workspace menu stays anchored below the avatar', async ({ page }) => {
@@ -115,23 +116,16 @@ test('upload, seek, change quality and manage sharing', async ({ page }) => {
   const master = page.waitForResponse('**/master.m3u8', { timeout: 45000 })
   await page.getByRole('link', { name: 'View video' }).click({ timeout: 35000 })
   const media = page.locator('video')
-  await page.getByRole('button', { name: 'Play', exact: true }).click()
+  await playAndOpenQuality(page)
   const manifest = await (await master).text()
   expect(manifest.match(/#EXT-X-STREAM-INF:/g)).toHaveLength(2)
   expect(manifest.match(/#EXT-X-MEDIA:TYPE=AUDIO/g)).toHaveLength(1)
-  await expect
-    .poll(() => media.evaluate((video: HTMLVideoElement) => video.currentTime))
-    .toBeGreaterThan(0)
   expect(detailRequests).toHaveLength(0)
-  await page.keyboard.press('k')
-  await expect(media).toHaveJSProperty('paused', true)
-  await page.getByRole('button', { name: 'Settings' }).click()
-  await page.getByRole('menuitem', { name: /Quality/ }).click()
-  await expect(page.getByRole('menuitemradio', { name: /Auto/ })).toBeChecked()
+  const auto = page.getByRole('menuitemradio', { name: /Auto/ })
+  const low = page.getByRole('menuitemradio', { name: '480p', exact: true })
+  await expect(auto).toBeChecked()
   await expect(page.getByRole('menuitemradio', { name: '720p', exact: true })).toBeVisible()
-  await page.getByRole('menuitemradio', { name: '480p', exact: true }).click()
-  const quality = page.getByRole('combobox', { name: 'Quality' })
-  await expect(quality.locator('option:checked')).toHaveText('480p')
+  await low.click()
   const timeline = page.locator('.media-time-slider')
   const bounds = (await timeline.boundingBox())!
   const point = { x: bounds.width * 0.6, y: bounds.height / 2 }
@@ -164,11 +158,13 @@ test('upload, seek, change quality and manage sharing', async ({ page }) => {
     .toEqual([true, 480])
 
   await page.reload()
-  await expect(quality.locator('option:checked')).toHaveText('480p')
-  await quality.selectOption('auto')
-  await expect(quality).toHaveValue('auto')
+  await playAndOpenQuality(page)
+  await expect(low).toBeChecked()
+  await auto.click()
+  await expect(page.getByRole('menuitem', { name: /Quality Auto/ })).toBeVisible()
   await page.reload()
-  await expect(quality).toHaveValue('auto')
+  await playAndOpenQuality(page)
+  await expect(auto).toBeChecked()
 
   const publicLink = page.url().replace('/videos/', '/watch/')
   const viewer = await page.context().newPage()

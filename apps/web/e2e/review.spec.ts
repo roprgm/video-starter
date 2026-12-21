@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
+import { playAndOpenQuality } from './playback'
 import { videoFile } from './upload'
 
 async function posterRed(page: Page, path: string | null, x: number) {
@@ -89,11 +90,14 @@ test('drop files locally and publish only the chosen high resolution', async ({
   await expect(review.getByRole('listitem')).toHaveCount(1)
 
   await page.getByRole('link', { name: 'View video' }).click()
-  const quality = page.getByRole('combobox', { name: 'Quality' })
-  await expect(quality.locator('option')).toHaveText(['Auto (720p)', '720p'])
-  await quality.selectOption({ label: '720p' })
+  await playAndOpenQuality(page)
+  await expect(page.getByRole('menuitemradio', { name: /Auto/ })).toBeChecked()
+  const highQuality = page.getByRole('menuitemradio', { name: '720p', exact: true })
+  await highQuality.click()
+  await expect(page.getByRole('menuitem', { name: 'Quality 720p' })).toBeVisible()
   await page.reload()
-  await expect(quality.locator('option:checked')).toHaveText('720p')
+  await playAndOpenQuality(page)
+  await expect(highQuality).toBeChecked()
 })
 
 test('pause and resume a low-only upload without adding another quality', async ({
