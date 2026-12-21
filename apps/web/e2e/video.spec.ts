@@ -130,6 +130,8 @@ test('upload, seek, change quality and manage sharing', async ({ page }) => {
   await expect(page.getByRole('menuitemradio', { name: /Auto/ })).toBeChecked()
   await expect(page.getByRole('menuitemradio', { name: '720p', exact: true })).toBeVisible()
   await page.getByRole('menuitemradio', { name: '480p', exact: true }).click()
+  const quality = page.getByRole('combobox', { name: 'Quality' })
+  await expect(quality.locator('option:checked')).toHaveText('480p')
   const timeline = page.locator('.media-time-slider')
   const bounds = (await timeline.boundingBox())!
   const point = { x: bounds.width * 0.6, y: bounds.height / 2 }
@@ -160,6 +162,13 @@ test('upload, seek, change quality and manage sharing', async ({ page }) => {
       ]),
     )
     .toEqual([true, 480])
+
+  await page.reload()
+  await expect(quality.locator('option:checked')).toHaveText('480p')
+  await quality.selectOption('auto')
+  await expect(quality).toHaveValue('auto')
+  await page.reload()
+  await expect(quality).toHaveValue('auto')
 
   const publicLink = page.url().replace('/videos/', '/watch/')
   const viewer = await page.context().newPage()

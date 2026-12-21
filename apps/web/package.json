@@ -10,12 +10,12 @@
     "dev": "vite",
     "dev:local": "vite --mode offline",
     "check": "react-router typegen && tsc",
-    "build": "bun run check && react-router build",
+    "build": "bun run check && if [ \"$WORKERS_CI\" = 1 ]; then bun run build:worker; else react-router build; fi",
     "preview": "vite preview --port 5173 --strictPort",
     "test": "playwright test",
     "build:node": "BUILD_TARGET=node react-router build",
     "start": "react-router-serve build/node/server/index.js",
-    "build:worker": "BUILD_TARGET=cloudflare react-router build"
+    "build:worker": "BUILD_TARGET=cloudflare react-router build && playwright test --config playwright.worker.config.ts"
   },
   "dependencies": {
     "@app/video": "workspace:*",
